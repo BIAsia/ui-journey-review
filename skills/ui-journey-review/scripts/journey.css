@@ -66,6 +66,8 @@ button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible,
 .image-dialog header { display:flex; align-items:center; justify-content:space-between; gap:24px; margin-bottom:12px; }
 .image-dialog h2 { margin:0; font-size:13px; line-height:1.5; }
 .image-dialog img { display:block; width:auto; max-width:100%; height:auto; max-height:calc(100dvh - 120px); margin:auto; border:1px solid var(--border); border-radius:var(--radius-sm); }
+/* Pinch zoom inside the detail scrolls the screenshot within this frame. */
+.dialog-image { max-width:100%; overflow:auto; overscroll-behavior:contain; }
 .image-dialog .dialog-status { color:var(--muted-fg); font-size:13px; margin:0 0 12px; }
 .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
 .journey-failure { padding:48px 32px; font-size:15px; }

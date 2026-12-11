@@ -52,7 +52,6 @@
   document.documentElement.dataset.theme = theme;
   const themeButtons = [];
   const imageBindings = [];
-  let openNode;
   const variantFor = screen => screen.variants?.[theme] || screen;
   function themeButton() {
     const button = make('button', {class:'control theme-toggle', type:'button', role:'switch', 'aria-label':'Dark mode', onClick:() => setTheme(theme === 'light' ? 'dark' : 'light')});
@@ -78,7 +77,7 @@
       button.setAttribute('aria-checked', String(theme === 'dark'));
     }
     for (const binding of imageBindings) updateImage(binding);
-    if (openNode) fullImage.src = variantFor(data.screens[openNode.screen]).src;
+    if (detail.node) fullImage.src = variantFor(data.screens[detail.node.screen]).src;
   }
   const headerActions = make('div', {class:'header-actions'});
   const overflow = make('details', {class:'header-overflow'});
@@ -106,14 +105,16 @@
   const dialogTitle = make('h2', {id:'screen-dialog-title'});
   const dialogStatus = make('p', {class:'dialog-status'});
   const fullImage = make('img', {});
+  const imageFrame = make('div', {class:'dialog-image'}, fullImage);
   const dialogActions = make('div', {class:'dialog-actions'});
   const close = make('button', {class:'control', type:'button', 'aria-label':'Close screenshot'}, 'Close ×');
-  const dialog = make('dialog', {class:'image-dialog', 'aria-labelledby':'screen-dialog-title'}, make('header', {}, dialogTitle, make('div', {class:'dialog-controls'}, themeButton(), close)), dialogStatus, fullImage, dialogActions);
+  const dialog = make('dialog', {class:'image-dialog', 'aria-labelledby':'screen-dialog-title'}, make('header', {}, dialogTitle, make('div', {class:'dialog-controls'}, themeButton(), close)), dialogStatus, imageFrame, dialogActions);
   document.body.append(dialog);
-  close.addEventListener('click', () => dialog.close());
+  close.addEventListener('click', () => closeDetail());
   dialog.addEventListener('click', event => {
     const rect = dialog.getBoundingClientRect();
-    if (event.target === dialog && (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom)) dialog.close();
+    // The second click of a double-click that opened the detail is not a dismissal.
+    if (event.detail < 2 && event.target === dialog && (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom)) closeDetail();
   });
   let view = data.graph;
   const expanded = new Set();
@@ -139,7 +140,8 @@
   }
   function toggleBranch(branch, show = !expanded.has(branch.id)) {
     overflow.open = false;
-    if (dialog.open) dialog.close();
+    // The branch takes over the view and focus, so the detail must not restore them.
+    closeDetail({restore:false});
     if (show) {
       returnViews.set(branch.id, {scale, left:viewport.scrollLeft, top:viewport.scrollTop, fitting});
       expanded.add(branch.id);
@@ -162,14 +164,71 @@
     return make('button', {class:'control branch-trigger', type:'button', 'aria-expanded':expanded.has(branch.id), onClick:() => toggleBranch(branch)}, `${branch.action} ${expanded.has(branch.id) ? '−' : '+'}`);
   }
   let scale = 1, fitting = true;
-  function openScreen(node) {
+  // The enlarged screenshot is one history entry (`?detail=<node>`). Every way
+  // back — Close, Escape, the backdrop, a branch action, browser Back or a
+  // swipe — closes the dialog and runs `finishDetail` exactly once, which
+  // restores the canvas view it covered, returns focus without scrolling and
+  // removes the entry. Native closes (Escape, close watchers) reach it through
+  // the queued `close` event, so the next open settles one still pending.
+  const detail = {node:null, trigger:null, view:null};
+  // Entries pushed by this document. After a reload the entry before a
+  // restored detail belongs to the discarded document, so Back would reload.
+  const page = Math.random().toString(36).slice(2);
+  let awaitingPop = false, queuedOpen = null, settleTimer;
+  const detailURL = id => {
+    const url = new URL(location.href);
+    if (id) url.searchParams.set('detail', id); else url.searchParams.delete('detail');
+    return url;
+  };
+  const triggerFor = node => document.querySelector(`#node-${node.id} .screen-button`);
+  function openScreen(node, trigger = triggerFor(node)) {
+    if (!dialog.open) finishDetail();
+    // A Back from the previous detail is still traversing; pushing now would
+    // let that traversal land on the wrong entry.
+    if (awaitingPop) { queuedOpen = node; return; }
+    showDetail(node, trigger);
+    history.pushState({...history.state, journeyDetail:node.id, journeyPage:page}, '', detailURL(node.id));
+  }
+  function closeDetail({restore = true} = {}) {
+    if (!dialog.open) return;
+    dialog.close();
+    finishDetail(restore);
+  }
+  function finishDetail(restore = true) {
+    const {node, trigger, view:covered} = detail;
+    if (!node) return;
+    Object.assign(detail, {node:null, trigger:null, view:null});
+    resetDetailZoom();
+    if (restore) {
+      if (covered.scale === scale && covered.width === viewport.clientWidth && covered.height === viewport.clientHeight) viewport.scrollTo(covered.left, covered.top);
+      if (trigger?.isConnected) trigger.focus({preventScroll:true});
+    }
+    if (!new URLSearchParams(location.search).has('detail')) return;
+    if (history.state?.journeyDetail === node.id && history.state.journeyPage === page) {
+      awaitingPop = true;
+      history.back();
+      // Never leave opening blocked if the traversal is dropped.
+      settleTimer = setTimeout(settleHistory, 1000);
+    } else history.replaceState(history.state, '', detailURL(null));
+  }
+  function settleHistory() {
+    awaitingPop = false; clearTimeout(settleTimer);
+    const next = queuedOpen;
+    queuedOpen = null;
+    if (next) openScreen(next);
+  }
+  dialog.addEventListener('close', () => finishDetail());
+  function showDetail(node, trigger) {
     const screen = data.screens[node.screen];
-    openNode = node;
+    cancelGesture();
+    if (!dialog.open) Object.assign(detail, {trigger, view:{scale, left:viewport.scrollLeft, top:viewport.scrollTop, width:viewport.clientWidth, height:viewport.clientHeight}});
+    detail.node = node;
+    resetDetailZoom();
     dialogTitle.textContent = node.title;
     dialogStatus.textContent = [node.state, screen.historical ? screen.versionLabel : null].filter(Boolean).join(' · ');
     fullImage.src = variantFor(screen).src; fullImage.alt = `${node.title} · ${node.state || screen.title}`;
     dialogActions.replaceChildren(...(data.branches || []).filter(branch => branch.from === node.id).map(branchButton));
-    dialog.showModal();
+    if (!dialog.open) dialog.showModal();
   }
   function setScale(next, preserveCenter = true) {
     const previous = scale;
@@ -224,12 +283,12 @@
       if (node.kind === 'screen') {
         const screen = data.screens[node.screen];
         const variant = variantFor(screen);
-        const image = make('img', {src:variant.src, alt:node.title, width:variant.width, height:variant.height, decoding:'async'});
+        const image = make('img', {src:variant.src, alt:node.title, width:variant.width, height:variant.height, decoding:'async', draggable:'false'});
         const button = make('button', {class:'screen-button', type:'button', 'aria-label':`Enlarge: ${node.title}`, onClick:() => {
           if (button.hasAttribute('data-failed')) {
             button.removeAttribute('data-failed'); button.replaceChildren(image);
             button.setAttribute('aria-label', `Enlarge: ${node.title}`); image.src = variantFor(screen).src;
-          } else openScreen(node);
+          } else openScreen(node, button);
         }}, image);
         image.addEventListener('error', () => {
           button.dataset.failed = 'true'; button.setAttribute('aria-label', `Retry loading: ${node.title}`);
@@ -260,33 +319,70 @@
     setScale(scale, false);
     announcement.textContent = `${data.title}, complete user journey, ${view.nodes.filter(node => node.kind === 'screen').length} screen states`;
   }
-  function locateFromURL() {
-    const params = new URLSearchParams(location.search);
-    const id = params.get('node');
+  // URL ids may be aliases or live in a collapsed branch, which opens on demand.
+  function resolveNode(id) {
     const targetID = data.nodeAliases?.[id] || id;
+    if (!targetID) return null;
     const branch = (data.branches || []).find(branch => branch.nodes.some(node => node.id === targetID));
     if (branch && !expanded.has(branch.id)) { expanded.add(branch.id); rebuildView(); render(); }
-    const node = view.nodes.find(item => item.id === targetID);
+    return view.nodes.find(item => item.id === targetID) || null;
+  }
+  // A linked node is fitted to the available window; without one, show everything.
+  function locateNode(node) {
     if (!node) { fitCanvas(); return; }
-    fitting = false; setScale(1, false);
-    viewport.scrollLeft = Math.max(0, node.x - 40);
-    viewport.scrollTop = Math.max(0, node.y - 40);
+    const element = document.getElementById(`node-${node.id}`);
+    focusBounds({x:node.x, y:node.y, width:element.offsetWidth, height:element.offsetHeight});
+  }
+  // The URL owns the located node (`?node=`) and the enlarged screenshot
+  // (`?detail=`). The view is relocated only when `node` changes, so opening or
+  // leaving a detail through history never refits the canvas.
+  let locatedID;
+  function applyLocation(initial = false) {
+    if (!dialog.open) finishDetail();
+    const params = new URLSearchParams(location.search);
+    const nodeID = params.get('node');
+    const detailNode = resolveNode(params.get('detail'));
+    const target = detailNode?.kind === 'screen' ? detailNode : null;
+    if (initial || nodeID !== locatedID) {
+      locatedID = nodeID;
+      locateNode(nodeID ? resolveNode(nodeID) : target);
+    }
+    if (!target) {
+      closeDetail();
+      // Drop an id that names no screenshot so it cannot linger in the URL.
+      if (params.has('detail')) history.replaceState(history.state, '', detailURL(null));
+    } else if (detail.node?.id !== target.id) showDetail(target, triggerFor(target));
   }
   zoomOut.addEventListener('click', () => { fitting = false; setScale(scale - .1); });
   zoomIn.addEventListener('click', () => { fitting = false; setScale(scale + .1); });
   zoomValue.addEventListener('click', () => { fitting = false; setScale(1); });
   fit.addEventListener('click', fitCanvas);
   new ResizeObserver(() => { if (fitting) fitCanvas(); }).observe(viewport);
-  // Blank canvas pans; screenshot buttons keep their native click and focus behavior.
-  let pan;
+  // One pan gesture at a time, from blank canvas or a screenshot. Screenshots
+  // stay clickable to enlarge; other controls keep their native actions and
+  // touch scrolling stays native. The gesture ends on any release, wherever it
+  // lands, and is dropped whenever the canvas stops owning input, so no stale
+  // press can pan on a later hover.
+  let pan = null, suppressPanClick = false;
+  function cancelGesture() {
+    if (pan && viewport.hasPointerCapture(pan.id)) viewport.releasePointerCapture(pan.id);
+    pan = null; viewport.classList.remove('is-panning');
+  }
   viewport.addEventListener('pointerdown', event => {
-    if (event.pointerType !== 'mouse' || event.button !== 0 || event.target.closest('button, a')) return;
+    cancelGesture();
+    suppressPanClick = false;
+    const control = event.target.closest('button, a, input, select, textarea, summary');
+    if (event.pointerType !== 'mouse' || event.button !== 0) return;
+    if (control && !control.matches('.screen-button')) return;
     pan = {id:event.pointerId, x:event.clientX, y:event.clientY, left:viewport.scrollLeft, top:viewport.scrollTop, active:false};
   });
   viewport.addEventListener('pointermove', event => {
     if (!pan || pan.id !== event.pointerId) return;
+    // The release happened where this page could not see it.
+    if (!(event.buttons & 1)) { cancelGesture(); return; }
     if (!pan.active && Math.hypot(event.clientX - pan.x, event.clientY - pan.y) < 4) return;
-    pan.active = true;
+    event.preventDefault();
+    pan.active = true; fitting = false;
     viewport.setPointerCapture(event.pointerId);
     viewport.classList.add('is-panning');
     viewport.scrollLeft = pan.left - (event.clientX - pan.x);
@@ -294,21 +390,78 @@
   });
   const endPan = event => {
     if (!pan || pan.id !== event.pointerId) return;
-    if (viewport.hasPointerCapture(event.pointerId)) viewport.releasePointerCapture(event.pointerId);
-    pan = null; viewport.classList.remove('is-panning');
+    suppressPanClick = pan.active;
+    cancelGesture();
   };
-  viewport.addEventListener('pointerup', endPan);
-  viewport.addEventListener('pointercancel', endPan);
+  window.addEventListener('pointerup', endPan, true);
+  window.addEventListener('pointercancel', endPan, true);
   viewport.addEventListener('lostpointercapture', endPan);
-  viewport.addEventListener('wheel', event => {
-    if (!event.ctrlKey && !event.metaKey) return;
-    event.preventDefault(); fitting = false;
+  window.addEventListener('blur', cancelGesture);
+  window.addEventListener('pagehide', cancelGesture);
+  // A drag that ends on a screenshot must not also enlarge it.
+  viewport.addEventListener('click', event => {
+    if (!suppressPanClick || event.detail === 0) return;
+    suppressPanClick = false;
+    event.preventDefault(); event.stopPropagation();
+  }, true);
+  // The canvas owns pinch and Ctrl/Command + wheel zoom across the whole page.
+  // Left to the browser over the header or the open detail, they magnify the
+  // page itself, which then stays zoomed and hides the canvas controls.
+  function zoomAround(next, clientX, clientY) {
+    fitting = false;
     const rect = viewport.getBoundingClientRect();
-    const x = event.clientX - rect.left, y = event.clientY - rect.top;
+    const x = Math.min(Math.max(clientX - rect.left, 0), viewport.clientWidth);
+    const y = Math.min(Math.max(clientY - rect.top, 0), viewport.clientHeight);
     const anchor = [(viewport.scrollLeft + x - stage.offsetLeft) / scale, (viewport.scrollTop + y) / scale];
-    setScale(scale * Math.exp(-event.deltaY * .008), false);
+    setScale(next, false);
     viewport.scrollLeft = anchor[0] * scale + stage.offsetLeft - x; viewport.scrollTop = anchor[1] * scale - y;
+  }
+  // While the detail is open the same pinch magnifies the screenshot inside
+  // its frame instead, and is reset whenever the detail closes or changes.
+  let detailZoom = 1, detailWidth = 0;
+  function resetDetailZoom() {
+    detailZoom = 1;
+    imageFrame.removeAttribute('style'); fullImage.removeAttribute('style');
+  }
+  function zoomDetail(next, clientX, clientY) {
+    const zoom = Math.min(4, Math.max(1, next));
+    const before = fullImage.getBoundingClientRect();
+    if (!before.width || !before.height) return;
+    const px = Math.min(Math.max((clientX - before.left) / before.width, 0), 1);
+    const py = Math.min(Math.max((clientY - before.top) / before.height, 0), 1);
+    if (detailZoom === 1) {
+      detailWidth = before.width;
+      imageFrame.style.width = `${imageFrame.clientWidth}px`; imageFrame.style.height = `${imageFrame.clientHeight}px`;
+    }
+    if (zoom === 1) { resetDetailZoom(); return; }
+    detailZoom = zoom;
+    Object.assign(fullImage.style, {width:`${detailWidth * zoom}px`, height:'auto', maxWidth:'none', maxHeight:'none'});
+    const after = fullImage.getBoundingClientRect();
+    imageFrame.scrollLeft += after.left + px * after.width - clientX;
+    imageFrame.scrollTop += after.top + py * after.height - clientY;
+  }
+  function zoomTarget(factor, clientX, clientY) {
+    const target = dialog.open ? imageFrame : viewport;
+    // iOS gesture events carry no pointer position; zoom around the centre.
+    const rect = target.getBoundingClientRect();
+    const x = Number.isFinite(clientX) ? clientX : rect.left + rect.width / 2;
+    const y = Number.isFinite(clientY) ? clientY : rect.top + rect.height / 2;
+    if (dialog.open) zoomDetail(detailZoom * factor, x, y); else zoomAround(scale * factor, x, y);
+  }
+  let gesture = null;
+  window.addEventListener('wheel', event => {
+    if (!event.ctrlKey && !event.metaKey) return;
+    event.preventDefault();
+    if (!gesture) zoomTarget(Math.exp(-event.deltaY * .008), event.clientX, event.clientY);
   }, {passive:false});
-  window.addEventListener('popstate', locateFromURL);
-  rebuildView(); render(); setTheme(theme); locateFromURL();
+  // Safari reports trackpad pinch as gesture events rather than Ctrl + wheel.
+  for (const type of ['gesturestart', 'gesturechange', 'gestureend']) window.addEventListener(type, event => {
+    event.preventDefault();
+    if (type === 'gestureend') gesture = null;
+    else if (type === 'gesturestart') gesture = {open:dialog.open, scale:1};
+    else if (gesture?.open === dialog.open) { zoomTarget(event.scale / gesture.scale, event.clientX, event.clientY); gesture.scale = event.scale; }
+  }, {passive:false});
+  window.addEventListener('blur', () => { gesture = null; });
+  window.addEventListener('popstate', () => { applyLocation(); settleHistory(); });
+  rebuildView(); render(); setTheme(theme); applyLocation(true);
 })();
