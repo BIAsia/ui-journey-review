@@ -217,7 +217,9 @@
     queuedOpen = null;
     if (next) openScreen(next);
   }
-  dialog.addEventListener('close', () => finishDetail());
+  // Browsers may deliver that event only after a quick reopen (a popstate can
+  // land first); by then the open dialog belongs to the next detail.
+  dialog.addEventListener('close', () => { if (!dialog.open) finishDetail(); });
   function showDetail(node, trigger) {
     const screen = data.screens[node.screen];
     cancelGesture();

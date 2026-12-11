@@ -291,6 +291,32 @@ describe('journey viewer interactions', {skip}, () => {
     assert.equal(await page.evaluate('window.__backs'), 0);
   }));
 
+  test('opens the screenshot clicked right after a close', () => withPage('/', async page => {
+    await page.evaluate(`(() => {
+      const button = document.querySelector('#node-overview .screen-button');
+      button.click();
+      document.querySelector("dialog [aria-label='Close screenshot']").click();
+      button.click();
+    })()`);
+    await page.waitFor(`document.querySelector('dialog').open && location.search === '?detail=overview'`, 'the reopened detail');
+    await sleep(100);
+    assert.equal(await page.search(), '?detail=overview', 'a late close event leaves the reopened detail alone');
+    assert.equal(await page.dialogOpen(), true);
+    assert.equal(await page.evaluate(`document.querySelector('#screen-dialog-title').textContent`), 'Open the journey');
+    // A native close queues its close event, which can arrive after the next
+    // detail has opened; it must settle only the detail it closed.
+    await page.evaluate(`document.querySelector('dialog').close(); document.querySelector('#node-zoomed .screen-button').click()`);
+    await page.waitFor(`document.querySelector('dialog').open && location.search === '?detail=zoomed'`, 'the next detail');
+    await sleep(100);
+    assert.equal(await page.search(), '?detail=zoomed');
+    assert.equal(await page.dialogOpen(), true);
+    assert.equal(await page.evaluate(`document.querySelector('#screen-dialog-title').textContent`), 'Inspect the flow');
+    await page.evaluate('history.back()');
+    await page.waitFor(`!document.querySelector('dialog').open && location.search === ''`);
+    await sleep(1100);
+    assert.equal(await page.evaluate('window.__fallbacks'), 0);
+  }));
+
   test('keeps the detail open when the second click of a double-click lands on the backdrop', () => withPage('/', async page => {
     await page.evaluate(`document.querySelector('#node-overview .screen-button').click()`);
     await page.evaluate(`document.querySelector('dialog').dispatchEvent(new MouseEvent('click', {bubbles:true, detail:2, clientX:-10, clientY:-10}))`);
