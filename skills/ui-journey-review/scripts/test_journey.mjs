@@ -175,7 +175,9 @@ after(async () => {
     await exited;
   }
   server?.close();
-  if (work) rmSync(work, {recursive:true, force:true});
+  // Chrome's helper processes can still be writing the profile as it exits.
+  try { if (work) rmSync(work, {recursive:true, force:true, maxRetries:10, retryDelay:200}); }
+  catch (error) { console.warn(`Could not remove ${work}: ${error.message}`); }
 });
 
 describe('journey viewer interactions', {skip}, () => {
