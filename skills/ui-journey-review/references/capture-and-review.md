@@ -46,4 +46,6 @@ Use relative media paths in portable packages and absolute paths when the local 
 
 Inspect a representative wide and narrow viewport in both themes. Open each screenshot at full size. Follow the main path and every optional branch, including failure and recovery. Check labels, endpoints, crossings, focus entry/return, Escape dismissal, zoom/reset/fit, and theme synchronization inside an open image dialog.
 
+Actually drag a screenshot, switch to Fit to screen, and open a detail; a loaded image proves none of these. Leave the detail by Close, Escape, the backdrop, and browser Back, and confirm each time that the canvas returns to its earlier position and still pans, scrolls, and zooms. Open a `?node=` link in a narrow window and confirm the screen fits. Record these results with the runnable viewer link in the evidence index.
+
 Separate rendering checks from actual product checks. Missing images, historical screenshots, a structurally valid graph, or a successful build are never proof of a complete current product journey.

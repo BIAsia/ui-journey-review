@@ -53,7 +53,7 @@ Route connectors through nearby whitespace without crossing screenshots or label
 
 ## Inspect and deliver
 
-Open the generated site and follow each represented path. Inspect every actual capture at readable size. Exercise pan, zoom, fit, theme switching, screenshot enlargement, optional branches, close/focus return, and relevant narrow layouts. Fix authored routing and missing assets; report product defects within the requested scope.
+Open the generated site and follow each represented path. Inspect every actual capture at readable size. Exercise pan (including from a screenshot), zoom, fit, theme switching, screenshot enlargement, optional branches, close/focus return (including browser Back), and relevant narrow layouts. Fix authored routing and missing assets; report product defects within the requested scope.
 
 Keep one `REVIEW.md` beside original captures, recordings, journey JSON, and the generated manifest. Embed key screenshots in it; for changed UI, embed matching before/after pairs. Record revision, device/viewport, theme, locale, fixture status, what was exercised, and remaining gaps. A successful export validates structure and checksums, not product correctness or full journey coverage.
 

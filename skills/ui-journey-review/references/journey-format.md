@@ -39,7 +39,15 @@ Each `branches[]` entry has a unique `id`, `from` referencing a main-graph **scr
 
 Branch nodes use global canvas coordinates. Branch edges can reference their own nodes or main nodes, but cannot depend on another collapsed branch. Main edges cannot refer to hidden branch nodes. An optional `hotspot: [x, y, width, height]` uses percentages within the source screenshot, stays within 0–100, and corresponds to a real action region; omit it when no such region exists.
 
-`nodeAliases` optionally maps old links or short names to actual node IDs. `?node=ID` locates a node and expands its containing branch when needed.
+`nodeAliases` optionally maps old links or short names to actual node IDs. `?node=ID` locates a node, fitting it to the available window, and expands its containing branch when needed. `?detail=ID` opens that screenshot enlarged.
+
+## Viewer state
+
+`journey.js` keeps each piece of canvas state with one owner; journey data never patches it from outside.
+
+- **Screenshot detail.** Opening a screenshot pushes one history entry (`?detail=ID`). Close, Escape, the backdrop, a branch action, browser Back, and a trackpad swipe all converge on one finish: restore the canvas position the detail covered, return focus to the screenshot without scrolling, and remove the entry. Forward reopens it. A `?detail=` link, including a detail restored by a reload, opens directly and closes in place without leaving the page. A `detail` value that names no screenshot is removed. Only a change to `?node=` relocates the canvas; opening or closing a detail never refits it.
+- **Pan gesture.** Drag from blank canvas or from a screenshot; a click or keyboard activation still enlarges it, and a drag never does. One gesture exists at a time. Releasing anywhere, a move with no button pressed (the release happened outside the page), window blur, page hide, and opening a detail all end it, so hovering never moves the canvas. Touch keeps native scrolling.
+- **Zoom.** Ctrl/Command + wheel and trackpad pinch, including Safari gesture events, zoom the canvas anywhere on the page. While a detail is open, the same gesture magnifies only its screenshot, scrolling within the frame, and resets when the detail closes or changes. The page itself is never zoomed, so the header and zoom controls stay in view after a detail closes.
 
 ## Output and limits
 

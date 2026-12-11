@@ -51,12 +51,23 @@ Open [localhost:43192](http://localhost:43192). Choose a different free port if 
 
 The walkthrough uses real browser captures of the viewer itself. It demonstrates screenshot enlargement, theme pairs, and an optional branch without including private product data. A second example, `assets/examples/flow-outline/journey.json`, is an explicitly illustrative diagram with no product screenshots.
 
+### Run the checks
+
+Use Python for the exporter and Node.js 22+ with Chrome or Chromium for the viewer (set `CHROME_PATH` if Chrome is not found). Neither needs package installation:
+
+```sh
+(cd skills/ui-journey-review/scripts && python3 -m unittest test_build.py)
+node --test skills/ui-journey-review/scripts/test_journey.mjs
+```
+
+The viewer suite drives real input in headless Chrome: panning from screenshots, returning from a detail by every path, pinch zoom, deep links, and history edge cases.
+
 ## What's included
 
 - A focused [SKILL.md](skills/ui-journey-review/SKILL.md) for evidence-based user-flow reviews.
-- A pan-and-zoom canvas with fit/reset controls, light/dark mode, screenshot dialogs, deep links, and optional branches.
+- A pan-and-zoom canvas with fit/reset controls, light/dark mode, screenshot dialogs that browser Back can close, deep links, and optional branches.
 - A standard-library Python exporter that validates graph references, local asset paths, theme pairs, checksums, and required provenance.
-- [Capture guidance](skills/ui-journey-review/references/capture-and-review.md) and a [data-format guide](skills/ui-journey-review/references/journey-format.md).
+- [Capture guidance](skills/ui-journey-review/references/capture-and-review.md) and a [data-format guide](skills/ui-journey-review/references/journey-format.md), which also documents how the viewer owns its state.
 
 The renderer is adapted from an existing product-review workflow. Product-specific paths, accounts, screenshots, and release procedures are excluded.
 
