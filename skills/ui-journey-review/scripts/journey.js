@@ -42,10 +42,9 @@
   const zoomIn = make('button', {class:'control', type:'button', 'aria-label':'Zoom in'}, '+');
   const zoomValue = make('button', {class:'control zoom-value', type:'button', 'aria-label':'Reset zoom to 100%'}, '100%');
   const fit = make('button', {class:'control', type:'button'}, 'Fit to screen');
-  const viewport = make('section', {class:'journey-viewport', tabindex:'0', 'aria-label':'User journey canvas. Drag or scroll to explore.'});
-  const stage = make('div', {class:'journey-stage'});
+  const viewport = make('section', {class:'journey-viewport', tabindex:'0', 'aria-label':'User journey canvas. Drag, scroll, or use arrow keys to explore.'});
   const canvas = make('div', {class:'journey-canvas'});
-  stage.append(canvas); viewport.append(stage);
+  viewport.append(canvas);
   const announcement = make('span', {class:'sr-only', 'aria-live':'polite'});
   let theme = 'light';
   try { theme = localStorage.getItem('journey-theme') === 'dark' ? 'dark' : 'light'; } catch {}
@@ -104,7 +103,7 @@
   });
   const dialogTitle = make('h2', {id:'screen-dialog-title'});
   const dialogStatus = make('p', {class:'dialog-status'});
-  const fullImage = make('img', {});
+  const fullImage = make('img', {draggable:'false'});
   const imageFrame = make('div', {class:'dialog-image'}, fullImage);
   const dialogActions = make('div', {class:'dialog-actions'});
   const close = make('button', {class:'control', type:'button', 'aria-label':'Close screenshot'}, 'Close ×');
@@ -116,9 +115,406 @@
     // The second click of a double-click that opened the detail is not a dismissal.
     if (event.detail < 2 && event.target === dialog && (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom)) closeDetail();
   });
+
+  // ---------------------------------------------------------------------------
+  // Virtual Camera & Physics Engine
+  // ---------------------------------------------------------------------------
+  // Screen point S = world * cam.scale + (cam.x, cam.y).
+  // Rendered via a single GPU-composited 2D affine matrix() on .journey-canvas:
+  // zero scrollbars, zero layout thrash during gestures, subpixel-smooth at
+  // 120Hz+ with device-pixel snapping at rest for crisp text & 1px strokes.
+  const MIN_SCALE = 0.05;
+  const MAX_SCALE = 4;
+  const ZOOM_STEP = 1.25;
+  const RUBBER_COEFF = 0.55;
+  const DECEL = 0.997;              // Apple UIScrollView-style per-ms decay
+  const LN_DECEL = Math.log(DECEL);
+  const BOUND_OMEGA = 0.015;        // Critically damped boundary spring (rad/ms)
+  const ZOOM_OMEGA = 0.022;         // Snappy focal-locked log-zoom spring
+  const PAN_OMEGA = 0.018;          // Keyboard/impulse pan spring
+  const FLING_MIN_SPEED = 0.08;     // px/ms threshold to launch inertial glide
+  const MAX_FLING_SPEED = 4.5;      // px/ms ceiling
+  const FLY_RHO = 1.42;             // van Wijk & Nuij (2003) optimal rho
+
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+
   let view = data.graph;
   const expanded = new Set();
   const returnViews = new Map();
+  const cam = {x:0, y:0, scale:1};
+  let fitting = true;
+  let vpWidth = 0, vpHeight = 0, vpLeft = 0, vpTop = 0;
+  let lastZoomText = '', lastZoomOutDisabled = null, lastZoomInDisabled = null;
+
+  function syncViewportMetrics() {
+    const rect = viewport.getBoundingClientRect();
+    vpWidth = viewport.clientWidth || rect.width;
+    vpHeight = viewport.clientHeight || rect.height;
+    vpLeft = rect.left;
+    vpTop = rect.top;
+  }
+  syncViewportMetrics();
+
+  // Generous soft world bounds: any node (even at the graph's edge) can be
+  // freely dragged to the center of the viewport, while keeping a slice of the
+  // journey reachable so a fling can never lose the graph into empty space.
+  function cameraBounds(scale = cam.scale) {
+    const contentW = view.width * scale;
+    const contentH = view.height * scale;
+    const keepX = Math.min(contentW * 0.5, Math.max(80, vpWidth * 0.25));
+    const keepY = Math.min(contentH * 0.5, Math.max(80, vpHeight * 0.25));
+    return {
+      minX: keepX - contentW,
+      maxX: vpWidth - keepX,
+      minY: keepY - contentH,
+      maxY: vpHeight - keepY,
+    };
+  }
+
+  // Apple WWDC "Designing Fluid Interfaces" non-linear rubber-band & exact inverse.
+  function rubberBand(overflow, dim) {
+    const d = Math.max(dim, 1);
+    return (overflow * d * RUBBER_COEFF) / (d + RUBBER_COEFF * overflow);
+  }
+  function unrubberBand(offset, dim) {
+    const d = Math.max(dim, 1);
+    const clamped = Math.min(offset, d * 0.94);
+    return (clamped * d) / (RUBBER_COEFF * (d - clamped));
+  }
+  function applyRubber(raw, min, max, dim) {
+    if (raw < min) return min - rubberBand(min - raw, dim);
+    if (raw > max) return max + rubberBand(raw - max, dim);
+    return raw;
+  }
+  function invertRubber(pos, min, max, dim) {
+    if (pos < min) return min - unrubberBand(min - pos, dim);
+    if (pos > max) return max + unrubberBand(pos - max, dim);
+    return pos;
+  }
+
+  // Exact analytical critically-damped spring: x'' + 2*w*x' + w^2*(x - target) = 0.
+  // Unconditionally stable at any refresh rate (60Hz / 120Hz / 240Hz) with zero drift.
+  function stepSpring(x, v, target, omega, dt) {
+    const dx = x - target;
+    const exp = Math.exp(-omega * dt);
+    const a = v + omega * dx;
+    return [target + (dx + a * dt) * exp, (v - a * omega * dt) * exp];
+  }
+
+  // Single-property GPU commit; snaps to device pixel grid only at rest.
+  function commitCamera(snap = false) {
+    let x = cam.x, y = cam.y;
+    if (snap) {
+      const dpr = window.devicePixelRatio || 1;
+      x = Math.round(x * dpr) / dpr;
+      y = Math.round(y * dpr) / dpr;
+    }
+    canvas.style.transform = `matrix(${cam.scale},0,0,${cam.scale},${x},${y})`;
+    const pct = `${Math.round(cam.scale * 100)}%`;
+    if (pct !== lastZoomText) { zoomValue.textContent = pct; lastZoomText = pct; }
+    const outDisabled = cam.scale <= MIN_SCALE + 1e-4;
+    const inDisabled = cam.scale >= MAX_SCALE - 1e-4;
+    if (outDisabled !== lastZoomOutDisabled) { zoomOut.disabled = outDisabled; lastZoomOutDisabled = outDisabled; }
+    if (inDisabled !== lastZoomInDisabled) { zoomIn.disabled = inDisabled; lastZoomInDisabled = inDisabled; }
+  }
+
+  let motion = null;
+  let rafId = 0;
+  let wheelSettleTimer = 0;
+
+  function stopMotion() {
+    motion = null;
+    clearTimeout(wheelSettleTimer);
+    wheelSettleTimer = 0;
+  }
+
+  function scheduleFrame() {
+    if (rafId) return;
+    rafId = requestAnimationFrame(onFrame);
+  }
+
+  function onFrame(now) {
+    rafId = 0;
+    if (motion) {
+      stepMotion(now);
+      commitCamera(!motion);
+      if (motion) scheduleFrame();
+    }
+  }
+
+  function stepMotion(now) {
+    const m = motion;
+    if (!m) return;
+    if (m.mode === 'flyTo') {
+      const elapsed = Math.max(0, now - m.start);
+      const p = m.duration <= 0 ? 1 : Math.min(1, elapsed / m.duration);
+      // Smooth cubic ease-in-out on top of van Wijk & Nuij's hyperbolic geodesic.
+      const t = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+      if (p >= 1) {
+        cam.x = m.targetX; cam.y = m.targetY; cam.scale = m.targetScale;
+        motion = null;
+        return;
+      }
+      let cx, cy, w;
+      if (m.pureZoom) {
+        cx = m.ux0; cy = m.uy0;
+        w = m.w0 * Math.exp(m.zoomDir * FLY_RHO * m.S * t);
+      } else {
+        const s = t * m.S;
+        const rs = FLY_RHO * s + m.r0;
+        const u = (m.w0 / (m.rho2 * m.d1)) * (m.coshr0 * Math.tanh(rs) - m.sinhr0);
+        w = m.w0 * m.coshr0 / Math.cosh(rs);
+        cx = m.ux0 + u * m.dx;
+        cy = m.uy0 + u * m.dy;
+      }
+      cam.scale = clamp(m.vpW / w, MIN_SCALE, MAX_SCALE);
+      cam.x = m.vpW / 2 - cx * cam.scale;
+      cam.y = m.vpH / 2 - cy * cam.scale;
+      return;
+    }
+
+    const dt = clamp(now - m.last, 1, 32);
+    m.last = now;
+
+    if (m.mode === 'inertia') {
+      const b = cameraBounds(cam.scale);
+      const outX = cam.x < b.minX || cam.x > b.maxX;
+      const outY = cam.y < b.minY || cam.y > b.maxY;
+      const decay = Math.pow(DECEL, dt);
+      const factor = (decay - 1) / LN_DECEL;
+      const prevX = cam.x, prevY = cam.y;
+      if (outX) {
+        [cam.x, m.vx] = stepSpring(cam.x, m.vx, clamp(cam.x, b.minX, b.maxX), BOUND_OMEGA, dt);
+      } else {
+        cam.x += m.vx * factor;
+        m.vx *= decay;
+      }
+      if (outY) {
+        [cam.y, m.vy] = stepSpring(cam.y, m.vy, clamp(cam.y, b.minY, b.maxY), BOUND_OMEGA, dt);
+      } else {
+        cam.y += m.vy * factor;
+        m.vy *= decay;
+      }
+      m.traveled = (m.traveled || 0) + Math.hypot(cam.x - prevX, cam.y - prevY);
+      const errX = Math.abs(cam.x - clamp(cam.x, b.minX, b.maxX));
+      const errY = Math.abs(cam.y - clamp(cam.y, b.minY, b.maxY));
+      if (errX < 0.05 && errY < 0.05 && Math.hypot(m.vx, m.vy) < 0.005) {
+        cam.x = clamp(cam.x, b.minX, b.maxX);
+        cam.y = clamp(cam.y, b.minY, b.maxY);
+        motion = null;
+      }
+      return;
+    }
+
+    if (m.mode === 'spring') {
+      if (m.lockAnchor) {
+        const logS = Math.log(cam.scale);
+        const [nextLog, nextV] = stepSpring(logS, m.vLogScale, m.targetLogScale, m.omega, dt);
+        m.vLogScale = nextV;
+        cam.scale = clamp(Math.exp(nextLog), MIN_SCALE, MAX_SCALE);
+        cam.x = m.anchorSX - m.anchorWX * cam.scale;
+        cam.y = m.anchorSY - m.anchorWY * cam.scale;
+        if (Math.abs(nextLog - m.targetLogScale) < 0.0004 && Math.abs(nextV) < 0.00005) {
+          cam.scale = clamp(Math.exp(m.targetLogScale), MIN_SCALE, MAX_SCALE);
+          cam.x = m.anchorSX - m.anchorWX * cam.scale;
+          cam.y = m.anchorSY - m.anchorWY * cam.scale;
+          motion = null;
+          settleBoundsIfNeeded();
+        }
+        return;
+      }
+      const [nextX, nextVx] = stepSpring(cam.x, m.vx, m.targetX, m.omega, dt);
+      const [nextY, nextVy] = stepSpring(cam.y, m.vy, m.targetY, m.omega, dt);
+      cam.x = nextX; m.vx = nextVx;
+      cam.y = nextY; m.vy = nextVy;
+      if (Math.hypot(cam.x - m.targetX, cam.y - m.targetY) < 0.08 && Math.hypot(m.vx, m.vy) < 0.005) {
+        cam.x = m.targetX; cam.y = m.targetY;
+        motion = null;
+      }
+    }
+  }
+
+  function isOutOfBounds() {
+    const b = cameraBounds(cam.scale);
+    return cam.x < b.minX - 0.5 || cam.x > b.maxX + 0.5 || cam.y < b.minY - 0.5 || cam.y > b.maxY + 0.5;
+  }
+
+  function settleBoundsIfNeeded(vx = 0, vy = 0) {
+    if (!isOutOfBounds()) return;
+    if (reducedMotion.matches) {
+      const b = cameraBounds(cam.scale);
+      cam.x = clamp(cam.x, b.minX, b.maxX);
+      cam.y = clamp(cam.y, b.minY, b.maxY);
+      commitCamera(true);
+      return;
+    }
+    motion = {mode:'inertia', vx, vy, last:performance.now()};
+    scheduleFrame();
+  }
+
+  function startInertia(vx, vy) {
+    if (reducedMotion.matches) {
+      settleBoundsIfNeeded();
+      return;
+    }
+    if (!isOutOfBounds() && Math.hypot(vx, vy) < FLING_MIN_SPEED) return;
+    motion = {mode:'inertia', vx, vy, last:performance.now()};
+    scheduleFrame();
+  }
+
+  // van Wijk & Nuij (2003) "Smooth and Efficient Zooming and Panning" geodesic flight.
+  function flyTo(targetX, targetY, targetScale, {animate = true} = {}) {
+    syncViewportMetrics();
+    stopMotion();
+    const s1 = clamp(targetScale, MIN_SCALE, MAX_SCALE);
+    const sameSpot = Math.hypot(targetX - cam.x, targetY - cam.y) < 0.5 && Math.abs(s1 - cam.scale) < 0.0005;
+    if (!animate || reducedMotion.matches || sameSpot || vpWidth <= 0 || vpHeight <= 0) {
+      cam.x = targetX; cam.y = targetY; cam.scale = s1;
+      commitCamera(true);
+      return;
+    }
+    const vpW = vpWidth, vpH = vpHeight;
+    const ux0 = (vpW / 2 - cam.x) / cam.scale;
+    const uy0 = (vpH / 2 - cam.y) / cam.scale;
+    const w0 = vpW / cam.scale;
+    const ux1 = (vpW / 2 - targetX) / s1;
+    const uy1 = (vpH / 2 - targetY) / s1;
+    const w1 = vpW / s1;
+    const dx = ux1 - ux0, dy = uy1 - uy0;
+    const d2 = dx * dx + dy * dy;
+    const d1 = Math.sqrt(d2);
+    const rho2 = FLY_RHO * FLY_RHO;
+    const rho4 = rho2 * rho2;
+    let plan;
+    if (d1 < 1e-3) {
+      const S = Math.abs(Math.log(w1 / w0)) / FLY_RHO;
+      plan = {
+        mode:'flyTo', pureZoom:true, ux0, uy0, w0, S, zoomDir:w1 < w0 ? -1 : 1,
+        vpW, vpH, targetX, targetY, targetScale:s1,
+        start:performance.now(), duration:clamp(S * 240, 200, 420),
+      };
+    } else {
+      const b0 = (w1 * w1 - w0 * w0 + rho4 * d2) / (2 * w0 * rho2 * d1);
+      const b1 = (w1 * w1 - w0 * w0 - rho4 * d2) / (2 * w1 * rho2 * d1);
+      const r0 = Math.asinh(-b0);
+      const r1 = Math.asinh(-b1);
+      const S = Math.abs(r1 - r0) / FLY_RHO;
+      plan = {
+        mode:'flyTo', pureZoom:false, ux0, uy0, w0, dx, dy, d1, rho2,
+        r0, coshr0:Math.cosh(r0), sinhr0:Math.sinh(r0), S,
+        vpW, vpH, targetX, targetY, targetScale:s1,
+        start:performance.now(), duration:clamp(S * 260, 240, 520),
+      };
+    }
+    motion = plan;
+    scheduleFrame();
+  }
+
+  function springPanBy(dx, dy) {
+    fitting = false;
+    const b = cameraBounds(cam.scale);
+    const baseTargetX = motion?.mode === 'spring' && !motion.lockAnchor ? motion.targetX : cam.x;
+    const baseTargetY = motion?.mode === 'spring' && !motion.lockAnchor ? motion.targetY : cam.y;
+    const targetX = clamp(baseTargetX + dx, b.minX, b.maxX);
+    const targetY = clamp(baseTargetY + dy, b.minY, b.maxY);
+    if (reducedMotion.matches) {
+      stopMotion();
+      cam.x = targetX; cam.y = targetY;
+      commitCamera(true);
+      return;
+    }
+    const vx = motion?.mode === 'spring' && !motion.lockAnchor ? motion.vx : 0;
+    const vy = motion?.mode === 'spring' && !motion.lockAnchor ? motion.vy : 0;
+    motion = {mode:'spring', lockAnchor:false, targetX, targetY, vx, vy, omega:PAN_OMEGA, last:performance.now()};
+    scheduleFrame();
+  }
+
+  function zoomAroundSpring(nextScale, screenX, screenY) {
+    fitting = false;
+    const clamped = clamp(nextScale, MIN_SCALE, MAX_SCALE);
+    const sx = clamp(screenX, 0, vpWidth);
+    const sy = clamp(screenY, 0, vpHeight);
+    const anchorWX = (sx - cam.x) / cam.scale;
+    const anchorWY = (sy - cam.y) / cam.scale;
+    if (reducedMotion.matches) {
+      stopMotion();
+      cam.scale = clamped;
+      cam.x = sx - anchorWX * cam.scale;
+      cam.y = sy - anchorWY * cam.scale;
+      commitCamera(true);
+      return;
+    }
+    const vLogScale = motion?.mode === 'spring' && motion.lockAnchor ? motion.vLogScale : 0;
+    motion = {
+      mode:'spring', lockAnchor:true,
+      targetLogScale:Math.log(clamped), vLogScale,
+      anchorSX:sx, anchorSY:sy, anchorWX, anchorWY,
+      omega:ZOOM_OMEGA, last:performance.now(),
+    };
+    scheduleFrame();
+  }
+
+  function zoomAroundImmediate(nextScale, screenX, screenY) {
+    fitting = false;
+    stopMotion();
+    const sx = clamp(screenX, 0, vpWidth);
+    const sy = clamp(screenY, 0, vpHeight);
+    const anchorWX = (sx - cam.x) / cam.scale;
+    const anchorWY = (sy - cam.y) / cam.scale;
+    cam.scale = clamp(nextScale, MIN_SCALE, MAX_SCALE);
+    cam.x = sx - anchorWX * cam.scale;
+    cam.y = sy - anchorWY * cam.scale;
+    commitCamera(false);
+    scheduleWheelSettle();
+  }
+
+  function scheduleWheelSettle() {
+    clearTimeout(wheelSettleTimer);
+    wheelSettleTimer = setTimeout(() => {
+      wheelSettleTimer = 0;
+      if (pointers.size === 0 && !motion) {
+        if (isOutOfBounds()) settleBoundsIfNeeded();
+        else commitCamera(true);
+      }
+    }, 140);
+  }
+
+  function targetScaleForStep(direction) {
+    const base = motion?.mode === 'spring' && motion.lockAnchor ? Math.exp(motion.targetLogScale) : cam.scale;
+    let next = direction > 0 ? base * ZOOM_STEP : base / ZOOM_STEP;
+    if (Math.abs(next - 1) < 0.06) next = 1;
+    return clamp(next, MIN_SCALE, MAX_SCALE);
+  }
+
+  function fitMetrics() {
+    syncViewportMetrics();
+    const s = clamp(Math.min(1, (vpWidth - 24) / view.width, (vpHeight - 24) / view.height), MIN_SCALE, MAX_SCALE);
+    return {
+      scale: s,
+      x: (vpWidth - view.width * s) / 2,
+      y: Math.max(12, (vpHeight - view.height * s) / 2),
+    };
+  }
+
+  function fitCanvas({animate = false} = {}) {
+    fitting = true;
+    const target = fitMetrics();
+    flyTo(target.x, target.y, target.scale, {animate});
+  }
+
+  function focusBounds(bounds, {animate = true} = {}) {
+    syncViewportMetrics();
+    fitting = false;
+    const s = clamp(Math.min(1, (vpWidth - 48) / bounds.width, (vpHeight - 48) / bounds.height), MIN_SCALE, MAX_SCALE);
+    const x = vpWidth / 2 - (bounds.x + bounds.width / 2) * s;
+    const y = vpHeight / 2 - (bounds.y + bounds.height / 2) * s;
+    flyTo(x, y, s, {animate});
+  }
+
+  // ---------------------------------------------------------------------------
+  // Graph & Branch State
+  // ---------------------------------------------------------------------------
   function rebuildView() {
     const branches = (data.branches || []).filter(branch => expanded.has(branch.id));
     view = {...data.graph,
@@ -129,41 +525,36 @@
     overflow.hidden = branches.length === 0;
     branchControls.replaceChildren(...branches.map(branch => make('button', {class:'control', type:'button', onClick:() => toggleBranch(branch, false)}, `Collapse ${branch.title} ×`)));
   }
-  function focusBounds(bounds) {
-    fitting = false;
-    setScale(Math.min(1, (viewport.clientWidth - 48) / bounds.width, (viewport.clientHeight - 48) / bounds.height), false);
-    const left = Math.max(0, (bounds.x + bounds.width / 2) * scale - viewport.clientWidth / 2);
-    const top = Math.max(0, (bounds.y + bounds.height / 2) * scale - viewport.clientHeight / 2);
-    stage.style.width = `${Math.max(view.width * scale, left + viewport.clientWidth)}px`;
-    stage.style.height = `${Math.max(view.height * scale, top + viewport.clientHeight)}px`;
-    viewport.scrollLeft = left; viewport.scrollTop = top;
-  }
   function toggleBranch(branch, show = !expanded.has(branch.id)) {
     overflow.open = false;
     // The branch takes over the view and focus, so the detail must not restore them.
     closeDetail({restore:false});
     if (show) {
-      returnViews.set(branch.id, {scale, left:viewport.scrollLeft, top:viewport.scrollTop, fitting});
+      returnViews.set(branch.id, {scale:cam.scale, x:cam.x, y:cam.y, fitting});
       expanded.add(branch.id);
     } else expanded.delete(branch.id);
     rebuildView(); render();
     if (show) {
-      focusBounds(branch.bounds);
+      focusBounds(branch.bounds, {animate:true});
       document.getElementById(`node-${branch.nodes[0].id}`).focus({preventScroll:true});
     } else {
       const origin = view.nodes.find(node => node.id === branch.from);
       const previous = returnViews.get(branch.id);
       if (previous) {
-        fitting = previous.fitting; setScale(previous.scale, false);
-        viewport.scrollTo(previous.left, previous.top); returnViews.delete(branch.id);
-      } else focusBounds({x:origin.x - 40, y:origin.y - 40, width:640, height:600});
+        fitting = previous.fitting;
+        flyTo(previous.x, previous.y, previous.scale, {animate:true});
+        returnViews.delete(branch.id);
+      } else focusBounds({x:origin.x - 40, y:origin.y - 40, width:640, height:600}, {animate:true});
       document.querySelector(`#node-${branch.from} .branch-trigger`).focus({preventScroll:true});
     }
   }
   function branchButton(branch) {
     return make('button', {class:'control branch-trigger', type:'button', 'aria-expanded':expanded.has(branch.id), onClick:() => toggleBranch(branch)}, `${branch.action} ${expanded.has(branch.id) ? '−' : '+'}`);
   }
-  let scale = 1, fitting = true;
+
+  // ---------------------------------------------------------------------------
+  // Screenshot Detail Dialog & History Ownership
+  // ---------------------------------------------------------------------------
   // The enlarged screenshot is one history entry (`?detail=<node>`). Every way
   // back — Close, Escape, the backdrop, a branch action, browser Back or a
   // swipe — closes the dialog and runs `finishDetail` exactly once, which
@@ -200,7 +591,12 @@
     Object.assign(detail, {node:null, trigger:null, view:null});
     resetDetailZoom();
     if (restore) {
-      if (covered.scale === scale && covered.width === viewport.clientWidth && covered.height === viewport.clientHeight) viewport.scrollTo(covered.left, covered.top);
+      syncViewportMetrics();
+      if (covered.scale === cam.scale && covered.width === vpWidth && covered.height === vpHeight) {
+        stopMotion();
+        cam.x = covered.x; cam.y = covered.y; cam.scale = covered.scale;
+        commitCamera(true);
+      }
       if (trigger?.isConnected) trigger.focus({preventScroll:true});
     }
     if (!new URLSearchParams(location.search).has('detail')) return;
@@ -223,7 +619,11 @@
   function showDetail(node, trigger) {
     const screen = data.screens[node.screen];
     cancelGesture();
-    if (!dialog.open) Object.assign(detail, {trigger, view:{scale, left:viewport.scrollLeft, top:viewport.scrollTop, width:viewport.clientWidth, height:viewport.clientHeight}});
+    stopMotion();
+    if (!dialog.open) {
+      syncViewportMetrics();
+      Object.assign(detail, {trigger, view:{scale:cam.scale, x:cam.x, y:cam.y, width:vpWidth, height:vpHeight}});
+    }
     detail.node = node;
     resetDetailZoom();
     dialogTitle.textContent = node.title;
@@ -232,24 +632,10 @@
     dialogActions.replaceChildren(...(data.branches || []).filter(branch => branch.from === node.id).map(branchButton));
     if (!dialog.open) dialog.showModal();
   }
-  function setScale(next, preserveCenter = true) {
-    const previous = scale;
-    const center = [(viewport.scrollLeft + viewport.clientWidth / 2 - stage.offsetLeft) / previous, (viewport.scrollTop + viewport.clientHeight / 2) / previous];
-    scale = Math.max(.05, Math.min(1.5, next));
-    canvas.style.transform = `scale(${scale})`;
-    stage.style.width = `${view.width * scale}px`; stage.style.height = `${view.height * scale}px`;
-    zoomValue.textContent = `${Math.round(scale * 100)}%`;
-    zoomOut.disabled = scale <= .05; zoomIn.disabled = scale >= 1.5;
-    if (preserveCenter) {
-      viewport.scrollLeft = center[0] * scale + stage.offsetLeft - viewport.clientWidth / 2;
-      viewport.scrollTop = center[1] * scale - viewport.clientHeight / 2;
-    }
-  }
-  function fitCanvas() {
-    fitting = true;
-    setScale(Math.min(1, (viewport.clientWidth - 24) / view.width, (viewport.clientHeight - 24) / view.height), false);
-    viewport.scrollTo(0, 0);
-  }
+
+  // ---------------------------------------------------------------------------
+  // Graph Rendering
+  // ---------------------------------------------------------------------------
   // Round the authored route without moving its ports or introducing an auto-router.
   function connectorPath(points) {
     let path = `M ${points[0].join(' ')}`;
@@ -318,9 +704,10 @@
       canvas.append(wrapper);
     }
     canvas.append(...labels);
-    setScale(scale, false);
+    commitCamera(true);
     announcement.textContent = `${data.title}, complete user journey, ${view.nodes.filter(node => node.kind === 'screen').length} screen states`;
   }
+
   // URL ids may be aliases or live in a collapsed branch, which opens on demand.
   function resolveNode(id) {
     const targetID = data.nodeAliases?.[id] || id;
@@ -330,10 +717,10 @@
     return view.nodes.find(item => item.id === targetID) || null;
   }
   // A linked node is fitted to the available window; without one, show everything.
-  function locateNode(node) {
-    if (!node) { fitCanvas(); return; }
+  function locateNode(node, {animate = false} = {}) {
+    if (!node) { fitCanvas({animate}); return; }
     const element = document.getElementById(`node-${node.id}`);
-    focusBounds({x:node.x, y:node.y, width:element.offsetWidth, height:element.offsetHeight});
+    focusBounds({x:node.x, y:node.y, width:element.offsetWidth, height:element.offsetHeight}, {animate});
   }
   // The URL owns the located node (`?node=`) and the enlarged screenshot
   // (`?detail=`). The view is relocated only when `node` changes, so opening or
@@ -347,7 +734,7 @@
     const target = detailNode?.kind === 'screen' ? detailNode : null;
     if (initial || nodeID !== locatedID) {
       locatedID = nodeID;
-      locateNode(nodeID ? resolveNode(nodeID) : target);
+      locateNode(nodeID ? resolveNode(nodeID) : target, {animate:!initial});
     }
     if (!target) {
       closeDetail();
@@ -355,107 +742,479 @@
       if (params.has('detail')) history.replaceState(history.state, '', detailURL(null));
     } else if (detail.node?.id !== target.id) showDetail(target, triggerFor(target));
   }
-  zoomOut.addEventListener('click', () => { fitting = false; setScale(scale - .1); });
-  zoomIn.addEventListener('click', () => { fitting = false; setScale(scale + .1); });
-  zoomValue.addEventListener('click', () => { fitting = false; setScale(1); });
-  fit.addEventListener('click', fitCanvas);
-  new ResizeObserver(() => { if (fitting) fitCanvas(); }).observe(viewport);
-  // One pan gesture at a time, from blank canvas or a screenshot. Screenshots
-  // stay clickable to enlarge; other controls keep their native actions and
-  // touch scrolling stays native. The gesture ends on any release, wherever it
-  // lands, and is dropped whenever the canvas stops owning input, so no stale
-  // press can pan on a later hover.
-  let pan = null, suppressPanClick = false;
-  function cancelGesture() {
-    if (pan && viewport.hasPointerCapture(pan.id)) viewport.releasePointerCapture(pan.id);
-    pan = null; viewport.classList.remove('is-panning');
+
+  // ---------------------------------------------------------------------------
+  // Zoom Controls & Resize Observer
+  // ---------------------------------------------------------------------------
+  const returnFocusAfterPointer = event => { if (event.detail !== 0) viewport.focus({preventScroll:true}); };
+  zoomOut.addEventListener('click', event => {
+    syncViewportMetrics();
+    zoomAroundSpring(targetScaleForStep(-1), vpWidth / 2, vpHeight / 2);
+    returnFocusAfterPointer(event);
+  });
+  zoomIn.addEventListener('click', event => {
+    syncViewportMetrics();
+    zoomAroundSpring(targetScaleForStep(1), vpWidth / 2, vpHeight / 2);
+    returnFocusAfterPointer(event);
+  });
+  zoomValue.addEventListener('click', event => {
+    syncViewportMetrics();
+    fitting = false;
+    const centerWX = (vpWidth / 2 - cam.x) / cam.scale;
+    const centerWY = (vpHeight / 2 - cam.y) / cam.scale;
+    flyTo(vpWidth / 2 - centerWX, vpHeight / 2 - centerWY, 1, {animate:true});
+    returnFocusAfterPointer(event);
+  });
+  fit.addEventListener('click', event => { fitCanvas({animate:true}); returnFocusAfterPointer(event); });
+  new ResizeObserver(() => {
+    syncViewportMetrics();
+    if (fitting) fitCanvas({animate:false});
+    else if (!motion && pointers.size === 0) commitCamera(true);
+  }).observe(viewport);
+  window.addEventListener('resize', syncViewportMetrics, {passive:true});
+
+  // ---------------------------------------------------------------------------
+  // High-Frequency Unified Pointer Pipeline (Mouse, Pen, Multi-Touch)
+  // ---------------------------------------------------------------------------
+  // Supports:
+  // - 1-pointer drag from blank canvas, nodes, or screenshots (with coalesced
+  //   sub-frame hardware samples, rubber-band soft bounds, and iOS-grade fling)
+  // - Middle-mouse drag or Space + drag from anywhere on the canvas
+  // - 2-finger touch pinch-zoom + simultaneous midpoint pan with 2->1 handoff
+  // - Safe cancellation on release anywhere, blur, pagehide, or opening detail
+  const pointers = new Map();
+  let drag = null;
+  let pinch = null;
+  let samples = [];
+  let suppressPanClick = false;
+  let spaceHeld = false;
+
+  function recordSample(x, y, t) {
+    samples.push({x, y, t});
+    const cutoff = t - 95;
+    while (samples.length > 2 && samples[0].t < cutoff) samples.shift();
+    if (samples.length > 24) samples.shift();
   }
-  viewport.addEventListener('pointerdown', event => {
-    cancelGesture();
-    suppressPanClick = false;
-    const control = event.target.closest('button, a, input, select, textarea, summary');
-    if (event.pointerType !== 'mouse' || event.button !== 0) return;
-    if (control && !control.matches('.screen-button')) return;
-    pan = {id:event.pointerId, x:event.clientX, y:event.clientY, left:viewport.scrollLeft, top:viewport.scrollTop, active:false};
-  });
-  viewport.addEventListener('pointermove', event => {
-    if (!pan || pan.id !== event.pointerId) return;
-    // The release happened where this page could not see it.
-    if (!(event.buttons & 1)) { cancelGesture(); return; }
-    if (!pan.active && Math.hypot(event.clientX - pan.x, event.clientY - pan.y) < 4) return;
-    event.preventDefault();
-    pan.active = true; fitting = false;
-    viewport.setPointerCapture(event.pointerId);
+
+  function computeReleaseVelocity(now) {
+    if (samples.length < 3) return [0, 0];
+    const newest = samples[samples.length - 1];
+    // Pause before lifting -> zero accidental drift.
+    if (now - newest.t > 85) return [0, 0];
+    const totalDt = newest.t - samples[0].t;
+    // Require sustained motion (>= 1 frame at 60Hz) to launch an inertial fling.
+    if (totalDt < 16) return [0, 0];
+    let vx = 0, vy = 0, hasInit = false;
+    for (let i = 1; i < samples.length; i++) {
+      const dt = samples[i].t - samples[i - 1].t;
+      if (dt <= 0.25) continue;
+      const ivx = (samples[i].x - samples[i - 1].x) / dt;
+      const ivy = (samples[i].y - samples[i - 1].y) / dt;
+      if (!hasInit) { vx = ivx; vy = ivy; hasInit = true; }
+      else { vx = 0.45 * ivx + 0.55 * vx; vy = 0.45 * ivy + 0.55 * vy; }
+    }
+    if (!hasInit) return [0, 0];
+    const speed = Math.hypot(vx, vy);
+    if (speed > MAX_FLING_SPEED) {
+      const ratio = MAX_FLING_SPEED / speed;
+      vx *= ratio; vy *= ratio;
+    }
+    return [vx, vy];
+  }
+
+  function releasePointer(id) {
+    if (viewport.hasPointerCapture(id)) {
+      try { viewport.releasePointerCapture(id); } catch {}
+    }
+  }
+
+  function cancelGesture() {
+    for (const id of pointers.keys()) releasePointer(id);
+    pointers.clear();
+    drag = null;
+    pinch = null;
+    samples.length = 0;
+    viewport.classList.remove('is-panning');
+    if (isOutOfBounds() && !motion) settleBoundsIfNeeded();
+  }
+
+  function beginSingleDrag(id, x, y, pointerType, buttonMask, forcePan, active = false) {
+    const b = cameraBounds(cam.scale);
+    drag = {
+      id, pointerType, buttonMask, forcePan, active,
+      startX:x, startY:y, lastX:x, lastY:y,
+      rawX:invertRubber(cam.x, b.minX, b.maxX, vpWidth),
+      rawY:invertRubber(cam.y, b.minY, b.maxY, vpHeight),
+    };
+    samples = [{x, y, t:performance.now()}];
+    if (active) {
+      fitting = false;
+      try { viewport.setPointerCapture(id); } catch {}
+      viewport.classList.add('is-panning');
+    }
+  }
+
+  function beginPinch() {
+    const [p1, p2] = [...pointers.values()];
+    const midX = (p1.x + p2.x) / 2;
+    const midY = (p1.y + p2.y) / 2;
+    const dist = Math.max(1, Math.hypot(p2.x - p1.x, p2.y - p1.y));
+    const sx = midX - vpLeft;
+    const sy = midY - vpTop;
+    drag = null;
+    fitting = false;
+    pinch = {
+      startDist: dist,
+      startScale: cam.scale,
+      anchorWX: (sx - cam.x) / cam.scale,
+      anchorWY: (sy - cam.y) / cam.scale,
+    };
+    samples = [{x:midX, y:midY, t:performance.now()}];
+    for (const id of pointers.keys()) {
+      try { viewport.setPointerCapture(id); } catch {}
+    }
     viewport.classList.add('is-panning');
-    viewport.scrollLeft = pan.left - (event.clientX - pan.x);
-    viewport.scrollTop = pan.top - (event.clientY - pan.y);
+  }
+
+  viewport.addEventListener('pointerdown', event => {
+    if (dialog.open) return;
+    const caughtGlide = motion?.mode === 'inertia' && (motion.traveled || 0) > 8 && Math.hypot(motion.vx, motion.vy) > 0.15;
+    stopMotion();
+    syncViewportMetrics();
+    suppressPanClick = caughtGlide;
+    const isMouse = event.pointerType === 'mouse';
+    const isMiddle = isMouse && event.button === 1;
+    const isSpaceDrag = isMouse && event.button === 0 && spaceHeld;
+    const forcePan = isMiddle || isSpaceDrag;
+    if (isMouse && event.button !== 0 && event.button !== 1) return;
+    const control = event.target.closest('button, a, input, select, textarea, summary');
+    if (!forcePan && control && !control.matches('.screen-button')) {
+      // Allow a second touch finger to promote an existing touch into pinch.
+      if (event.pointerType !== 'touch' || pointers.size === 0) return;
+    }
+    if (forcePan) event.preventDefault();
+    if (isMouse) {
+      // One mouse gesture at a time; clear any stale state first.
+      for (const id of pointers.keys()) releasePointer(id);
+      pointers.clear();
+      pinch = null;
+    }
+    if (pointers.size >= 2) return;
+    pointers.set(event.pointerId, {x:event.clientX, y:event.clientY, type:event.pointerType});
+    if (pointers.size === 2) {
+      beginPinch();
+      return;
+    }
+    const buttonMask = isMiddle ? 4 : 1;
+    beginSingleDrag(event.pointerId, event.clientX, event.clientY, event.pointerType, buttonMask, forcePan, forcePan);
   });
-  const endPan = event => {
-    if (!pan || pan.id !== event.pointerId) return;
-    suppressPanClick = pan.active;
-    cancelGesture();
+
+  viewport.addEventListener('pointermove', event => {
+    if (!pointers.has(event.pointerId)) return;
+    // The release happened where this page could not see it.
+    if (event.pointerType === 'mouse' && drag && !(event.buttons & drag.buttonMask)) {
+      cancelGesture();
+      return;
+    }
+    const coalesced = event.getCoalescedEvents?.();
+    const list = coalesced?.length ? coalesced : [event];
+    const latest = list[list.length - 1];
+    const entry = pointers.get(event.pointerId);
+    entry.x = latest.clientX;
+    entry.y = latest.clientY;
+
+    if (pinch && pointers.size === 2) {
+      event.preventDefault();
+      const [p1, p2] = [...pointers.values()];
+      const midX = (p1.x + p2.x) / 2;
+      const midY = (p1.y + p2.y) / 2;
+      const dist = Math.max(1, Math.hypot(p2.x - p1.x, p2.y - p1.y));
+      cam.scale = clamp(pinch.startScale * (dist / pinch.startDist), MIN_SCALE, MAX_SCALE);
+      cam.x = (midX - vpLeft) - pinch.anchorWX * cam.scale;
+      cam.y = (midY - vpTop) - pinch.anchorWY * cam.scale;
+      recordSample(midX, midY, latest.timeStamp || performance.now());
+      commitCamera(false);
+      return;
+    }
+
+    if (!drag || drag.id !== event.pointerId) return;
+    const threshold = drag.pointerType === 'touch' ? 6 : 4;
+    if (!drag.active) {
+      if (Math.hypot(latest.clientX - drag.startX, latest.clientY - drag.startY) < threshold) return;
+      drag.active = true;
+      fitting = false;
+      try { viewport.setPointerCapture(event.pointerId); } catch {}
+      viewport.classList.add('is-panning');
+    }
+    event.preventDefault();
+    for (const sample of list) {
+      drag.rawX += sample.clientX - drag.lastX;
+      drag.rawY += sample.clientY - drag.lastY;
+      drag.lastX = sample.clientX;
+      drag.lastY = sample.clientY;
+      recordSample(sample.clientX, sample.clientY, sample.timeStamp || performance.now());
+    }
+    const b = cameraBounds(cam.scale);
+    cam.x = applyRubber(drag.rawX, b.minX, b.maxX, vpWidth);
+    cam.y = applyRubber(drag.rawY, b.minY, b.maxY, vpHeight);
+    commitCamera(false);
+  });
+
+  const endPointer = event => {
+    if (!pointers.has(event.pointerId)) return;
+    const wasPinch = Boolean(pinch);
+    const wasActive = wasPinch || Boolean(drag?.active);
+    releasePointer(event.pointerId);
+    pointers.delete(event.pointerId);
+
+    // Seamless 2->1 finger handoff with zero position jump.
+    if (wasPinch && pointers.size === 1) {
+      pinch = null;
+      const [[remId, rem]] = [...pointers.entries()];
+      beginSingleDrag(remId, rem.x, rem.y, rem.type, 1, true, true);
+      return;
+    }
+
+    const now = event.timeStamp || performance.now();
+    const [vx, vy] = wasActive ? computeReleaseVelocity(now) : [0, 0];
+    drag = null;
+    pinch = null;
+    samples.length = 0;
+    viewport.classList.remove('is-panning');
+    if (wasActive) {
+      suppressPanClick = true;
+      if (event.type === 'pointerup') startInertia(vx, vy);
+      else settleBoundsIfNeeded();
+      if (!motion) commitCamera(true);
+    }
   };
-  window.addEventListener('pointerup', endPan, true);
-  window.addEventListener('pointercancel', endPan, true);
-  viewport.addEventListener('lostpointercapture', endPan);
-  window.addEventListener('blur', cancelGesture);
+  window.addEventListener('pointerup', endPointer, true);
+  window.addEventListener('pointercancel', endPointer, true);
+  viewport.addEventListener('lostpointercapture', endPointer);
+  window.addEventListener('blur', () => {
+    spaceHeld = false;
+    viewport.classList.remove('is-space-pan');
+    cancelGesture();
+    gesture = null;
+  });
   window.addEventListener('pagehide', cancelGesture);
+
   // A drag that ends on a screenshot must not also enlarge it.
   viewport.addEventListener('click', event => {
     if (!suppressPanClick || event.detail === 0) return;
     suppressPanClick = false;
     event.preventDefault(); event.stopPropagation();
   }, true);
-  // The canvas owns pinch and Ctrl/Command + wheel zoom across the whole page.
-  // Left to the browser over the header or the open detail, they magnify the
-  // page itself, which then stays zoomed and hides the canvas controls.
-  function zoomAround(next, clientX, clientY) {
-    fitting = false;
-    const rect = viewport.getBoundingClientRect();
-    const x = Math.min(Math.max(clientX - rect.left, 0), viewport.clientWidth);
-    const y = Math.min(Math.max(clientY - rect.top, 0), viewport.clientHeight);
-    const anchor = [(viewport.scrollLeft + x - stage.offsetLeft) / scale, (viewport.scrollTop + y) / scale];
-    setScale(next, false);
-    viewport.scrollLeft = anchor[0] * scale + stage.offsetLeft - x; viewport.scrollTop = anchor[1] * scale - y;
+
+  // Double-click empty canvas: toggle between focused zoom-in and Fit to screen.
+  viewport.addEventListener('dblclick', event => {
+    if (dialog.open) return;
+    if (event.target.closest('button, a, input, select, textarea, summary, .journey-node')) return;
+    syncViewportMetrics();
+    const fitted = fitMetrics();
+    if (fitting || Math.abs(cam.scale - fitted.scale) < 0.04) {
+      fitting = false;
+      const targetScale = clamp(Math.max(1, fitted.scale * 2), MIN_SCALE, 2);
+      const sx = event.clientX - vpLeft;
+      const sy = event.clientY - vpTop;
+      const wx = (sx - cam.x) / cam.scale;
+      const wy = (sy - cam.y) / cam.scale;
+      flyTo(vpWidth / 2 - wx * targetScale, vpHeight / 2 - wy * targetScale, targetScale, {animate:true});
+    } else {
+      fitCanvas({animate:true});
+    }
+  });
+
+  // ---------------------------------------------------------------------------
+  // Keyboard Spatial Navigation & Spacebar Hand Tool
+  // ---------------------------------------------------------------------------
+  const isEditableTarget = target => Boolean(target?.closest?.('input, textarea, select, [contenteditable]'));
+  const isActivatableControl = target => Boolean(target?.closest?.('button, a, summary, input, textarea, select'));
+
+  window.addEventListener('keydown', event => {
+    if (dialog.open || isEditableTarget(event.target)) return;
+    if (event.code === 'Space' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      if (isActivatableControl(event.target)) return;
+      event.preventDefault();
+      if (!spaceHeld) {
+        spaceHeld = true;
+        viewport.classList.add('is-space-pan');
+      }
+      return;
+    }
+    const mod = event.ctrlKey || event.metaKey;
+    if (event.key === '+' || event.key === '=') {
+      if (mod || !isActivatableControl(event.target)) {
+        event.preventDefault();
+        syncViewportMetrics();
+        zoomAroundSpring(targetScaleForStep(1), vpWidth / 2, vpHeight / 2);
+      }
+      return;
+    }
+    if (event.key === '-' || event.key === '_') {
+      if (mod || !isActivatableControl(event.target)) {
+        event.preventDefault();
+        syncViewportMetrics();
+        zoomAroundSpring(targetScaleForStep(-1), vpWidth / 2, vpHeight / 2);
+      }
+      return;
+    }
+    if (event.key === '0' || (event.key === '!' && event.shiftKey)) {
+      if (mod || !isActivatableControl(event.target)) {
+        event.preventDefault();
+        fitCanvas({animate:true});
+      }
+      return;
+    }
+    if (event.key === '1' && !mod && !event.altKey && !isActivatableControl(event.target)) {
+      event.preventDefault();
+      syncViewportMetrics();
+      fitting = false;
+      const wx = (vpWidth / 2 - cam.x) / cam.scale;
+      const wy = (vpHeight / 2 - cam.y) / cam.scale;
+      flyTo(vpWidth / 2 - wx, vpHeight / 2 - wy, 1, {animate:true});
+      return;
+    }
+    if (mod || event.altKey) return;
+    if (event.target !== viewport && event.target !== document.body && !viewport.contains(event.target)) return;
+    if (isActivatableControl(event.target)) return;
+    const step = event.shiftKey ? 320 : 120;
+    if (event.key === 'ArrowLeft') { event.preventDefault(); springPanBy(step, 0); }
+    else if (event.key === 'ArrowRight') { event.preventDefault(); springPanBy(-step, 0); }
+    else if (event.key === 'ArrowUp') { event.preventDefault(); springPanBy(0, step); }
+    else if (event.key === 'ArrowDown') { event.preventDefault(); springPanBy(0, -step); }
+  });
+
+  window.addEventListener('keyup', event => {
+    if (event.code === 'Space' && spaceHeld) {
+      spaceHeld = false;
+      viewport.classList.remove('is-space-pan');
+    }
+  });
+
+  // ---------------------------------------------------------------------------
+  // Detail Dialog Zoom + Drag-to-Pan
+  // ---------------------------------------------------------------------------
+  // While the detail is open, pinch/Ctrl+wheel magnifies the screenshot inside
+  // its frame instead, and dragging pans the magnified screenshot smoothly.
+  let detailZoom = 1, detailWidth = 0, detailPan = null;
+  function cancelDetailPan() {
+    if (detailPan && imageFrame.hasPointerCapture(detailPan.id)) {
+      try { imageFrame.releasePointerCapture(detailPan.id); } catch {}
+    }
+    detailPan = null;
+    imageFrame.classList.remove('is-panning');
   }
-  // While the detail is open the same pinch magnifies the screenshot inside
-  // its frame instead, and is reset whenever the detail closes or changes.
-  let detailZoom = 1, detailWidth = 0;
   function resetDetailZoom() {
+    cancelDetailPan();
     detailZoom = 1;
-    imageFrame.removeAttribute('style'); fullImage.removeAttribute('style');
+    imageFrame.classList.remove('is-zoomed');
+    imageFrame.removeAttribute('style');
+    fullImage.removeAttribute('style');
   }
   function zoomDetail(next, clientX, clientY) {
-    const zoom = Math.min(4, Math.max(1, next));
+    const zoom = clamp(next, 1, 4);
     const before = fullImage.getBoundingClientRect();
     if (!before.width || !before.height) return;
-    const px = Math.min(Math.max((clientX - before.left) / before.width, 0), 1);
-    const py = Math.min(Math.max((clientY - before.top) / before.height, 0), 1);
+    const px = clamp((clientX - before.left) / before.width, 0, 1);
+    const py = clamp((clientY - before.top) / before.height, 0, 1);
     if (detailZoom === 1) {
       detailWidth = before.width;
       imageFrame.style.width = `${imageFrame.clientWidth}px`; imageFrame.style.height = `${imageFrame.clientHeight}px`;
     }
     if (zoom === 1) { resetDetailZoom(); return; }
     detailZoom = zoom;
+    imageFrame.classList.add('is-zoomed');
     Object.assign(fullImage.style, {width:`${detailWidth * zoom}px`, height:'auto', maxWidth:'none', maxHeight:'none'});
     const after = fullImage.getBoundingClientRect();
     imageFrame.scrollLeft += after.left + px * after.width - clientX;
     imageFrame.scrollTop += after.top + py * after.height - clientY;
   }
-  function zoomTarget(factor, clientX, clientY) {
+  imageFrame.addEventListener('dblclick', event => {
+    if (!dialog.open) return;
+    zoomDetail(detailZoom > 1.05 ? 1 : 2, event.clientX, event.clientY);
+  });
+  imageFrame.addEventListener('pointerdown', event => {
+    if (!dialog.open || detailZoom <= 1 || (event.pointerType === 'mouse' && event.button !== 0)) return;
+    cancelDetailPan();
+    detailPan = {id:event.pointerId, x:event.clientX, y:event.clientY, left:imageFrame.scrollLeft, top:imageFrame.scrollTop, active:false};
+  });
+  imageFrame.addEventListener('pointermove', event => {
+    if (!detailPan || detailPan.id !== event.pointerId) return;
+    if (event.pointerType === 'mouse' && !(event.buttons & 1)) { cancelDetailPan(); return; }
+    if (!detailPan.active && Math.hypot(event.clientX - detailPan.x, event.clientY - detailPan.y) < 3) return;
+    detailPan.active = true;
+    event.preventDefault();
+    try { imageFrame.setPointerCapture(event.pointerId); } catch {}
+    imageFrame.classList.add('is-panning');
+    imageFrame.scrollLeft = detailPan.left - (event.clientX - detailPan.x);
+    imageFrame.scrollTop = detailPan.top - (event.clientY - detailPan.y);
+  });
+  imageFrame.addEventListener('pointerup', cancelDetailPan);
+  imageFrame.addEventListener('pointercancel', cancelDetailPan);
+  imageFrame.addEventListener('lostpointercapture', cancelDetailPan);
+
+  // ---------------------------------------------------------------------------
+  // Intelligent Wheel, Trackpad Pan & Pinch-Zoom Engine
+  // ---------------------------------------------------------------------------
+  function normalizeWheelDelta(event) {
+    let dx = event.deltaX, dy = event.deltaY;
+    if (event.deltaMode === 1) { dx *= 24; dy *= 24; }
+    else if (event.deltaMode === 2) { dx *= vpWidth * 0.85; dy *= vpHeight * 0.85; }
+    return [dx, dy];
+  }
+
+  function zoomTarget(factor, clientX, clientY, {smooth = false} = {}) {
     const target = dialog.open ? imageFrame : viewport;
-    // iOS gesture events carry no pointer position; zoom around the centre.
     const rect = target.getBoundingClientRect();
+    // iOS gesture events carry no pointer position; zoom around the centre.
     const x = Number.isFinite(clientX) ? clientX : rect.left + rect.width / 2;
     const y = Number.isFinite(clientY) ? clientY : rect.top + rect.height / 2;
-    if (dialog.open) zoomDetail(detailZoom * factor, x, y); else zoomAround(scale * factor, x, y);
+    if (dialog.open) { zoomDetail(detailZoom * factor, x, y); return; }
+    syncViewportMetrics();
+    const sx = x - vpLeft;
+    const sy = y - vpTop;
+    const base = smooth && motion?.mode === 'spring' && motion.lockAnchor ? Math.exp(motion.targetLogScale) : cam.scale;
+    if (smooth) zoomAroundSpring(base * factor, sx, sy);
+    else zoomAroundImmediate(cam.scale * factor, sx, sy);
   }
+
   let gesture = null;
+  // The canvas owns pinch and Ctrl/Command + wheel zoom across the whole page.
+  // Left to the browser over the header or the open detail, they magnify the
+  // page itself, which then stays zoomed and hides the canvas controls.
   window.addEventListener('wheel', event => {
-    if (!event.ctrlKey && !event.metaKey) return;
+    if (event.ctrlKey || event.metaKey) {
+      event.preventDefault();
+      if (gesture) return;
+      const [, dy] = normalizeWheelDelta(event);
+      // Discrete physical mouse wheel notches (>= 50px or line mode) use
+      // critically-damped focal-locked spring zoom; trackpad pinch stays 1:1.
+      const discrete = event.deltaMode !== 0 || (Number.isInteger(event.deltaY) && Math.abs(event.deltaY) >= 50);
+      const factor = Math.exp(-clamp(dy, -240, 240) * (discrete ? 0.0025 : 0.008));
+      zoomTarget(factor, event.clientX, event.clientY, {smooth:discrete});
+      return;
+    }
+    // Two-finger trackpad scroll / mouse wheel over the canvas pans infinitely.
+    if (dialog.open || !viewport.contains(event.target)) return;
     event.preventDefault();
-    if (!gesture) zoomTarget(Math.exp(-event.deltaY * .008), event.clientX, event.clientY);
+    syncViewportMetrics();
+    stopMotion();
+    fitting = false;
+    let [dx, dy] = normalizeWheelDelta(event);
+    if (event.shiftKey && dx === 0) { dx = dy; dy = 0; }
+    const b = cameraBounds(cam.scale);
+    const nextX = cam.x - dx;
+    const nextY = cam.y - dy;
+    // Soft progressive damping if scrolling past world bounds.
+    cam.x = nextX < b.minX ? cam.x - dx * 0.25 : nextX > b.maxX ? cam.x - dx * 0.25 : nextX;
+    cam.y = nextY < b.minY ? cam.y - dy * 0.25 : nextY > b.maxY ? cam.y - dy * 0.25 : nextY;
+    cam.x = clamp(cam.x, b.minX - vpWidth * 0.35, b.maxX + vpWidth * 0.35);
+    cam.y = clamp(cam.y, b.minY - vpHeight * 0.35, b.maxY + vpHeight * 0.35);
+    commitCamera(false);
+    scheduleWheelSettle();
   }, {passive:false});
+
   // Safari reports trackpad pinch as gesture events rather than Ctrl + wheel.
   for (const type of ['gesturestart', 'gesturechange', 'gestureend']) window.addEventListener(type, event => {
     event.preventDefault();
@@ -463,7 +1222,7 @@
     else if (type === 'gesturestart') gesture = {open:dialog.open, scale:1};
     else if (gesture?.open === dialog.open) { zoomTarget(event.scale / gesture.scale, event.clientX, event.clientY); gesture.scale = event.scale; }
   }, {passive:false});
-  window.addEventListener('blur', () => { gesture = null; });
+
   window.addEventListener('popstate', () => { applyLocation(); settleHistory(); });
   rebuildView(); render(); setTheme(theme); applyLocation(true);
 })();

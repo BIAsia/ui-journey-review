@@ -63,7 +63,7 @@ class Connection {
 
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
-async function openPage(path = '/', {width = 900, height = 700} = {}) {
+async function openPage(path = '/', {width = 900, height = 700, reducedMotion = false} = {}) {
   const {targetId} = await cdp.send('Target.createTarget', {url:'about:blank'});
   const {sessionId} = await cdp.send('Target.attachToTarget', {targetId, flatten:true});
   const send = (method, params) => cdp.send(method, params, sessionId);
@@ -85,24 +85,50 @@ async function openPage(path = '/', {width = 900, height = 700} = {}) {
   })()`);
   const mouse = (type, [x, y], {button = 'left', buttons = type === 'mouseReleased' ? 0 : 1, ...rest} = {}) =>
     send('Input.dispatchMouseEvent', {type, x, y, button, buttons, clickCount:type === 'mouseMoved' ? 0 : 1, ...rest});
+  const camera = () => evaluate(`(() => {
+    const m = new DOMMatrixReadOnly(getComputedStyle(document.querySelector('.journey-canvas')).transform);
+    return {x: m.e, y: m.f, scale: m.a};
+  })()`);
+  const waitForSettle = async (timeout = 1800) => {
+    const end = Date.now() + timeout;
+    let prev = await camera();
+    let stable = 0;
+    while (Date.now() < end) {
+      await sleep(25);
+      const cur = await camera();
+      if (Math.abs(cur.x - prev.x) < 0.05 && Math.abs(cur.y - prev.y) < 0.05 && Math.abs(cur.scale - prev.scale) < 0.0005) {
+        if (++stable >= 2) return cur;
+      } else stable = 0;
+      prev = cur;
+    }
+    return prev;
+  };
   const page = {
-    send, evaluate, waitFor, center, mouse,
-    // A real mouse drag: press, cross the 4px threshold, then move and release.
-    async drag(from, [dx, dy]) {
+    send, evaluate, waitFor, center, mouse, camera, waitForSettle,
+    // A precise mouse drag: press, cross the 4px threshold, move to target, release.
+    async drag(from, [dx, dy], options = {}) {
       const to = [from[0] + dx, from[1] + dy];
+      await mouse('mousePressed', from, options);
+      await mouse('mouseMoved', [from[0] + Math.sign(dx) * 6, from[1] + Math.sign(dy) * 6], options);
+      await mouse('mouseMoved', to, options);
+      await mouse('mouseReleased', to, {button:options.button || 'left', buttons:0});
+    },
+    // A realistic timed flick gesture that builds release velocity.
+    async flick(from, [dx, dy], steps = 5, stepMs = 14) {
       await mouse('mousePressed', from);
-      await mouse('mouseMoved', [from[0] + Math.sign(dx) * 6, from[1] + Math.sign(dy) * 6]);
-      await mouse('mouseMoved', to);
-      await mouse('mouseReleased', to);
+      for (let i = 1; i <= steps; i++) {
+        await sleep(stepMs);
+        await mouse('mouseMoved', [from[0] + (dx * i) / steps, from[1] + (dy * i) / steps]);
+      }
+      await mouse('mouseReleased', [from[0] + dx, from[1] + dy], {buttons:0});
     },
     async click(point) { await mouse('mousePressed', point); await mouse('mouseReleased', point); },
-    async key(key, code = key, keyCode = 0) {
+    async key(key, code = key, keyCode = 0, {modifiers = 0} = {}) {
       const text = key === 'Enter' ? '\r' : undefined;
-      for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', {type, key, code, windowsVirtualKeyCode:keyCode, ...(type === 'keyDown' && text ? {text} : {})});
+      for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', {type, key, code, windowsVirtualKeyCode:keyCode, modifiers, ...(type === 'keyDown' && text ? {text} : {})});
     },
     pinch: (point, deltaY = -100) => mouse('mouseWheel', point, {button:'none', buttons:0, deltaX:0, deltaY, modifiers:2}),
-    scroll: () => evaluate(`(() => { const v = document.querySelector('.journey-viewport'); return [Math.round(v.scrollLeft), Math.round(v.scrollTop)]; })()`),
-    setScroll: (left, top) => evaluate(`document.querySelector('.journey-viewport').scrollTo(${left}, ${top})`),
+    wheelPan: (point, deltaX, deltaY, modifiers = 0) => mouse('mouseWheel', point, {button:'none', buttons:0, deltaX, deltaY, modifiers}),
     search: () => evaluate('location.search'),
     dialogOpen: () => evaluate(`document.querySelector('dialog').open`),
     zoom: () => evaluate(`document.querySelector('.zoom-value').textContent`),
@@ -114,12 +140,15 @@ async function openPage(path = '/', {width = 900, height = 700} = {}) {
   };
   await send('Page.enable');
   await send('Emulation.setDeviceMetricsOverride', {width, height, deviceScaleFactor:1, mobile:false});
+  if (reducedMotion) {
+    await send('Emulation.setEmulatedMedia', {features:[{name:'prefers-reduced-motion', value:'reduce'}]});
+  }
   await send('Page.addScriptToEvaluateOnNewDocument', {source:INSTRUMENT});
   await page.load(path);
   return page;
 }
 
-// Each test gets a fresh tab at a canvas large enough to scroll both ways at 100%.
+// Each test gets a fresh tab at a canvas large enough to explore at 100%.
 async function withPage(path, options, run) {
   if (typeof options === 'function') [options, run] = [{}, options];
   const page = await openPage(path, options);
@@ -127,7 +156,14 @@ async function withPage(path, options, run) {
 }
 async function atFullSize(page) {
   await page.click(await page.center('.zoom-value'));
+  await page.waitForSettle();
   assert.equal(await page.zoom(), '100%');
+  // Bring #node-overview cleanly into view (fixture graph is padded to 1600x1400).
+  const rect = await page.evaluate(`(() => { const r = document.querySelector('#node-overview').getBoundingClientRect(); return {left:r.left, top:r.top}; })()`);
+  const vp = await page.evaluate(`(() => { const r = document.querySelector('.journey-viewport').getBoundingClientRect(); return {left:r.left, top:r.top}; })()`);
+  const dx = Math.round((rect.left - vp.left) - 40);
+  const dy = Math.round((rect.top - vp.top) - 40);
+  if (Math.abs(dx) > 2 || Math.abs(dy) > 2) await page.wheelPan([450, 350], dx, dy);
 }
 
 before(async () => {
@@ -181,19 +217,178 @@ after(async () => {
 });
 
 describe('journey viewer interactions', {skip}, () => {
+  test('uses a zero-scrollbar GPU matrix camera and pans freely even when fitted', () => withPage('/', async page => {
+    const arch = await page.evaluate(`(() => {
+      const vp = document.querySelector('.journey-viewport');
+      const canvas = document.querySelector('.journey-canvas');
+      return {
+        overflow: getComputedStyle(vp).overflow,
+        touchAction: getComputedStyle(vp).touchAction,
+        hasStage: !!document.querySelector('.journey-stage'),
+        transform: canvas.style.transform,
+      };
+    })()`);
+    assert.equal(arch.overflow, 'hidden');
+    assert.equal(arch.touchAction, 'none');
+    assert.equal(arch.hasStage, false);
+    assert.match(arch.transform, /^matrix\(/);
+    // Even while fitted on initial load, dragging in any direction moves 1:1.
+    const before = await page.camera();
+    await page.drag(await page.center('#node-overview img'), [110, 75]);
+    const after = await page.camera();
+    assert.ok(Math.abs((after.x - before.x) - 110) <= 1, `dx: ${after.x - before.x}`);
+    assert.ok(Math.abs((after.y - before.y) - 75) <= 1, `dy: ${after.y - before.y}`);
+  }));
+
   test('pans from a screenshot without enlarging it, then a fresh click enlarges', () => withPage('/', async page => {
     await atFullSize(page);
-    await page.setScroll(100, 100);
+    const before = await page.camera();
     assert.equal(await page.evaluate(`document.querySelector('#node-overview img').getAttribute('draggable')`), 'false');
     await page.drag(await page.center('#node-overview img'), [-60, -80]);
-    assert.deepEqual(await page.scroll(), [160, 180]);
+    const after = await page.camera();
+    assert.ok(Math.abs((after.x - before.x) - (-60)) <= 1);
+    assert.ok(Math.abs((after.y - before.y) - (-80)) <= 1);
     assert.equal(await page.dialogOpen(), false);
     // Movement below the threshold is still a click.
     const point = await page.center('#node-overview img');
     await page.mouse('mousePressed', point);
     await page.mouse('mouseMoved', [point[0] + 2, point[1] + 1]);
-    await page.mouse('mouseReleased', [point[0] + 2, point[1] + 1]);
+    await page.mouse('mouseReleased', [point[0] + 2, point[1] + 1], {buttons:0});
     assert.equal(await page.dialogOpen(), true);
+  }));
+
+  test('glides with inertial deceleration on a flick and catches mid-flight on press', () => withPage('/', async page => {
+    await atFullSize(page);
+    const start = await page.camera();
+    await page.flick(await page.center('#node-overview img'), [-120, -60], 5, 14);
+    const rightAfterRelease = await page.camera();
+    const settled = await page.waitForSettle();
+    assert.ok(rightAfterRelease.x < start.x - 100, 'moved during drag');
+    assert.ok(settled.x < rightAfterRelease.x - 40, `glided with inertia (${rightAfterRelease.x} -> ${settled.x})`);
+    assert.ok(settled.y < rightAfterRelease.y - 20, `glided vertically (${rightAfterRelease.y} -> ${settled.y})`);
+    // Catch mid-flight: a pointerdown during inertia halts motion immediately
+    // and suppresses accidentally opening a screenshot under the catch tap.
+    await page.flick([450, 350], [160, 0], 5, 14);
+    await sleep(25);
+    const beforeCatch = await page.camera();
+    await page.mouse('mousePressed', [450, 350]);
+    const atCatch = await page.camera();
+    await page.mouse('mouseReleased', [450, 350], {buttons:0});
+    await sleep(150);
+    const afterWait = await page.camera();
+    assert.ok(atCatch.x >= beforeCatch.x - 1, 'glide was moving forward before catch');
+    assert.ok(Math.abs(afterWait.x - atCatch.x) <= 1, `caught glide dead still (${atCatch.x} -> ${afterWait.x})`);
+    assert.equal(await page.dialogOpen(), false, 'catching a glide never opens a screenshot');
+  }));
+
+  test('applies rubber-band resistance past soft bounds and springs back on release', () => withPage('/', async page => {
+    await atFullSize(page);
+    const from = [200, 300];
+    // Drag way beyond the right soft edge in one gesture.
+    await page.mouse('mousePressed', from);
+    await page.mouse('mouseMoved', [210, 300]);
+    await page.mouse('mouseMoved', [1800, 300]);
+    const stretched = await page.camera();
+    // Soft rubber-banding resists well below raw 1600px pull.
+    assert.ok(stretched.x > 675, `stretched past soft bound (${stretched.x})`);
+    assert.ok(stretched.x < 1200, `rubber-band damped raw pull (${stretched.x})`);
+    await page.mouse('mouseReleased', [1800, 300], {buttons:0});
+    const settled = await page.waitForSettle();
+    assert.ok(settled.x < stretched.x - 50, `sprang back from ${stretched.x} to ${settled.x}`);
+    assert.ok(Math.abs(settled.x - 675) <= 2, `settled neatly at soft edge (${settled.x})`);
+  }));
+
+  test('supports two-finger touch pinch-zoom + pan and 2-to-1 finger handoff', () => withPage('/', async page => {
+    await atFullSize(page);
+    const before = await page.camera();
+    // Simulate two-finger touch pinch spreading apart while translating midpoint.
+    await page.evaluate(`(() => {
+      const vp = document.querySelector('.journey-viewport');
+      const fire = (type, id, x, y) => vp.dispatchEvent(new PointerEvent(type, {
+        bubbles:true, cancelable:true, pointerId:id, pointerType:'touch', clientX:x, clientY:y, isPrimary:id === 1, buttons:type === 'pointerup' ? 0 : 1,
+      }));
+      fire('pointerdown', 1, 350, 350);
+      fire('pointerdown', 2, 550, 350);
+      fire('pointermove', 1, 250, 380);
+      fire('pointermove', 2, 650, 380);
+    })()`);
+    const duringPinch = await page.camera();
+    assert.ok(Math.abs(duringPinch.scale - before.scale * 2) < 0.05, `pinch doubled scale (${before.scale} -> ${duringPinch.scale})`);
+    // Lift finger 2, continue dragging with finger 1 without jump.
+    await page.evaluate(`(() => {
+      const vp = document.querySelector('.journey-viewport');
+      const fire = (type, id, x, y) => vp.dispatchEvent(new PointerEvent(type, {
+        bubbles:true, cancelable:true, pointerId:id, pointerType:'touch', clientX:x, clientY:y, buttons:type === 'pointerup' ? 0 : 1,
+      }));
+      window.dispatchEvent(new PointerEvent('pointerup', {bubbles:true, pointerId:2, pointerType:'touch', clientX:650, clientY:380, buttons:0}));
+      fire('pointermove', 1, 310, 420);
+      window.dispatchEvent(new PointerEvent('pointerup', {bubbles:true, pointerId:1, pointerType:'touch', clientX:310, clientY:420, buttons:0}));
+    })()`);
+    const afterHandoff = await page.camera();
+    assert.ok(Math.abs(afterHandoff.scale - duringPinch.scale) < 0.01, 'scale stayed locked after handoff');
+    assert.ok(Math.abs((afterHandoff.x - duringPinch.x) - 60) <= 2, `1-finger handoff dx: ${afterHandoff.x - duringPinch.x}`);
+    assert.ok(Math.abs((afterHandoff.y - duringPinch.y) - 40) <= 2, `1-finger handoff dy: ${afterHandoff.y - duringPinch.y}`);
+  }));
+
+  test('pans in 2D with wheel/trackpad and locks focal point during cursor zoom', () => withPage('/', async page => {
+    await atFullSize(page);
+    const before = await page.camera();
+    await page.wheelPan([450, 350], 70, 50);
+    const panned = await page.camera();
+    assert.ok(Math.abs((panned.x - before.x) - (-70)) <= 1);
+    assert.ok(Math.abs((panned.y - before.y) - (-50)) <= 1);
+    // Shift + vertical wheel pans horizontally.
+    await page.wheelPan([450, 350], 0, 80, 8);
+    const shiftPanned = await page.camera();
+    assert.ok(Math.abs((shiftPanned.x - panned.x) - (-80)) <= 1);
+    assert.ok(Math.abs(shiftPanned.y - panned.y) <= 1);
+    // Zoom anchored on a world point keeps that world point locked under the cursor.
+    const cursor = [600, 320];
+    const vpRect = await page.evaluate(`(() => { const r = document.querySelector('.journey-viewport').getBoundingClientRect(); return [r.left, r.top]; })()`);
+    const worldBefore = [(cursor[0] - vpRect[0] - shiftPanned.x) / shiftPanned.scale, (cursor[1] - vpRect[1] - shiftPanned.y) / shiftPanned.scale];
+    await page.pinch(cursor, -120);
+    const zoomed = await page.waitForSettle();
+    assert.ok(zoomed.scale > shiftPanned.scale + 0.15);
+    const screenAfter = [worldBefore[0] * zoomed.scale + zoomed.x + vpRect[0], worldBefore[1] * zoomed.scale + zoomed.y + vpRect[1]];
+    assert.ok(Math.abs(screenAfter[0] - cursor[0]) < 1.5, `cursor X drifted: ${screenAfter[0]} vs ${cursor[0]}`);
+    assert.ok(Math.abs(screenAfter[1] - cursor[1]) < 1.5, `cursor Y drifted: ${screenAfter[1]} vs ${cursor[1]}`);
+  }));
+
+  test('supports middle-mouse and Space+drag panning even over interactive controls', () => withPage('/', async page => {
+    await atFullSize(page);
+    const branchBtn = await page.center('#node-zoomed .branch-trigger');
+    const before = await page.camera();
+    // Middle-mouse drag starting directly on the branch button pans without expanding the branch.
+    await page.drag(branchBtn, [-70, -40], {button:'middle', buttons:4});
+    const afterMid = await page.camera();
+    assert.ok(Math.abs((afterMid.x - before.x) - (-70)) <= 2);
+    assert.equal(await page.evaluate(`!!document.querySelector('#node-reset-result')`), false);
+    // Space + left drag also pans over the branch button without clicking it.
+    const branchBtn2 = await page.center('#node-zoomed .branch-trigger');
+    await page.send('Input.dispatchKeyEvent', {type:'keyDown', key:' ', code:'Space', windowsVirtualKeyCode:32});
+    await page.drag(branchBtn2, [50, 30]);
+    await page.send('Input.dispatchKeyEvent', {type:'keyUp', key:' ', code:'Space', windowsVirtualKeyCode:32});
+    const afterSpace = await page.camera();
+    assert.ok(Math.abs((afterSpace.x - afterMid.x) - 50) <= 2);
+    assert.equal(await page.evaluate(`!!document.querySelector('#node-reset-result')`), false);
+  }));
+
+  test('supports keyboard spatial navigation and respects prefers-reduced-motion', () => withPage('/', {reducedMotion:true}, async page => {
+    await page.evaluate(`document.querySelector('.journey-viewport').focus()`);
+    const fitCam = await page.camera();
+    // Key '1' jumps immediately to 100% under reduced motion.
+    await page.key('1', 'Digit1', 49);
+    assert.equal(await page.zoom(), '100%');
+    const at100 = await page.camera();
+    await page.key('ArrowRight', 'ArrowRight', 39);
+    const panned = await page.camera();
+    assert.ok(panned.x < at100.x - 100);
+    await page.key('+', 'Equal', 187);
+    assert.ok((await page.camera()).scale > 1.2);
+    // Key '0' returns immediately to Fit to screen.
+    await page.key('0', 'Digit0', 48);
+    const refit = await page.camera();
+    assert.ok(Math.abs(refit.scale - fitCam.scale) < 0.01);
   }));
 
   test('keeps keyboard activation after a pan', () => withPage('/', async page => {
@@ -225,7 +420,8 @@ describe('journey viewer interactions', {skip}, () => {
     const historyLength = await page.evaluate('history.length');
     let listeners;
     for (let round = 0; round < 2; round++) for (const [name, leave] of Object.entries(closers)) {
-      await page.setScroll(120, 200);
+      await page.drag([450, 350], [-35, -25]);
+      const covered = await page.camera();
       await page.click(await page.center('#node-overview img'));
       assert.equal(await page.dialogOpen(), true, name);
       assert.equal(await page.search(), '?detail=overview', name);
@@ -233,13 +429,16 @@ describe('journey viewer interactions', {skip}, () => {
       await page.waitFor(`!document.querySelector('dialog').open && location.search === ''`, `${name} to leave the detail`);
       // A popstate may still be in flight; let it land before checking ownership.
       await sleep(50);
-      assert.deepEqual(await page.scroll(), [120, 200], name);
+      const restored = await page.camera();
+      assert.ok(Math.abs(restored.x - covered.x) <= 1 && Math.abs(restored.y - covered.y) <= 1, `${name}: restored camera`);
       assert.equal(await page.evaluate(`document.activeElement === document.querySelector('#node-overview .screen-button')`), true, name);
-      await page.drag(await page.center('#node-overview img'), [-20, -100]);
-      assert.deepEqual(await page.scroll(), [140, 300], `${name}: drag after return`);
+      await page.drag(await page.center('#node-overview img'), [-20, -40]);
+      const afterDrag = await page.camera();
+      assert.ok(Math.abs((afterDrag.x - restored.x) - (-20)) <= 1 && Math.abs((afterDrag.y - restored.y) - (-40)) <= 1, `${name}: drag after return`);
       assert.equal(await page.evaluate(`document.querySelector('.journey-viewport').classList.contains('is-panning')`), false, name);
       const before = await page.zoom();
       await page.pinch(await page.center('#node-zoomed img'));
+      await page.waitForSettle();
       assert.notEqual(await page.zoom(), before, `${name}: zoom after return`);
       await atFullSize(page);
       if (round === 0 && name === 'close') listeners = await page.evaluate('window.__listeners');
@@ -253,24 +452,25 @@ describe('journey viewer interactions', {skip}, () => {
 
   test('never pans on hover after a press released elsewhere', () => withPage('/', async page => {
     await atFullSize(page);
-    await page.setScroll(100, 100);
+    const before = await page.camera();
     const image = await page.center('#node-overview img');
     // Released over the zoom controls, then hovering back over the canvas.
     await page.mouse('mousePressed', image);
-    await page.mouse('mouseReleased', await page.center('.zoom-controls'));
-    await page.mouse('mouseMoved', [image[0], image[1] - 150], {button:'none'});
-    assert.deepEqual(await page.scroll(), [100, 100]);
+    await page.mouse('mouseReleased', await page.center('.zoom-controls'), {buttons:0});
+    await page.mouse('mouseMoved', [image[0], image[1] - 150], {button:'none', buttons:0});
+    assert.deepEqual(await page.camera(), before);
     // Released outside the window: the next move reports no pressed button.
     await page.mouse('mousePressed', image);
     await page.mouse('mouseMoved', [image[0], image[1] - 150], {button:'none', buttons:0});
     await page.mouse('mouseMoved', [image[0], image[1] - 250], {button:'none', buttons:0});
-    assert.deepEqual(await page.scroll(), [100, 100]);
+    assert.deepEqual(await page.camera(), before);
     assert.equal(await page.evaluate(`document.querySelector('.journey-viewport').classList.contains('is-panning')`), false);
   }));
 
-  test('keeps pinch zoom on the canvas, and on the screenshot while the detail is open', () => withPage('/', async page => {
+  test('keeps pinch zoom on the canvas, and magnifies + pans the screenshot while the detail is open', () => withPage('/', async page => {
     const before = await page.zoom();
     await page.pinch(await page.center('.journey-header h1'));
+    await page.waitForSettle();
     const zoomed = await page.zoom();
     assert.notEqual(zoomed, before);
     await page.click(await page.center('#node-overview img'));
@@ -280,6 +480,11 @@ describe('journey viewer interactions', {skip}, () => {
     assert.equal(await page.zoom(), zoomed);
     assert.ok(await page.evaluate(`document.querySelector('${full}').getBoundingClientRect().width`) > width);
     assert.equal(await page.evaluate('visualViewport.scale'), 1);
+    // Drag-to-pan works inside the zoomed detail frame.
+    const scrollBefore = await page.evaluate(`(() => { const f = document.querySelector('.dialog-image'); return [f.scrollLeft, f.scrollTop]; })()`);
+    await page.drag(await page.center(full), [-60, -40]);
+    const scrollAfter = await page.evaluate(`(() => { const f = document.querySelector('.dialog-image'); return [f.scrollLeft, f.scrollTop]; })()`);
+    assert.ok(scrollAfter[0] > scrollBefore[0] || scrollAfter[1] > scrollBefore[1], 'detail drag panned zoomed screenshot');
     await page.click(await page.center("dialog [aria-label='Close screenshot']"));
     assert.equal(await page.evaluate(`document.querySelector('${full}').getAttribute('style')`), null);
   }));
@@ -329,7 +534,7 @@ describe('journey viewer interactions', {skip}, () => {
     await page.click(await page.center('#node-zoomed img'));
     await page.click(await page.center('.dialog-actions button'));
     await page.waitFor(`!document.querySelector('dialog').open && location.search === ''`);
-    await sleep(50);
+    await page.waitForSettle();
     assert.equal(await page.evaluate('document.activeElement.id'), 'node-reset-result');
     await sleep(1100);
     assert.equal(await page.evaluate('window.__fallbacks'), 0);
@@ -366,7 +571,9 @@ describe('journey viewer interactions', {skip}, () => {
 
   test('zooms around the canvas centre for gestures without a pointer position', () => withPage('/', async page => {
     await atFullSize(page);
-    await page.setScroll(300, 400);
+    const before = await page.camera();
+    const vpCenter = await page.evaluate(`(() => { const v = document.querySelector('.journey-viewport'); return [v.clientWidth / 2, v.clientHeight / 2]; })()`);
+    const worldCenterBefore = [(vpCenter[0] - before.x) / before.scale, (vpCenter[1] - before.y) / before.scale];
     // iOS Safari gesture events report a scale but no clientX/clientY.
     const prevented = await page.evaluate(`[['gesturestart', 1], ['gesturechange', 1.5], ['gestureend', 1.5]].map(([type, scale]) => {
       const event = new Event(type, {bubbles:true, cancelable:true});
@@ -375,8 +582,10 @@ describe('journey viewer interactions', {skip}, () => {
       return event.defaultPrevented;
     })`);
     assert.deepEqual(prevented, [true, true, true]);
-    assert.notEqual(await page.zoom(), '100%');
-    const [left, top] = await page.scroll();
-    assert.ok(left > 300 && top > 400, `${left}, ${top}`);
+    assert.equal(await page.zoom(), '150%');
+    const after = await page.camera();
+    const worldCenterAfter = [(vpCenter[0] - after.x) / after.scale, (vpCenter[1] - after.y) / after.scale];
+    assert.ok(Math.abs(worldCenterAfter[0] - worldCenterBefore[0]) < 1, 'centre X stayed anchored');
+    assert.ok(Math.abs(worldCenterAfter[1] - worldCenterBefore[1]) < 1, 'centre Y stayed anchored');
   }));
 });
