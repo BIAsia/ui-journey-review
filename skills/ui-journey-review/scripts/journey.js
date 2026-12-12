@@ -200,7 +200,9 @@
   function focusBounds(bounds) {
     fitting = false;
     setScale(Math.min(1, (viewport.clientWidth - 48) / bounds.width, (viewport.clientHeight - 48) / bounds.height), false);
-    scrollStage(Math.max(0, (bounds.x + bounds.width / 2) * scale - viewport.clientWidth / 2),
+    // A canvas that fits across stays centred whichever node is located.
+    const across = view.width * scale <= viewport.clientWidth;
+    scrollStage(across ? 0 : Math.max(0, (bounds.x + bounds.width / 2) * scale - viewport.clientWidth / 2),
       Math.max(0, (bounds.y + bounds.height / 2) * scale - viewport.clientHeight / 2));
   }
   // The stage grows past the canvas only when a view sits beyond its right or
@@ -228,7 +230,7 @@
       const previous = returnViews.get(branch.id);
       if (previous) {
         fitting = previous.fitting; setScale(previous.scale, false);
-        viewport.scrollTo(previous.left, previous.top); returnViews.delete(branch.id);
+        scrollStage(previous.left, previous.top); returnViews.delete(branch.id);
       } else focusBounds({x:origin.x - 40, y:origin.y - 40, width:640, height:600});
       document.querySelector(`#node-${branch.from} .branch-trigger`).focus({preventScroll:true});
     }
@@ -480,14 +482,14 @@
     if (leaving) {
       const url = new URL(location.href);
       url.search = new URLSearchParams({node:id}).toString();
-      history.pushState(null, '', url);
-      locatedID = id;
+      // If the browser refuses the entry (history call limits), still move.
+      try { history.pushState(null, '', url); locatedID = id; } catch {}
     }
     locateNode(node);
     document.getElementById(`node-${node.id}`)?.focus({preventScroll:true});
   }
-  // Saves are skipped when nothing moved, and a refused write (Safari limits
-  // history calls) never blocks the navigation that follows.
+  // Saves are skipped when nothing moved; a refused write (browsers limit
+  // history calls) is dropped rather than thrown to the caller.
   function saveView() {
     const saved = history.state?.journeyView, left = viewport.scrollLeft, top = viewport.scrollTop;
     if (saved && saved.scale === scale && saved.left === left && saved.top === top) return;

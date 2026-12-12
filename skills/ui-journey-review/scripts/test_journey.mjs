@@ -543,6 +543,18 @@ describe('journey viewer interactions', {skip}, () => {
     assert.deepEqual(await page.scroll(), latest);
   }));
 
+  test('locates nodes without shifting a canvas that fits across, and collapsing restores the view', () => withPage('/?node=overview', {width:1700, height:1000}, async page => {
+    const stageLeft = () => page.evaluate(`document.querySelector('.journey-stage').getBoundingClientRect().left`);
+    const centred = await stageLeft();
+    await page.evaluate(`history.replaceState(null, '', '?node=zoomed'); dispatchEvent(new PopStateEvent('popstate'))`);
+    assert.equal(await stageLeft(), centred, 'the canvas does not jump between located nodes');
+    const at = () => page.evaluate(`Math.round(document.querySelector('#node-zoomed').getBoundingClientRect().left)`);
+    const before = await at();
+    await page.evaluate(`document.querySelector('#node-zoomed .branch-trigger').click()`);
+    await page.evaluate(`document.querySelector('#node-zoomed .branch-trigger').click()`);
+    assert.equal(await at(), before);
+  }));
+
   test('selects text in a note instead of panning', () => withPage('/', async page => {
     await atFullSize(page);
     await page.evaluate(`document.querySelector('#node-explain').scrollIntoView({block:'center', inline:'center'})`);
