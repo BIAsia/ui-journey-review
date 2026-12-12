@@ -582,6 +582,9 @@ describe('journey viewer interactions', {skip}, () => {
     await page.click(await page.center('#node-overview img'));
     assert.equal((await shape('.dialog-image'))[0], smooth ? '20px' : '16px');
     await page.click(await page.center('.detail-step:last-child'));
+    // The scale is measured once the next screenshot has loaded and laid out.
+    await page.waitFor(`document.querySelector('.dialog-image img').complete && getComputedStyle(document.querySelector('dialog')).getPropertyValue('--detail-scale') !== ''`);
+    await sleep(50);
     const scale = await page.evaluate(`Number(getComputedStyle(document.querySelector('dialog')).getPropertyValue('--detail-scale'))`);
     assert.equal(parseFloat((await shape('.dialog-image'))[0]).toFixed(1), (32 * scale * (smooth ? 1.25 : 1)).toFixed(1));
   }));
