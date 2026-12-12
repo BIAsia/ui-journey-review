@@ -719,27 +719,30 @@ describe('journey viewer interactions', {skip}, () => {
   }));
 
   test('provides live minimap scrubbing, Cmd+K quick-jump palette, flow edge tracing, and detail swipe-to-dismiss', () => withPage('/', {width:1200, height:800}, async page => {
-    // Non-blocking variable font stylesheet and high fetchpriority on above-the-fold screen.
+    // Single variable sans-serif (Mona Sans) loaded non-blocking + uniform typography & control height.
     const loadHints = await page.evaluate(`(() => {
       const link = document.querySelector('link[href^="https://fonts.googleapis.com/"]');
       const htmlStyle = getComputedStyle(document.documentElement);
-      const displaySelectors = ['.journey-title h1', '.header-repo', '.header-install-status', '.zoom-label', '.screen-title', '.edge-label'];
-      const displayFeatures = displaySelectors.map(sel => getComputedStyle(document.querySelector(sel)).fontFeatureSettings);
+      const selectors = ['body', '.journey-title h1', '.header-repo', '.header-install-status', '.zoom-label', '.screen-title', '.screen-state', '.edge-label'];
+      const styles = selectors.map(sel => {
+        const s = getComputedStyle(document.querySelector(sel));
+        return {family: s.fontFamily, features: s.fontFeatureSettings};
+      });
       return {
         fontMedia: link?.media,
         fontHref: link?.href,
         opticalSizing: htmlStyle.fontOpticalSizing,
-        displayFeatures,
+        styles,
         zoomHeight: Math.round(document.querySelector('.zoom-controls').getBoundingClientRect().height),
         fitHeight: Math.round(document.querySelector('.fit-control').getBoundingClientRect().height),
         heroPriority: document.querySelector('#node-overview img')?.getAttribute('fetchpriority'),
       };
     })()`);
     assert.equal(loadHints.fontMedia, 'print');
-    assert.match(loadHints.fontHref, /Inter:opsz,wght@14\.\.32,400\.\.600/);
     assert.match(loadHints.fontHref, /Mona\+Sans:wght@400\.\.600/);
+    assert.doesNotMatch(loadHints.fontHref, /Inter/);
     assert.equal(loadHints.opticalSizing, 'auto');
-    assert.ok(loadHints.displayFeatures.every(f => f.includes('ss05')), `uniform ss05 features: ${loadHints.displayFeatures}`);
+    assert.ok(loadHints.styles.every(s => s.family.includes('Mona Sans') && s.features.includes('ss05')), `uniform Mona Sans + ss05: ${JSON.stringify(loadHints.styles)}`);
     assert.equal(loadHints.zoomHeight, 36);
     assert.equal(loadHints.fitHeight, 36);
     assert.equal(loadHints.heroPriority, 'high');
