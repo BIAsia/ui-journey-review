@@ -114,7 +114,7 @@ A_X, A_Y = 640, R4
 branchA = {'id': 'canvas-states', 'from': 'states', 'title': 'Canvas states', 'action': 'Explore canvas states', 'nodes': [], 'edges': []}
 for i, (id, scr, title, state) in enumerate(rowA):
     branchA['nodes'].append({'id': id, 'kind': 'screen', 'screen': scr, 'x': A_X + (i % 3) * G, 'y': A_Y + (i // 3) * (SH + 120), 'width': 440, 'title': title, 'state': state})
-hline('states', 'st-hover', 520, A_X, s_mid, 'Each from the fitted canvas', into=branchA['edges'])
+hline('states', 'st-hover', 520, A_X, s_mid, 'Each from the opening view', into=branchA['edges'])
 branchA['bounds'] = {'x': 40, 'y': A_Y - 60, 'width': A_X + 3 * G - 40, 'height': 2 * (SH + 120) + 60}
 
 B_Y = R4 + max(h('states', 400), 2 * (SH + 120)) + 100
@@ -130,7 +130,7 @@ for i, (id, scr, title, state, w) in enumerate(rowB):
     y = B_Y + (i // 3) * (SH + 120)
     branchB['nodes'].append({'id': id, 'kind': 'screen', 'screen': scr, 'x': x, 'y': y, 'width': w, 'title': title, 'state': state})
 b_mid = round(mid('st-detail-first', B_Y, 348))
-edge('states', 'st-detail-first', [[300, R4 + h('states', 400) + 12], [300, b_mid - 16], [316, b_mid], [A_X - 12, b_mid]], 'Each from the fitted canvas', [440, b_mid - 22], into=branchB['edges'])
+edge('states', 'st-detail-first', [[300, R4 + h('states', 400) + 12], [300, b_mid - 16], [316, b_mid], [A_X - 12, b_mid]], 'Each from the opening view', [440, b_mid - 22], into=branchB['edges'])
 branchB['bounds'] = {'x': 40, 'y': B_Y - 60, 'width': A_X + 3 * G - 40, 'height': SH + 120 + h('st-narrow-more', 560) + 120}
 
 width = max(n['x'] + n['width'] for n in nodes) + 80

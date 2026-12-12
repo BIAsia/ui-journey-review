@@ -5,19 +5,19 @@
   "subtitle": "Show what your agent built as a user flow",
   "screens": {
     "canvas-fit": {
-      "title": "Walkthrough fitted to the window",
+      "title": "Walkthrough at its opening view (100%, top-left)",
       "variants": {
         "light": {
           "src": "assets/canvas-fit-light.png",
           "width": 1200,
           "height": 760,
-          "sha256": "2791b2d419523c5bc42d4b407cda312aab5265b7b5829f24a3a5b9920effe21b",
+          "sha256": "d96140fc1b805231d872059feed46a7dca94a139612bfe0deed46b7e34f9871a",
           "provenance": {
-            "sourceRevision": "sha256:631782f2bfb52178c066e98e474d1fae01aec1d9b24d0b2580671a50d9ee36b7",
+            "sourceRevision": "sha256:75e8e8b8a234d74b9c0464ebfb3bc74637af3e04c4e872f3fd7fd4121854f21c",
             "device": "Desktop browser, 1200 x 760 CSS pixels",
             "runtime": "Chrome/158.0.8127.109",
             "locale": "en",
-            "captureDate": "2026-12-12T17:40:51+08:00",
+            "captureDate": "2026-12-12T18:46:03+08:00",
             "fixture": true,
             "theme": "light",
             "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
@@ -27,13 +27,13 @@
           "src": "assets/canvas-fit-dark.png",
           "width": 1200,
           "height": 760,
-          "sha256": "ff48fc56139ff1fe2bb7d43595465a6b1714005c38d711466da52df71a1c573d",
+          "sha256": "751cd88a77851069b84d55aa68dce400c325581a99a196d2f03c758ba9d8468c",
           "provenance": {
-            "sourceRevision": "sha256:631782f2bfb52178c066e98e474d1fae01aec1d9b24d0b2580671a50d9ee36b7",
+            "sourceRevision": "sha256:75e8e8b8a234d74b9c0464ebfb3bc74637af3e04c4e872f3fd7fd4121854f21c",
             "device": "Desktop browser, 1200 x 760 CSS pixels",
             "runtime": "Chrome/158.0.8127.109",
             "locale": "en",
-            "captureDate": "2026-12-12T17:40:51+08:00",
+            "captureDate": "2026-12-12T18:46:03+08:00",
             "fixture": true,
             "theme": "dark",
             "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
@@ -48,13 +48,13 @@
           "src": "assets/detail-actions-light.png",
           "width": 1200,
           "height": 760,
-          "sha256": "662d4823799370d2ceafddbb6a791d0a9add62d176898edad6150b64d719401c",
+          "sha256": "43c6877127d76349344a62311b39669093b8ddb4e129812deaf061c496d57d97",
           "provenance": {
-            "sourceRevision": "sha256:631782f2bfb52178c066e98e474d1fae01aec1d9b24d0b2580671a50d9ee36b7",
+            "sourceRevision": "sha256:75e8e8b8a234d74b9c0464ebfb3bc74637af3e04c4e872f3fd7fd4121854f21c",
             "device": "Desktop browser, 1200 x 760 CSS pixels",
             "runtime": "Chrome/158.0.8127.109",
             "locale": "en",
-            "captureDate": "2026-12-12T17:40:52+08:00",
+            "captureDate": "2026-12-12T18:46:04+08:00",
             "fixture": true,
             "theme": "light",
             "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
@@ -64,13 +64,13 @@
           "src": "assets/detail-actions-dark.png",
           "width": 1200,
           "height": 760,
-          "sha256": "d0645414f052bc697e47a960b311471a55f1b4823d8eeb58fcf6067157185afd",
+          "sha256": "efaad61a6de0578ceed9b541b14855977f0ff83806766b74d4a2aa066099997f",
           "provenance": {
-            "sourceRevision": "sha256:631782f2bfb52178c066e98e474d1fae01aec1d9b24d0b2580671a50d9ee36b7",
+            "sourceRevision": "sha256:75e8e8b8a234d74b9c0464ebfb3bc74637af3e04c4e872f3fd7fd4121854f21c",
             "device": "Desktop browser, 1200 x 760 CSS pixels",
             "runtime": "Chrome/158.0.8127.109",
             "locale": "en",
-            "captureDate": "2026-12-12T17:40:52+08:00",
+            "captureDate": "2026-12-12T18:46:04+08:00",
             "fixture": true,
             "theme": "dark",
             "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
@@ -85,13 +85,13 @@
           "src": "assets/detail-first-light.png",
           "width": 1200,
           "height": 760,
-          "sha256": "a37666d9d3ce32e49ef83556f576a05c6f472ed42a89ff8700b41a95432dc71f",
+          "sha256": "aa1304c7bea506407f20f5c60185e8f3465301f2db09c882ba954e5b6a9fd830",
           "provenance": {
-            "sourceRevision": "sha256:631782f2bfb52178c066e98e474d1fae01aec1d9b24d0b2580671a50d9ee36b7",
+            "sourceRevision": "sha256:75e8e8b8a234d74b9c0464ebfb3bc74637af3e04c4e872f3fd7fd4121854f21c",
             "device": "Desktop browser, 1200 x 760 CSS pixels",
             "runtime": "Chrome/158.0.8127.109",
             "locale": "en",
-            "captureDate": "2026-12-12T17:40:53+08:00",
+            "captureDate": "2026-12-12T18:46:05+08:00",
             "fixture": true,
             "theme": "light",
             "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
@@ -101,13 +101,13 @@
           "src": "assets/detail-first-dark.png",
           "width": 1200,
           "height": 760,
-          "sha256": "b3cae48f3566c5a95fc7e05335f963ccc50bb3dfab8fd48a64087203df11249e",
+          "sha256": "63e08fe06e97333df7b03cba215db201416ae75387352a5ce3d054826957769f",
           "provenance": {
-            "sourceRevision": "sha256:631782f2bfb52178c066e98e474d1fae01aec1d9b24d0b2580671a50d9ee36b7",
+            "sourceRevision": "sha256:75e8e8b8a234d74b9c0464ebfb3bc74637af3e04c4e872f3fd7fd4121854f21c",
             "device": "Desktop browser, 1200 x 760 CSS pixels",
             "runtime": "Chrome/158.0.8127.109",
             "locale": "en",
-            "captureDate": "2026-12-12T17:40:53+08:00",
+            "captureDate": "2026-12-12T18:46:06+08:00",
             "fixture": true,
             "theme": "dark",
             "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
@@ -122,13 +122,13 @@
           "src": "assets/detail-last-light.png",
           "width": 1200,
           "height": 760,
-          "sha256": "c66073a6f86d7528b074f0d8b0323acfdd3af12ef5e3e6782174fd59647eea9e",
+          "sha256": "cbb79abdd1872c4fce5128d59bc57d4aa88cff1d3323b6dba5339b69024ab1b1",
           "provenance": {
-            "sourceRevision": "sha256:631782f2bfb52178c066e98e474d1fae01aec1d9b24d0b2580671a50d9ee36b7",
+            "sourceRevision": "sha256:75e8e8b8a234d74b9c0464ebfb3bc74637af3e04c4e872f3fd7fd4121854f21c",
             "device": "Desktop browser, 1200 x 760 CSS pixels",
             "runtime": "Chrome/158.0.8127.109",
             "locale": "en",
-            "captureDate": "2026-12-12T17:40:54+08:00",
+            "captureDate": "2026-12-12T18:46:06+08:00",
             "fixture": true,
             "theme": "light",
             "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
@@ -138,13 +138,13 @@
           "src": "assets/detail-last-dark.png",
           "width": 1200,
           "height": 760,
-          "sha256": "85c52dd587b1884d20d8782e08cd7beaaf6b04b2f6a71750fbaddc4a88a041c9",
+          "sha256": "ae9c8ec8827ae64be3c50c7c310d56121357deb8b12ab7a93dd74bae990983a4",
           "provenance": {
-            "sourceRevision": "sha256:631782f2bfb52178c066e98e474d1fae01aec1d9b24d0b2580671a50d9ee36b7",
+            "sourceRevision": "sha256:75e8e8b8a234d74b9c0464ebfb3bc74637af3e04c4e872f3fd7fd4121854f21c",
             "device": "Desktop browser, 1200 x 760 CSS pixels",
             "runtime": "Chrome/158.0.8127.109",
             "locale": "en",
-            "captureDate": "2026-12-12T17:40:55+08:00",
+            "captureDate": "2026-12-12T18:46:07+08:00",
             "fixture": true,
             "theme": "dark",
             "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
@@ -159,13 +159,13 @@
           "src": "assets/narrow-detail-light.png",
           "width": 780,
           "height": 1688,
-          "sha256": "0463bb1dba4d19cb4666afb4c03501072921a4f9dd3adf44505d21d4e691b78c",
+          "sha256": "0e60f13944774f5d78d516fec3ad2aec6037f0cd81703d1e8b1502d7556c6d37",
           "provenance": {
-            "sourceRevision": "sha256:631782f2bfb52178c066e98e474d1fae01aec1d9b24d0b2580671a50d9ee36b7",
+            "sourceRevision": "sha256:75e8e8b8a234d74b9c0464ebfb3bc74637af3e04c4e872f3fd7fd4121854f21c",
             "device": "Narrow browser window, 390 x 844 CSS pixels at 2x",
             "runtime": "Chrome/158.0.8127.109",
             "locale": "en",
-            "captureDate": "2026-12-12T17:40:56+08:00",
+            "captureDate": "2026-12-12T18:46:08+08:00",
             "fixture": true,
             "theme": "light",
             "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
@@ -175,13 +175,13 @@
           "src": "assets/narrow-detail-dark.png",
           "width": 780,
           "height": 1688,
-          "sha256": "5e7fe9e313a37d0ee1edf610b652a4417c6dfe6b46fdac98563870cfcc10dd57",
+          "sha256": "97b93503dbf822b5a00930ddd76dfefdb9188a8ce0838e07744c72f9fd6c93bd",
           "provenance": {
-            "sourceRevision": "sha256:631782f2bfb52178c066e98e474d1fae01aec1d9b24d0b2580671a50d9ee36b7",
+            "sourceRevision": "sha256:75e8e8b8a234d74b9c0464ebfb3bc74637af3e04c4e872f3fd7fd4121854f21c",
             "device": "Narrow browser window, 390 x 844 CSS pixels at 2x",
             "runtime": "Chrome/158.0.8127.109",
             "locale": "en",
-            "captureDate": "2026-12-12T17:40:56+08:00",
+            "captureDate": "2026-12-12T18:46:08+08:00",
             "fixture": true,
             "theme": "dark",
             "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
@@ -196,13 +196,13 @@
           "src": "assets/outline-fit-light.png",
           "width": 1200,
           "height": 760,
-          "sha256": "8040e75ad1ddcb3cff9e81c63c589e4721b72d4a998305793b21e66757e95c71",
+          "sha256": "318a2edf6b0dc91c91461f0e3d3e05844fef7a6c6bcba3b5ac541f14d55e92a8",
           "provenance": {
-            "sourceRevision": "sha256:631782f2bfb52178c066e98e474d1fae01aec1d9b24d0b2580671a50d9ee36b7",
+            "sourceRevision": "sha256:75e8e8b8a234d74b9c0464ebfb3bc74637af3e04c4e872f3fd7fd4121854f21c",
             "device": "Desktop browser, 1200 x 760 CSS pixels",
             "runtime": "Chrome/158.0.8127.109",
             "locale": "en",
-            "captureDate": "2026-12-12T17:40:57+08:00",
+            "captureDate": "2026-12-12T18:46:09+08:00",
             "fixture": true,
             "theme": "light",
             "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
@@ -212,13 +212,13 @@
           "src": "assets/outline-fit-dark.png",
           "width": 1200,
           "height": 760,
-          "sha256": "8f122a36f56ca8dd0ed97509021b61233b0ed08de6b219664b071d74898900e0",
+          "sha256": "2d81bac970d6fb87ad6063fe6b035666c6aac8172bfca42b26ef8794faae6e3e",
           "provenance": {
-            "sourceRevision": "sha256:631782f2bfb52178c066e98e474d1fae01aec1d9b24d0b2580671a50d9ee36b7",
+            "sourceRevision": "sha256:75e8e8b8a234d74b9c0464ebfb3bc74637af3e04c4e872f3fd7fd4121854f21c",
             "device": "Desktop browser, 1200 x 760 CSS pixels",
             "runtime": "Chrome/158.0.8127.109",
             "locale": "en",
-            "captureDate": "2026-12-12T17:40:57+08:00",
+            "captureDate": "2026-12-12T18:46:09+08:00",
             "fixture": true,
             "theme": "dark",
             "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
@@ -233,13 +233,13 @@
           "src": "assets/branch-expanded-light.png",
           "width": 1200,
           "height": 760,
-          "sha256": "101475208bbc4cf31ac6e1a80ea9939d529d6ded57574ac6a6feabb16a404261",
+          "sha256": "ee7b3223c4bf4e86ac138ceed7be87012fb5b92c2e3d96877d27b85f55cd6420",
           "provenance": {
-            "sourceRevision": "sha256:631782f2bfb52178c066e98e474d1fae01aec1d9b24d0b2580671a50d9ee36b7",
+            "sourceRevision": "sha256:75e8e8b8a234d74b9c0464ebfb3bc74637af3e04c4e872f3fd7fd4121854f21c",
             "device": "Desktop browser, 1200 x 760 CSS pixels",
             "runtime": "Chrome/158.0.8127.109",
             "locale": "en",
-            "captureDate": "2026-12-12T17:40:58+08:00",
+            "captureDate": "2026-12-12T18:46:10+08:00",
             "fixture": true,
             "theme": "light",
             "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
@@ -249,13 +249,13 @@
           "src": "assets/branch-expanded-dark.png",
           "width": 1200,
           "height": 760,
-          "sha256": "45b8724469860a944e91b729847f7fe6215848ab4c3f871366a38b4074eeff87",
+          "sha256": "21a95faf68abfdb12a57f4491b94ea942662936d091b8aade83fb387b86a94eb",
           "provenance": {
-            "sourceRevision": "sha256:631782f2bfb52178c066e98e474d1fae01aec1d9b24d0b2580671a50d9ee36b7",
+            "sourceRevision": "sha256:75e8e8b8a234d74b9c0464ebfb3bc74637af3e04c4e872f3fd7fd4121854f21c",
             "device": "Desktop browser, 1200 x 760 CSS pixels",
             "runtime": "Chrome/158.0.8127.109",
             "locale": "en",
-            "captureDate": "2026-12-12T17:40:58+08:00",
+            "captureDate": "2026-12-12T18:46:10+08:00",
             "fixture": true,
             "theme": "dark",
             "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
@@ -270,13 +270,13 @@
           "src": "assets/screen-hover-light.png",
           "width": 1200,
           "height": 760,
-          "sha256": "91d9e60fceaf3be102cc2a392e328311984d36ff7eb6ee5f764970ca6b219ad7",
+          "sha256": "6171bd3d79cfe6cbcd89f89ad5dffa62cd41fdc6274a57a283127b5ede30b64c",
           "provenance": {
-            "sourceRevision": "sha256:631782f2bfb52178c066e98e474d1fae01aec1d9b24d0b2580671a50d9ee36b7",
+            "sourceRevision": "sha256:75e8e8b8a234d74b9c0464ebfb3bc74637af3e04c4e872f3fd7fd4121854f21c",
             "device": "Desktop browser, 1200 x 760 CSS pixels",
             "runtime": "Chrome/158.0.8127.109",
             "locale": "en",
-            "captureDate": "2026-12-12T17:40:59+08:00",
+            "captureDate": "2026-12-12T18:46:11+08:00",
             "fixture": true,
             "theme": "light",
             "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
@@ -286,13 +286,13 @@
           "src": "assets/screen-hover-dark.png",
           "width": 1200,
           "height": 760,
-          "sha256": "3980a4a8cde281c5b1a76b4bf05f82345ac31487cc4cade1dae8bae350baf401",
+          "sha256": "c8b7555af752fa1512c8d9a4ff12ee83276acbc38027814e46d782ce5e1e7204",
           "provenance": {
-            "sourceRevision": "sha256:631782f2bfb52178c066e98e474d1fae01aec1d9b24d0b2580671a50d9ee36b7",
+            "sourceRevision": "sha256:75e8e8b8a234d74b9c0464ebfb3bc74637af3e04c4e872f3fd7fd4121854f21c",
             "device": "Desktop browser, 1200 x 760 CSS pixels",
             "runtime": "Chrome/158.0.8127.109",
             "locale": "en",
-            "captureDate": "2026-12-12T17:41:00+08:00",
+            "captureDate": "2026-12-12T18:46:12+08:00",
             "fixture": true,
             "theme": "dark",
             "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
@@ -307,13 +307,13 @@
           "src": "assets/screen-failed-light.png",
           "width": 1200,
           "height": 760,
-          "sha256": "6fa9d55cc946be0efa61ae4eb848055e2aced2b7dd861b38d33e6cce9f601f38",
+          "sha256": "c4e11f8efb489208e6903f63564bd60d8d270d5a2d3c8d8c8d52811a4ded017d",
           "provenance": {
-            "sourceRevision": "sha256:631782f2bfb52178c066e98e474d1fae01aec1d9b24d0b2580671a50d9ee36b7",
+            "sourceRevision": "sha256:75e8e8b8a234d74b9c0464ebfb3bc74637af3e04c4e872f3fd7fd4121854f21c",
             "device": "Desktop browser, 1200 x 760 CSS pixels",
             "runtime": "Chrome/158.0.8127.109",
             "locale": "en",
-            "captureDate": "2026-12-12T17:41:00+08:00",
+            "captureDate": "2026-12-12T18:46:12+08:00",
             "fixture": true,
             "theme": "light",
             "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
@@ -323,13 +323,13 @@
           "src": "assets/screen-failed-dark.png",
           "width": 1200,
           "height": 760,
-          "sha256": "d3a93276891d6c2e4fc956657673c6d48bff55286d16ac783002f4f6b36ad905",
+          "sha256": "17cfee4c84981553707c981ad806fc775755650ac545c4111900183acfd9b0be",
           "provenance": {
-            "sourceRevision": "sha256:631782f2bfb52178c066e98e474d1fae01aec1d9b24d0b2580671a50d9ee36b7",
+            "sourceRevision": "sha256:75e8e8b8a234d74b9c0464ebfb3bc74637af3e04c4e872f3fd7fd4121854f21c",
             "device": "Desktop browser, 1200 x 760 CSS pixels",
             "runtime": "Chrome/158.0.8127.109",
             "locale": "en",
-            "captureDate": "2026-12-12T17:41:01+08:00",
+            "captureDate": "2026-12-12T18:46:13+08:00",
             "fixture": true,
             "theme": "dark",
             "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
@@ -344,13 +344,13 @@
           "src": "assets/hotspot-hover-light.png",
           "width": 1200,
           "height": 760,
-          "sha256": "e1fc665e48aacf2bac0137207c40572037c114120269d1fb142ccc2252162f60",
+          "sha256": "4b1edb51d8f7aa1eb5f6b6147b86a4e93fe204014d9682d2da7d8e9b01bfa51c",
           "provenance": {
-            "sourceRevision": "sha256:631782f2bfb52178c066e98e474d1fae01aec1d9b24d0b2580671a50d9ee36b7",
+            "sourceRevision": "sha256:75e8e8b8a234d74b9c0464ebfb3bc74637af3e04c4e872f3fd7fd4121854f21c",
             "device": "Desktop browser, 1200 x 760 CSS pixels",
             "runtime": "Chrome/158.0.8127.109",
             "locale": "en",
-            "captureDate": "2026-12-12T17:41:02+08:00",
+            "captureDate": "2026-12-12T18:46:14+08:00",
             "fixture": true,
             "theme": "light",
             "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
@@ -360,13 +360,13 @@
           "src": "assets/hotspot-hover-dark.png",
           "width": 1200,
           "height": 760,
-          "sha256": "c523b1fd93d54291ea92f02e191957d3e6c49da8489667b039c4016c192b2c4b",
+          "sha256": "05c575ffe147cf9398c257a612378aec4bf346be7b0143a9f5eda31522704b13",
           "provenance": {
-            "sourceRevision": "sha256:631782f2bfb52178c066e98e474d1fae01aec1d9b24d0b2580671a50d9ee36b7",
+            "sourceRevision": "sha256:75e8e8b8a234d74b9c0464ebfb3bc74637af3e04c4e872f3fd7fd4121854f21c",
             "device": "Desktop browser, 1200 x 760 CSS pixels",
             "runtime": "Chrome/158.0.8127.109",
             "locale": "en",
-            "captureDate": "2026-12-12T17:41:02+08:00",
+            "captureDate": "2026-12-12T18:46:14+08:00",
             "fixture": true,
             "theme": "dark",
             "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
@@ -381,13 +381,13 @@
           "src": "assets/zoom-min-light.png",
           "width": 1200,
           "height": 760,
-          "sha256": "052890f63ce878a595552803b9bc345e5994fafa8be5ef9d0a04d520ca3af09c",
+          "sha256": "9f3de9ecea546da0d0c8447cec8f982c4ddb246f6f4c3e60f5ba112fa54dff82",
           "provenance": {
-            "sourceRevision": "sha256:631782f2bfb52178c066e98e474d1fae01aec1d9b24d0b2580671a50d9ee36b7",
+            "sourceRevision": "sha256:75e8e8b8a234d74b9c0464ebfb3bc74637af3e04c4e872f3fd7fd4121854f21c",
             "device": "Desktop browser, 1200 x 760 CSS pixels",
             "runtime": "Chrome/158.0.8127.109",
             "locale": "en",
-            "captureDate": "2026-12-12T17:41:03+08:00",
+            "captureDate": "2026-12-12T18:46:15+08:00",
             "fixture": true,
             "theme": "light",
             "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
@@ -397,13 +397,13 @@
           "src": "assets/zoom-min-dark.png",
           "width": 1200,
           "height": 760,
-          "sha256": "da1decfc4235a6b737cdb840ad571da23f12abb1e47ac5442595a509f36c70cb",
+          "sha256": "9efaa32e995882e7d7fda6b6b426ab6398f985874e965050f43a4630ceddaa25",
           "provenance": {
-            "sourceRevision": "sha256:631782f2bfb52178c066e98e474d1fae01aec1d9b24d0b2580671a50d9ee36b7",
+            "sourceRevision": "sha256:75e8e8b8a234d74b9c0464ebfb3bc74637af3e04c4e872f3fd7fd4121854f21c",
             "device": "Desktop browser, 1200 x 760 CSS pixels",
             "runtime": "Chrome/158.0.8127.109",
             "locale": "en",
-            "captureDate": "2026-12-12T17:41:03+08:00",
+            "captureDate": "2026-12-12T18:46:15+08:00",
             "fixture": true,
             "theme": "dark",
             "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
@@ -418,13 +418,13 @@
           "src": "assets/zoom-max-light.png",
           "width": 1200,
           "height": 760,
-          "sha256": "403eb3874516a71d989b5c8f02008458b0941a20e3342cdbf251f15417292a55",
+          "sha256": "eb58ad6277cca3411ec2211a5de3a4cf403f790f72cc0eefef935a9f693399e0",
           "provenance": {
-            "sourceRevision": "sha256:631782f2bfb52178c066e98e474d1fae01aec1d9b24d0b2580671a50d9ee36b7",
+            "sourceRevision": "sha256:75e8e8b8a234d74b9c0464ebfb3bc74637af3e04c4e872f3fd7fd4121854f21c",
             "device": "Desktop browser, 1200 x 760 CSS pixels",
             "runtime": "Chrome/158.0.8127.109",
             "locale": "en",
-            "captureDate": "2026-12-12T17:41:04+08:00",
+            "captureDate": "2026-12-12T18:46:16+08:00",
             "fixture": true,
             "theme": "light",
             "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
@@ -434,13 +434,13 @@
           "src": "assets/zoom-max-dark.png",
           "width": 1200,
           "height": 760,
-          "sha256": "0215fe620bdd0ceb0877ac706a51d564e7347c4cc6b18c7644f0f0294e9fe8e9",
+          "sha256": "90042a75980d35fb35dc3cfd4068156ee64dadd7902937f839a80a808d99f1e9",
           "provenance": {
-            "sourceRevision": "sha256:631782f2bfb52178c066e98e474d1fae01aec1d9b24d0b2580671a50d9ee36b7",
+            "sourceRevision": "sha256:75e8e8b8a234d74b9c0464ebfb3bc74637af3e04c4e872f3fd7fd4121854f21c",
             "device": "Desktop browser, 1200 x 760 CSS pixels",
             "runtime": "Chrome/158.0.8127.109",
             "locale": "en",
-            "captureDate": "2026-12-12T17:41:05+08:00",
+            "captureDate": "2026-12-12T18:46:17+08:00",
             "fixture": true,
             "theme": "dark",
             "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
@@ -455,13 +455,13 @@
           "src": "assets/narrow-more-light.png",
           "width": 780,
           "height": 1688,
-          "sha256": "d9dd269bbe0be4b8311e4d7732423eb7caca9c0eebd3deddd7ae9ef07ae816ab",
+          "sha256": "2f9a2b10c0a8838e4e4794de0e74064e7023895848b165c35a3793a3c6379075",
           "provenance": {
-            "sourceRevision": "sha256:631782f2bfb52178c066e98e474d1fae01aec1d9b24d0b2580671a50d9ee36b7",
+            "sourceRevision": "sha256:75e8e8b8a234d74b9c0464ebfb3bc74637af3e04c4e872f3fd7fd4121854f21c",
             "device": "Narrow browser window, 390 x 844 CSS pixels at 2x",
             "runtime": "Chrome/158.0.8127.109",
             "locale": "en",
-            "captureDate": "2026-12-12T17:41:05+08:00",
+            "captureDate": "2026-12-12T18:46:17+08:00",
             "fixture": true,
             "theme": "light",
             "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
@@ -471,13 +471,13 @@
           "src": "assets/narrow-more-dark.png",
           "width": 780,
           "height": 1688,
-          "sha256": "7b204486e043be2b70de976ba7e925cd6adfd912156c3bb9b64786cc9f263f37",
+          "sha256": "e8a5314c7c694f4f6e8c3dca04d6a6c0dae4c8bb06e7c9eb18fb27c847d59d55",
           "provenance": {
-            "sourceRevision": "sha256:631782f2bfb52178c066e98e474d1fae01aec1d9b24d0b2580671a50d9ee36b7",
+            "sourceRevision": "sha256:75e8e8b8a234d74b9c0464ebfb3bc74637af3e04c4e872f3fd7fd4121854f21c",
             "device": "Narrow browser window, 390 x 844 CSS pixels at 2x",
             "runtime": "Chrome/158.0.8127.109",
             "locale": "en",
-            "captureDate": "2026-12-12T17:41:06+08:00",
+            "captureDate": "2026-12-12T18:46:18+08:00",
             "fixture": true,
             "theme": "dark",
             "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
@@ -492,13 +492,13 @@
           "src": "assets/narrow-node-light.png",
           "width": 780,
           "height": 1688,
-          "sha256": "680e7dcc958fdbac3bcd9bb94bf29669ffb7bf5b9f1ccc16953af3af05e9a52b",
+          "sha256": "fd099223b39bb7b18db717edd39625687eaf45424f0fbb60a3524be54815a79d",
           "provenance": {
-            "sourceRevision": "sha256:631782f2bfb52178c066e98e474d1fae01aec1d9b24d0b2580671a50d9ee36b7",
+            "sourceRevision": "sha256:75e8e8b8a234d74b9c0464ebfb3bc74637af3e04c4e872f3fd7fd4121854f21c",
             "device": "Narrow browser window, 390 x 844 CSS pixels at 2x",
             "runtime": "Chrome/158.0.8127.109",
             "locale": "en",
-            "captureDate": "2026-12-12T17:41:06+08:00",
+            "captureDate": "2026-12-12T18:46:18+08:00",
             "fixture": true,
             "theme": "light",
             "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
@@ -508,13 +508,13 @@
           "src": "assets/narrow-node-dark.png",
           "width": 780,
           "height": 1688,
-          "sha256": "0d8f22b13ebb9c063a449c6925480e990c6ead0b872b4761b7a69914e2c201a7",
+          "sha256": "d07a8ca2e214758f3ed519c38636b08c1be242e73983a468030d9acbb8fa0947",
           "provenance": {
-            "sourceRevision": "sha256:631782f2bfb52178c066e98e474d1fae01aec1d9b24d0b2580671a50d9ee36b7",
+            "sourceRevision": "sha256:75e8e8b8a234d74b9c0464ebfb3bc74637af3e04c4e872f3fd7fd4121854f21c",
             "device": "Narrow browser window, 390 x 844 CSS pixels at 2x",
             "runtime": "Chrome/158.0.8127.109",
             "locale": "en",
-            "captureDate": "2026-12-12T17:41:07+08:00",
+            "captureDate": "2026-12-12T18:46:19+08:00",
             "fixture": true,
             "theme": "dark",
             "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
@@ -531,11 +531,11 @@
           "height": 760,
           "sha256": "1edc6ca6ad988992e6c2352515f1cfe2bf7fd6a46a57867ce811332ca6845b39",
           "provenance": {
-            "sourceRevision": "sha256:631782f2bfb52178c066e98e474d1fae01aec1d9b24d0b2580671a50d9ee36b7",
+            "sourceRevision": "sha256:75e8e8b8a234d74b9c0464ebfb3bc74637af3e04c4e872f3fd7fd4121854f21c",
             "device": "Desktop browser, 1200 x 760 CSS pixels",
             "runtime": "Chrome/158.0.8127.109",
             "locale": "en",
-            "captureDate": "2026-12-12T17:41:07+08:00",
+            "captureDate": "2026-12-12T18:46:19+08:00",
             "fixture": true,
             "theme": "light",
             "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
@@ -547,11 +547,11 @@
           "height": 760,
           "sha256": "1edc6ca6ad988992e6c2352515f1cfe2bf7fd6a46a57867ce811332ca6845b39",
           "provenance": {
-            "sourceRevision": "sha256:631782f2bfb52178c066e98e474d1fae01aec1d9b24d0b2580671a50d9ee36b7",
+            "sourceRevision": "sha256:75e8e8b8a234d74b9c0464ebfb3bc74637af3e04c4e872f3fd7fd4121854f21c",
             "device": "Desktop browser, 1200 x 760 CSS pixels",
             "runtime": "Chrome/158.0.8127.109",
             "locale": "en",
-            "captureDate": "2026-12-12T17:41:08+08:00",
+            "captureDate": "2026-12-12T18:46:20+08:00",
             "fixture": true,
             "theme": "dark",
             "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
@@ -562,7 +562,7 @@
   },
   "graph": {
     "width": 2400,
-    "height": 2363,
+    "height": 2464,
     "nodes": [
       {
         "id": "intro",
@@ -688,7 +688,7 @@
         "id": "agent",
         "kind": "text",
         "x": 80,
-        "y": 1078,
+        "y": 1104,
         "width": 240,
         "title": "Your agent, with the skill",
         "state": "journey.json · captures · REVIEW.md"
@@ -697,7 +697,7 @@
         "id": "valid",
         "kind": "decision",
         "x": 420,
-        "y": 1082,
+        "y": 1118,
         "width": 180,
         "title": "build.py:\nvalid journey?"
       },
@@ -705,7 +705,7 @@
         "id": "exported",
         "kind": "text",
         "x": 700,
-        "y": 1068,
+        "y": 1104,
         "width": 220,
         "title": "Static export",
         "state": "No backend or packages"
@@ -714,7 +714,7 @@
         "id": "rejected",
         "kind": "text",
         "x": 700,
-        "y": 1270,
+        "y": 1306,
         "width": 220,
         "title": "Build stops",
         "state": "Says what is invalid"
@@ -724,7 +724,7 @@
         "kind": "screen",
         "screen": "outline-fit",
         "x": 1020,
-        "y": 912,
+        "y": 948,
         "width": 440,
         "title": "The viewer",
         "state": "Pan, zoom, branches and deep links in any browser"
@@ -733,7 +733,7 @@
         "id": "review",
         "kind": "text",
         "x": 1560,
-        "y": 1068,
+        "y": 1104,
         "width": 220,
         "title": "You review",
         "state": "Every path, every state"
@@ -742,7 +742,7 @@
         "id": "install",
         "kind": "note",
         "x": 80,
-        "y": 1494,
+        "y": 1549,
         "width": 440,
         "title": "Install",
         "body": [
@@ -759,7 +759,7 @@
         "id": "prompt",
         "kind": "note",
         "x": 640,
-        "y": 1494,
+        "y": 1549,
         "width": 460,
         "title": "Ask your agent",
         "code": [
@@ -773,7 +773,7 @@
         "id": "build",
         "kind": "note",
         "x": 1220,
-        "y": 1494,
+        "y": 1549,
         "width": 500,
         "title": "Build and preview",
         "code": [
@@ -787,7 +787,7 @@
         "id": "checks",
         "kind": "note",
         "x": 1840,
-        "y": 1494,
+        "y": 1549,
         "width": 480,
         "title": "Run the checks",
         "code": [
@@ -802,7 +802,7 @@
         "kind": "screen",
         "screen": "canvas-fit",
         "x": 80,
-        "y": 1883,
+        "y": 1984,
         "width": 440,
         "title": "Every state the viewer can show",
         "state": "Expand a set below to see each state, captured from the bundled examples"
@@ -853,17 +853,17 @@
         "points": [
           [
             492,
-            680
+            690
           ],
           [
             588,
-            680
+            690
           ]
         ],
         "label": "Five steps",
         "labelAt": [
           540,
-          658
+          668
         ]
       },
       {
@@ -872,11 +872,11 @@
         "points": [
           [
             832,
-            680
+            690
           ],
           [
             918,
-            680
+            690
           ]
         ]
       },
@@ -886,11 +886,11 @@
         "points": [
           [
             1162,
-            680
+            690
           ],
           [
             1248,
-            680
+            690
           ]
         ]
       },
@@ -900,11 +900,11 @@
         "points": [
           [
             1492,
-            680
+            690
           ],
           [
             1578,
-            680
+            690
           ]
         ]
       },
@@ -914,11 +914,11 @@
         "points": [
           [
             1822,
-            680
+            690
           ],
           [
             1908,
-            680
+            690
           ]
         ]
       },
@@ -928,17 +928,17 @@
         "points": [
           [
             332,
-            1120
+            1156
           ],
           [
             408,
-            1120
+            1156
           ]
         ],
         "label": "Build",
         "labelAt": [
           370,
-          1098
+          1134
         ]
       },
       {
@@ -947,17 +947,17 @@
         "points": [
           [
             612,
-            1120
+            1156
           ],
           [
             688,
-            1120
+            1156
           ]
         ],
         "label": "Yes",
         "labelAt": [
           650,
-          1098
+          1134
         ]
       },
       {
@@ -966,21 +966,21 @@
         "points": [
           [
             510,
-            1168
+            1204
           ],
           [
             510,
-            1312
+            1357.5
           ],
           [
             688,
-            1312
+            1357.5
           ]
         ],
         "label": "No",
         "labelAt": [
           510,
-          1230
+          1266
         ],
         "tone": "error"
       },
@@ -990,17 +990,17 @@
         "points": [
           [
             932,
-            1120
+            1156
           ],
           [
             1008,
-            1120
+            1156
           ]
         ],
         "label": "Open",
         "labelAt": [
           970,
-          1098
+          1134
         ]
       },
       {
@@ -1009,11 +1009,11 @@
         "points": [
           [
             1472,
-            1120
+            1156
           ],
           [
             1548,
-            1120
+            1156
           ]
         ]
       },
@@ -1023,17 +1023,17 @@
         "points": [
           [
             532,
-            1554
+            1609
           ],
           [
             628,
-            1554
+            1609
           ]
         ],
         "label": "Then",
         "labelAt": [
           580,
-          1532
+          1587
         ]
       },
       {
@@ -1042,17 +1042,17 @@
         "points": [
           [
             1112,
-            1554
+            1609
           ],
           [
             1208,
-            1554
+            1609
           ]
         ],
         "label": "It builds",
         "labelAt": [
           1160,
-          1532
+          1587
         ]
       },
       {
@@ -1061,17 +1061,17 @@
         "points": [
           [
             1732,
-            1554
+            1609
           ],
           [
             1828,
-            1554
+            1609
           ]
         ],
         "label": "Changing it?",
         "labelAt": [
           1780,
-          1532
+          1587
         ]
       }
     ]
@@ -1088,7 +1088,7 @@
           "kind": "screen",
           "screen": "screen-hover",
           "x": 640,
-          "y": 1883,
+          "y": 1984,
           "width": 440,
           "title": "Pointer over a screenshot",
           "state": "Its frame darkens; a click opens the detail"
@@ -1098,7 +1098,7 @@
           "kind": "screen",
           "screen": "branch-expanded",
           "x": 1180,
-          "y": 1883,
+          "y": 1984,
           "width": 440,
           "title": "Branch expanded",
           "state": "Header adds Collapse; the first new screen takes focus"
@@ -1108,7 +1108,7 @@
           "kind": "screen",
           "screen": "zoom-min",
           "x": 1720,
-          "y": 1883,
+          "y": 1984,
           "width": 440,
           "title": "Zoomed out to 5%",
           "state": "Zoom out is disabled at the limit"
@@ -1118,7 +1118,7 @@
           "kind": "screen",
           "screen": "screen-failed",
           "x": 640,
-          "y": 2367,
+          "y": 2468,
           "width": 440,
           "title": "Screenshot failed to load",
           "state": "Click to retry in place"
@@ -1128,7 +1128,7 @@
           "kind": "screen",
           "screen": "hotspot-hover",
           "x": 1180,
-          "y": 2367,
+          "y": 2468,
           "width": 440,
           "title": "Hotspot on a screenshot",
           "state": "Outlined on hover; expands its branch"
@@ -1138,7 +1138,7 @@
           "kind": "screen",
           "screen": "zoom-max",
           "x": 1720,
-          "y": 2367,
+          "y": 2468,
           "width": 440,
           "title": "Zoomed in to 150%",
           "state": "Zoom in is disabled at the limit"
@@ -1151,23 +1151,23 @@
           "points": [
             [
               532,
-              2118
+              2218
             ],
             [
               628,
-              2118
+              2218
             ]
           ],
-          "label": "Each from the fitted canvas",
+          "label": "Each from the opening view",
           "labelAt": [
             580,
-            2096
+            2196
           ]
         }
       ],
       "bounds": {
         "x": 40,
-        "y": 1823,
+        "y": 1924,
         "width": 2220,
         "height": 1028
       }
@@ -1183,7 +1183,7 @@
           "kind": "screen",
           "screen": "detail-first",
           "x": 640,
-          "y": 2951,
+          "y": 3052,
           "width": 440,
           "title": "Detail at the first screen",
           "state": "Prev is disabled; the outline marks the open screen"
@@ -1193,7 +1193,7 @@
           "kind": "screen",
           "screen": "detail-last",
           "x": 1180,
-          "y": 2951,
+          "y": 3052,
           "width": 440,
           "title": "Detail at the last screen",
           "state": "Next is disabled; branch screens indent under their source"
@@ -1203,7 +1203,7 @@
           "kind": "screen",
           "screen": "unavailable",
           "x": 1720,
-          "y": 2951,
+          "y": 3052,
           "width": 440,
           "title": "Unreadable journey data",
           "state": "The viewer says so instead of a blank page; it stays light"
@@ -1213,7 +1213,7 @@
           "kind": "screen",
           "screen": "narrow-more",
           "x": 640,
-          "y": 3435,
+          "y": 3536,
           "width": 220,
           "title": "Narrow window",
           "state": "Collapse controls move into More"
@@ -1223,7 +1223,7 @@
           "kind": "screen",
           "screen": "narrow-node",
           "x": 960,
-          "y": 3435,
+          "y": 3536,
           "width": 220,
           "title": "Deep link in a narrow window",
           "state": "?node= fits that screen"
@@ -1233,7 +1233,7 @@
           "kind": "screen",
           "screen": "narrow-detail",
           "x": 1280,
-          "y": 3435,
+          "y": 3536,
           "width": 220,
           "title": "Detail in a narrow window",
           "state": "The outline hides; Prev and Next stay"
@@ -1246,31 +1246,31 @@
           "points": [
             [
               300,
-              2295
+              2396
             ],
             [
               300,
-              3152
+              3252
             ],
             [
               316,
-              3168
+              3268
             ],
             [
               628,
-              3168
+              3268
             ]
           ],
-          "label": "Each from the fitted canvas",
+          "label": "Each from the opening view",
           "labelAt": [
             440,
-            3146
+            3246
           ]
         }
       ],
       "bounds": {
         "x": 40,
-        "y": 2891,
+        "y": 2992,
         "width": 2220,
         "height": 1163
       }

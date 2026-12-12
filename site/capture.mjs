@@ -35,7 +35,7 @@ const NARROW = {width:390, height:844, scale:2, device:'Narrow browser window, 3
 
 // Each state: the fixture page, the viewport, and the real input that reaches it.
 const STATES = [
-  {key:'canvas-fit', title:'Walkthrough fitted to the window', page:'/walk/', viewport:DESKTOP},
+  {key:'canvas-fit', title:'Walkthrough at its opening view (100%, top-left)', page:'/walk/', viewport:DESKTOP},
   {key:'detail-actions', title:'Screenshot detail with a branch action', page:'/walk/', viewport:DESKTOP,
     run: async p => { await p.clickOn('#node-zoomed .screen-button'); await p.waitFor(`document.querySelector('dialog').open`); }},
   {key:'detail-first', title:'Screenshot detail at the first screen', page:'/walk/', viewport:DESKTOP,
@@ -47,7 +47,11 @@ const STATES = [
       await p.hover('.detail-stage');
     }},
   {key:'narrow-detail', title:'Screenshot detail in a narrow window', page:'/walk/', viewport:NARROW,
-    run: async p => { await p.clickOn('#node-zoomed .screen-button'); await p.waitFor(`document.querySelector('dialog').open`); }},
+    run: async p => {
+      // The canvas opens at its top-left; bring the screenshot into the window as a reader would.
+      await p.evaluate(`document.querySelector('#node-zoomed .screen-button').scrollIntoView({block:'center', inline:'center'})`);
+      await p.clickOn('#node-zoomed .screen-button'); await p.waitFor(`document.querySelector('dialog').open`);
+    }},
   {key:'outline-fit', title:'Illustrative outline: decision, text nodes and a failure edge', page:'/outline/', viewport:DESKTOP},
   {key:'branch-expanded', title:'Optional branch expanded', page:'/walk/', viewport:DESKTOP,
     run: async p => { await p.clickOn('#node-zoomed .branch-trigger'); await p.waitFor(`document.activeElement?.id === 'node-fit-result'`); }},

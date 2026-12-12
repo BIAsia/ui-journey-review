@@ -7,22 +7,22 @@
     },
     {
       "path": "scripts/journey.js",
-      "sha256": "4ad3fb5249bfb55a02c7c625bde77646169506b6a57d8c72978ac7078b55421a"
+      "sha256": "3fbf66ca6a41848c38d48241499dc4ec0a8ea932cf81ca0991f2d550b625fa66"
     },
     {
       "path": "scripts/journey.css",
-      "sha256": "589783ee46cd5d0ac560922ca989f19d0dbf324210f7a997333243816f37d478"
+      "sha256": "344e0b8deb4851a07bf117280d11ac50ccfac54c706a8c1d513d3d9d04a58eae"
     },
     {
       "path": "assets/examples/viewer-walkthrough/journey.json",
-      "sha256": "74709b49707830e8b3e36baf2d7690eb423053b0c60be0ca6d4bb90ae60b32a9"
+      "sha256": "c9742c7e9204f7637218a98f33f7b5eec6781df8cc7c19baa2181724f7737491"
     },
     {
       "path": "assets/examples/flow-outline/journey.json",
       "sha256": "cb3079f79a43060c84422febaa6384b09fffa428ebb165ad60ad209e95b652bd"
     }
   ],
-  "sourceRevision": "sha256:631782f2bfb52178c066e98e474d1fae01aec1d9b24d0b2580671a50d9ee36b7",
+  "sourceRevision": "sha256:75e8e8b8a234d74b9c0464ebfb3bc74637af3e04c4e872f3fd7fd4121854f21c",
   "hotspot": [
     94.4,
     91.1,
