@@ -7,7 +7,7 @@
     },
     {
       "path": "scripts/journey.js",
-      "sha256": "fab5b2eeb7ed1da6f387016088918646aed46b739ee8c65922a88beff3d5e6e6"
+      "sha256": "4ad3fb5249bfb55a02c7c625bde77646169506b6a57d8c72978ac7078b55421a"
     },
     {
       "path": "scripts/journey.css",
@@ -22,7 +22,7 @@
       "sha256": "cb3079f79a43060c84422febaa6384b09fffa428ebb165ad60ad209e95b652bd"
     }
   ],
-  "sourceRevision": "sha256:902a0efabd6f27209b237fbd75b1c5e33f3be6ac35f88c5ffbd8a32fdf6536c6",
+  "sourceRevision": "sha256:631782f2bfb52178c066e98e474d1fae01aec1d9b24d0b2580671a50d9ee36b7",
   "hotspot": [
     94.4,
     91.1,
