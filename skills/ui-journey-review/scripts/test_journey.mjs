@@ -224,7 +224,6 @@ describe('journey viewer interactions', {skip}, () => {
   test('returns from the detail through every path to a live canvas', () => withPage('/', async page => {
     await atFullSize(page);
     const closers = {
-      close: async () => page.click(await page.center("dialog [aria-label='Close screenshot']")),
       escape: () => page.key('Escape', 'Escape', 27),
       backdrop: () => page.click([5, 5]),
       back: () => page.evaluate('history.back()'),
@@ -249,7 +248,7 @@ describe('journey viewer interactions', {skip}, () => {
       await page.pinch(await page.center('#node-zoomed img'));
       assert.notEqual(await page.zoom(), before, `${name}: zoom after return`);
       await atFullSize(page);
-      if (round === 0 && name === 'close') listeners = await page.evaluate('window.__listeners');
+      if (round === 0 && name === 'escape') listeners = await page.evaluate('window.__listeners');
     }
     assert.equal(await page.evaluate('window.__listeners'), listeners, 'repeated cycles add no listeners');
     assert.ok(await page.evaluate('history.length') <= historyLength + 1);
@@ -287,7 +286,7 @@ describe('journey viewer interactions', {skip}, () => {
     assert.equal(await page.zoom(), zoomed);
     assert.ok(await page.evaluate(`document.querySelector('${full}').getBoundingClientRect().width`) > width);
     assert.equal(await page.evaluate('visualViewport.scale'), 1);
-    await page.click(await page.center("dialog [aria-label='Close screenshot']"));
+    await page.click([5, 5]);
     assert.equal(await page.evaluate(`document.querySelector('${full}').getAttribute('style')`), null);
   }));
 
@@ -304,7 +303,7 @@ describe('journey viewer interactions', {skip}, () => {
     await page.evaluate(`(() => {
       const button = document.querySelector('#node-overview .screen-button');
       button.click();
-      document.querySelector("dialog [aria-label='Close screenshot']").click();
+      document.querySelector('dialog').click();
       button.click();
     })()`);
     await page.waitFor(`document.querySelector('dialog').open && location.search === '?detail=overview'`, 'the reopened detail');
@@ -347,7 +346,7 @@ describe('journey viewer interactions', {skip}, () => {
     await page.send('Page.reload');
     await page.waitFor(`document.readyState === 'complete' && document.querySelector('dialog')?.open`, 'the restored detail');
     await page.evaluate('window.__sameDocument = true');
-    await page.click(await page.center("dialog [aria-label='Close screenshot']"));
+    await page.click([5, 5]);
     await page.waitFor(`location.search === ''`);
     await sleep(100);
     assert.equal(await page.evaluate('window.__sameDocument === true && window.__backs === 0'), true);
@@ -363,7 +362,7 @@ describe('journey viewer interactions', {skip}, () => {
       const button = document.querySelector('#node-overview .screen-button');
       button.click();
       window.__dropBack = true;
-      document.querySelector("dialog [aria-label='Close screenshot']").click();
+      document.querySelector('dialog').click();
       button.click();
     })()`);
     assert.equal(await page.dialogOpen(), false);
@@ -383,14 +382,31 @@ describe('journey viewer interactions', {skip}, () => {
     await page.click(await page.center('.fit-control'));
     assert.equal(await page.zoom(), fitted);
     const pressed = () => page.evaluate(`[document.documentElement.dataset.theme, ...[...document.querySelectorAll('.theme-option')].map(button => button.getAttribute('aria-pressed'))].join(' ')`);
-    assert.equal(await pressed(), 'light true false true false');
+    assert.equal(await pressed(), 'light true false');
     await page.click(await page.center('.journey-header .theme-option:last-child'));
-    assert.equal(await pressed(), 'dark false true false true');
+    assert.equal(await pressed(), 'dark false true');
     const chip = '#node-zoomed .branch-trigger';
     await page.evaluate(`document.querySelector('${chip}').scrollIntoView({block:'center', inline:'center'})`);
     await page.click(await page.center(chip));
     assert.equal(await page.evaluate(`document.querySelector('${chip}').getAttribute('aria-expanded')`), 'true');
     await page.evaluate(`localStorage.removeItem('journey-theme')`);
+  }));
+
+  test('steps through every screen from the detail within one history entry', () => withPage('/', async page => {
+    await page.click(await page.center('#node-overview img'));
+    const length = await page.evaluate('history.length');
+    const state = () => page.evaluate(`[location.search, document.querySelector('.outline-item[aria-current]').textContent, ...document.querySelectorAll('.detail-step')].map(item => typeof item === 'string' ? item : String(item.disabled)).join(' | ')`);
+    assert.equal(await page.evaluate(`[...document.querySelectorAll('.outline-item')].map(item => item.textContent).join(', ')`), 'Open the journey, Inspect the flow, Return to the overview');
+    assert.equal(await state(), '?detail=overview | Open the journey | true | false');
+    await page.click(await page.center('.detail-step:last-child'));
+    assert.equal(await state(), '?detail=zoomed | Inspect the flow | false | false');
+    // The branch screen comes next; reaching it expands its branch on the canvas.
+    await page.evaluate(`document.querySelectorAll('.outline-item')[2].click()`);
+    assert.equal(await state(), '?detail=fit-result | Return to the overview | false | true');
+    assert.equal(await page.evaluate(`!!document.querySelector('#node-fit-result')`), true);
+    assert.equal(await page.evaluate('history.length'), length);
+    await page.evaluate('history.back()');
+    await page.waitFor(`!document.querySelector('dialog').open && location.search === ''`, 'Back to close the detail');
   }));
 
   test('zooms around the canvas centre for gestures without a pointer position', () => withPage('/', async page => {

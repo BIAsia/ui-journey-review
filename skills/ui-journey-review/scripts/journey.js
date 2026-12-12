@@ -24,6 +24,8 @@
     minus: [14, [['path', {...line, d:'M3.79167 7H10.2083'}]]],
     plus: [14, [['path', {...line, d:'M3.79167 7H10.2083M7 3.79167V10.2083'}]]],
     expand: [14, [['path', {...line, d:'M8.60417 8.60417L11.8125 11.8125M8.60417 5.39583L11.8125 2.1875M11.8125 9.13894V11.8125H9.1389M11.8125 4.86111V2.1875H9.1389M2.1875 9.13894V11.8125H4.86111M2.1875 11.8125L5.39583 8.60417M2.1875 4.86111V2.1875H4.86111M5.39583 5.39583L2.1875 2.1875'}]]],
+    arrowLeft: [14, [['path', {...line, d:'M7 11.5208L2.47917 7L7 2.47917M11.5208 7H2.47917'}]]],
+    arrowRight: [14, [['path', {...line, d:'M2.47917 7H11.5208M7 2.47917L11.5208 7L7 11.5208'}]]],
     chevron: [12, [['path', {...line, 'stroke-width':.75, d:'M3.375 4.6875L6 7.3125L8.625 4.6875'}]]],
     sun: [14, [['path', {fill:'currentColor', d:'M7 9.625C8.44975 9.625 9.625 8.44975 9.625 7C9.625 5.55025 8.44975 4.375 7 4.375C5.55025 4.375 4.375 5.55025 4.375 7C4.375 8.44975 5.55025 9.625 7 9.625Z'}],
       ['path', {...line, 'stroke-width':1.2, d:'M7 1.12306V2.29845M7 11.7015V12.8769M2.84591 2.84496L3.67456 3.67361M10.3266 10.3263L11.1552 11.1549M1.12308 7H2.29846M11.7018 7H12.8772M3.67456 10.3263L2.84591 11.1549M11.1552 2.84496L10.3266 3.67361'}]]],
@@ -75,7 +77,7 @@
   // Light / Dark as two pressed-state buttons; the header and the detail each get one.
   function themeSwitch() {
     const option = (value, label, iconName) => {
-      const button = make('button', {class:'control theme-option', type:'button', 'aria-pressed':String(theme === value), onClick:() => { if (theme !== value) setTheme(value); }}, icon(iconName), make('span', {class:'theme-label'}, label));
+      const button = make('button', {class:'control theme-option', type:'button', 'aria-pressed':String(theme === value), onClick:() => { if (theme !== value) setTheme(value); }}, icon(iconName), label);
       themeButtons.push({button, value});
       return button;
     };
@@ -124,20 +126,46 @@
   overflow.addEventListener('keydown', event => {
     if (event.key === 'Escape') { overflow.open = false; overflowToggle.focus(); }
   });
-  const dialogTitle = make('h2', {id:'screen-dialog-title'});
+  // The detail is a full-window viewer: an outline of every screen, the
+  // enlarged screenshot, and Prev / branch actions / Next below it. Its title
+  // stays for assistive technology; Escape, the empty overlay and Back close it.
+  const dialogTitle = make('h2', {id:'screen-dialog-title', class:'sr-only'});
   const dialogStatus = make('p', {class:'dialog-status'});
   const fullImage = make('img', {});
   const imageFrame = make('div', {class:'dialog-image'}, fullImage);
   const dialogActions = make('div', {class:'dialog-actions'});
-  const close = make('button', {class:'control', type:'button', 'aria-label':'Close screenshot'}, 'Close ×');
-  const dialog = make('dialog', {class:'image-dialog', 'aria-labelledby':'screen-dialog-title'}, make('header', {}, dialogTitle, make('div', {class:'dialog-controls'}, themeSwitch(), close)), dialogStatus, imageFrame, dialogActions);
+  // Main-path screens in graph order, each followed by the screens of the branches it opens.
+  const sequence = [];
+  for (const node of data.graph.nodes) {
+    if (node.kind === 'screen') sequence.push({node, depth:0});
+    for (const branch of (data.branches || []).filter(branch => branch.from === node.id))
+      for (const item of branch.nodes) if (item.kind === 'screen') sequence.push({node:item, depth:node.kind === 'screen' ? 1 : 0});
+  }
+  const outlineItems = new Map(sequence.map(({node, depth}) => [node.id, make('li', {class:`outline-entry depth-${depth}`},
+    make('button', {class:'outline-item', type:'button', onClick:() => switchDetail(node)}, node.title))]));
+  const outline = make('nav', {class:'detail-outline', 'aria-label':'Screens'}, make('ol', {}, ...outlineItems.values()));
+  const step = (label, iconName, offset) => {
+    const parts = [make('span', {class:'detail-step-icon'}, icon(iconName)), make('span', {}, label)];
+    return make('button', {class:'control detail-step', type:'button', onClick:() => {
+      const index = sequence.findIndex(entry => entry.node.id === detail.node?.id);
+      if (sequence[index + offset]) switchDetail(sequence[index + offset].node);
+    }}, ...(offset < 0 ? parts : parts.reverse()));
+  };
+  const previous = step('Prev', 'arrowLeft', -1), next = step('Next', 'arrowRight', 1);
+  const detailStage = make('div', {class:'detail-stage'}, imageFrame);
+  const bar = make('div', {class:'detail-bar'}, previous, dialogActions, next);
+  const dialog = make('dialog', {class:'image-dialog', 'aria-labelledby':'screen-dialog-title'}, dialogTitle, outline, detailStage, bar);
   document.body.append(dialog);
-  close.addEventListener('click', () => closeDetail());
   dialog.addEventListener('click', event => {
-    const rect = dialog.getBoundingClientRect();
     // The second click of a double-click that opened the detail is not a dismissal.
-    if (event.detail < 2 && event.target === dialog && (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom)) closeDetail();
+    if (event.detail < 2 && [dialog, detailStage, bar].includes(event.target)) closeDetail();
   });
+  // The enlarged card keeps the canvas card's proportions: radius, hairline and shadow scale with it.
+  const updateDetailScale = () => {
+    if (detail.node && imageFrame.offsetWidth) dialog.style.setProperty('--detail-scale', String(imageFrame.offsetWidth / (detail.node.width || 160)));
+  };
+  new ResizeObserver(updateDetailScale).observe(imageFrame);
+  fullImage.addEventListener('load', updateDetailScale);
   let view = data.graph;
   const expanded = new Set();
   const returnViews = new Map();
@@ -250,9 +278,30 @@
     resetDetailZoom();
     dialogTitle.textContent = node.title;
     dialogStatus.textContent = [node.state, screen.historical ? screen.versionLabel : null].filter(Boolean).join(' · ');
+    for (const [id, entry] of outlineItems) {
+      if (id === node.id) entry.firstChild.setAttribute('aria-current', 'step'); else entry.firstChild.removeAttribute('aria-current');
+    }
+    outlineItems.get(node.id)?.append(dialogStatus);
+    const index = sequence.findIndex(entry => entry.node.id === node.id);
+    previous.disabled = index <= 0; next.disabled = index < 0 || index === sequence.length - 1;
     fullImage.src = variantFor(screen).src; fullImage.alt = `${node.title} · ${node.state || screen.title}`;
     dialogActions.replaceChildren(...(data.branches || []).filter(branch => branch.from === node.id).map(branchButton));
-    if (!dialog.open) dialog.showModal();
+    if (!dialog.open) {
+      dialog.showModal();
+      // Start keyboard navigation at the open screen rather than the first entry.
+      const current = outlineItems.get(node.id)?.firstChild;
+      if (current?.offsetParent) current.focus({preventScroll:true});
+    }
+  }
+  // Prev, Next and the outline move within the one detail history entry, so
+  // Back still closes the detail. A branch screen expands its branch first.
+  function switchDetail(node) {
+    if (!dialog.open || detail.node?.id === node.id) return;
+    const target = resolveNode(node.id);
+    detail.trigger = triggerFor(target);
+    showDetail(target, detail.trigger);
+    const state = history.state?.journeyPage === page ? {...history.state, journeyDetail:target.id} : history.state;
+    history.replaceState(state, '', detailURL(target.id));
   }
   function setScale(next, preserveCenter = true) {
     const previous = scale;

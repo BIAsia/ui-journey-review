@@ -11,6 +11,7 @@
  --shadow-screen:0 4px 4px rgb(0 0 0 / .01),0 4px 12px rgb(0 0 0 / .02);
  --font-sans:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
  --font-display:"Mona Sans",var(--font-sans);
+ --veil:color-mix(in srgb, var(--bg) 90%, transparent);
 }
 [data-theme="dark"] {
  color-scheme:dark; --bg:oklch(.15 0 0); --fg:oklch(.985 0 0);
@@ -32,7 +33,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible,
 .journey-title { display:flex; align-items:baseline; gap:20px; min-width:0; white-space:nowrap; }
 .journey-title h1 { font:500 12px/20px var(--font-display); font-feature-settings:"ss05"; letter-spacing:.02em; color:var(--text-strong); margin:0; }
 .journey-title span { font:400 12px/20px var(--font-sans); letter-spacing:.01em; color:var(--text-tertiary); }
-.header-actions,.branch-controls,.dialog-controls { display:flex; align-items:center; gap:4px; }
+.header-actions,.branch-controls { display:flex; align-items:center; gap:4px; }
 .header-actions { flex-shrink:0; }
 .header-overflow { display:none; position:relative; }
 .header-overflow summary { list-style:none; display:flex; align-items:center; }
@@ -84,14 +85,37 @@ button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible,
 .text-node { padding:18px 12px; background:var(--bg); border-top:1px solid var(--border); border-bottom:1px solid var(--border); text-align:center; font-size:14px; line-height:1.6; }
 .text-node strong { font-weight:500; display:block; }
 .text-node small { display:block; margin-top:4px; color:var(--muted-fg); font-size:12px; }
-.image-dialog { border:1px solid var(--border); border-radius:var(--radius-lg); padding:16px; width:max-content; max-width:calc(100vw - 32px); max-height:calc(100dvh - 32px); background:var(--bg); color:var(--fg); }
-.image-dialog::backdrop { background:rgba(0,0,0,.35); }
-.image-dialog header { display:flex; align-items:center; justify-content:space-between; gap:24px; margin-bottom:12px; }
-.image-dialog h2 { margin:0; font-size:13px; line-height:1.5; }
-.image-dialog img { display:block; width:auto; max-width:100%; height:auto; max-height:calc(100dvh - 120px); margin:auto; border:1px solid var(--border); border-radius:var(--radius-sm); }
-/* Pinch zoom inside the detail scrolls the screenshot within this frame. */
-.dialog-image { max-width:100%; overflow:auto; overscroll-behavior:contain; }
-.image-dialog .dialog-status { color:var(--muted-fg); font-size:13px; margin:0 0 12px; }
+/* Screenshot detail: a full-window viewer over a 90% page-colour veil. */
+.image-dialog { position:fixed; inset:0; width:100%; height:100%; max-width:none; max-height:none; margin:0; padding:0; border:0; overflow:hidden; color:var(--fg); background:var(--veil); }
+.image-dialog::backdrop { background:transparent; }
+.image-dialog::before { content:""; position:absolute; inset:0 auto 0 0; width:345px; background:linear-gradient(to right, var(--bg) 72.6%, transparent); pointer-events:none; }
+.detail-outline { position:absolute; left:16px; top:calc(50% - 86px); transform:translateY(-50%); width:232px; max-height:calc(100% - 140px); overflow:auto; }
+.detail-outline ol { list-style:none; margin:0; padding:0; }
+.outline-entry { margin-top:6.5px; }
+.outline-entry:first-child { margin-top:0; }
+.outline-entry.depth-0:not(:first-child) { margin-top:16.5px; }
+.outline-entry.depth-1 { padding-left:22px; }
+.outline-item { display:block; width:100%; padding:0; border:0; background:none; text-align:left; font:400 11px/1.5 var(--font-sans); color:var(--text-tertiary); }
+.outline-item:hover { color:var(--text-secondary); }
+.outline-item:focus-visible { outline-offset:2px; }
+.outline-item[aria-current] { font:500 13px/1.5 var(--font-display); font-feature-settings:"ss05"; color:var(--text-strong); }
+.dialog-status { margin:2px 0 0; font-size:11px; line-height:1.5; color:var(--text-tertiary); }
+.dialog-status:empty { display:none; }
+.detail-stage { position:absolute; inset:0; display:grid; place-items:center; padding:44px 264px 96px; }
+/* The card scales with the screenshot: --detail-scale = shown width / canvas node width. */
+.dialog-image { --s:var(--detail-scale, 1); max-width:100%; overflow:auto; overscroll-behavior:contain; background:var(--bg); border:calc(.5px * var(--s)) solid var(--border-subtle); border-radius:calc(var(--radius-screen) * var(--s)); box-shadow:0 calc(4px * var(--s)) calc(4px * var(--s)) rgb(0 0 0 / .01),0 calc(4px * var(--s)) calc(12px * var(--s)) rgb(0 0 0 / .02); }
+.image-dialog img { display:block; width:auto; height:auto; max-width:calc(100vw - 528px); max-height:calc(100dvh - 140px); }
+.detail-bar { position:absolute; left:50%; bottom:24px; transform:translateX(-50%); display:flex; align-items:center; justify-content:space-between; gap:24px; min-width:200px; }
+.detail-step { color:var(--text-secondary); padding:6px 8px; }
+.detail-step-icon { display:grid; place-items:center; width:20px; height:20px; opacity:.67; }
+.detail-step:disabled { opacity:.35; cursor:default; }
+.detail-step:disabled:hover { background:none; }
+.dialog-actions:empty { display:none; }
+@media(max-width:1023px) {
+ .detail-outline,.image-dialog::before { display:none; }
+ .detail-stage { padding:44px 16px 96px; }
+ .image-dialog img { max-width:calc(100vw - 32px); }
+}
 .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
 .journey-failure { padding:48px 32px; font-size:15px; }
 @media(max-width:600px) {
@@ -102,9 +126,6 @@ button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible,
  .header-overflow:not([hidden]) { display:block; }
  .canvas-controls { right:12px; bottom:12px; }
  .zoom-step { height:40px; }
- /* The detail header keeps title, theme and Close on one line: theme options show icons only. */
- .image-dialog .theme-label { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; }
- .image-dialog .theme-option { padding:6px 8px; }
  .control { min-width:36px; min-height:40px; padding:6px 8px; }
 }
 
@@ -122,8 +143,6 @@ button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible,
 .branch-trigger[aria-expanded="true"] .icon { transform:none; }
 .dialog-actions .branch-trigger { margin-top:0; }
 
-.dialog-actions { margin-top:8px; }
-.image-dialog:has(.dialog-actions:not(:empty)) img { max-height:calc(100dvh - 170px); }
 
 .branch-node .screen-state { min-height:40px; }
 
