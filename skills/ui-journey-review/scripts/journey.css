@@ -155,6 +155,18 @@ button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible,
 
 .branch-node .screen-state { min-height:40px; }
 
+/* Note (kind "note"): explanation beside the flow — prose, copyable commands, links. */
+.note-node { padding:16px 20px 18px; background:var(--overlay); border:.5px solid var(--border-subtle); border-radius:var(--radius-lg); box-shadow:var(--shadow-screen); }
+.note-title { margin:0 0 8px; font:500 13px/1.5 var(--font-display); font-feature-settings:"ss05"; color:var(--text-strong); }
+.note-body { margin:0 0 8px; font-size:12px; line-height:1.6; color:var(--text-secondary); }
+.note-snippet { margin:12px 0 0; background:var(--chip-bg); border-radius:var(--radius-md); }
+.note-snippet figcaption { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:2px 2px 0 12px; font:500 11px/1.5 var(--font-display); font-feature-settings:"ss05"; letter-spacing:.01em; color:var(--text-tertiary); }
+.note-copy { min-width:0; min-height:32px; padding:4px 10px; color:var(--text-secondary); }
+.note-snippet pre { margin:0; padding:0 12px 12px; font:12px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; color:var(--fg); white-space:pre-wrap; overflow-wrap:anywhere; }
+.note-links { display:flex; flex-wrap:wrap; gap:6px; margin-top:14px; }
+.note-link { padding:6px 14px; border-radius:var(--radius-lg); background:var(--chip-bg); color:var(--text-secondary); font:500 12px/normal var(--font-display); font-feature-settings:"ss05"; letter-spacing:.01em; text-decoration:none; }
+.note-link:hover { background:var(--chip-bg-hover); color:var(--fg); }
+
 /* Preserve base behavior previously inherited from the atlas. */
 [hidden] { display:none!important; }
 button,a { touch-action:manipulation; }

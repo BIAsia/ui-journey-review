@@ -10,6 +10,8 @@ from html.parser import HTMLParser
 from build import FONT_ORIGINS, build, validate
 
 EXAMPLE = Path(__file__).parent.parent / 'assets/examples/viewer-walkthrough/journey.json'
+# The project's intro site is built with this viewer; it is absent from an installed skill.
+SITE = Path(__file__).resolve().parents[3] / 'site/journey.json'
 
 
 class ExportParser(HTMLParser):
@@ -104,6 +106,45 @@ class JourneyBuildTests(unittest.TestCase):
         del self.data['graph']['edges'][0]['labelAt']
         with self.assertRaisesRegex(ValueError, 'labelAt'):
             validate(self.data, EXAMPLE.parent)
+
+    def note(self, **fields):
+        node = {'id':'explain','kind':'note','title':'How it works','x':0,'y':600,'width':400, **fields}
+        self.data['graph']['nodes'].append(node)
+        return node
+
+    def test_note_with_prose_code_and_links_is_valid(self):
+        self.note(body=['One paragraph.'], code=[{'label':'Terminal','text':'python3 build.py'}, {'text':'npx skills add'}],
+                  links=[{'label':'Overview','href':'?node=overview'}, {'label':'Start','href':'?node=start'},
+                         {'label':'Detail','href':'?detail=zoomed'}, {'label':'Source','href':'https://example.com/repo'}])
+        validate(self.data, EXAMPLE.parent)
+
+    def test_note_links_stay_in_the_journey_or_use_https(self):
+        for href in ['javascript:alert(1)', 'http://example.com', '//example.com', '?node=missing', '?node=overview&detail=zoomed', 'assets/zoom-light.png']:
+            with self.subTest(href=href):
+                self.data = json.loads(EXAMPLE.read_text())
+                self.note(links=[{'label':'Go','href':href}])
+                with self.assertRaisesRegex(ValueError, 'link'):
+                    validate(self.data, EXAMPLE.parent)
+
+    def test_note_detail_link_must_name_a_screen(self):
+        self.note(links=[{'label':'Self','href':'?detail=explain'}])
+        with self.assertRaisesRegex(ValueError, 'must name a screen'):
+            validate(self.data, EXAMPLE.parent)
+
+    def test_note_content_must_be_text(self):
+        for fields, message in [({'body':'not a list'}, 'must be a list'), ({'body':['']}, 'paragraphs'),
+                                ({'code':[{'label':'Empty'}]}, 'code needs text'), ({'links':[{'href':'?node=overview'}]}, 'label and href')]:
+            with self.subTest(fields=fields):
+                self.data = json.loads(EXAMPLE.read_text())
+                self.note(**fields)
+                with self.assertRaisesRegex(ValueError, message):
+                    validate(self.data, EXAMPLE.parent)
+
+    @unittest.skipUnless(SITE.is_file(), 'intro site not present')
+    def test_intro_site_builds(self):
+        with tempfile.TemporaryDirectory() as directory:
+            build(SITE, Path(directory))
+            self.assertTrue((Path(directory) / 'index.html').is_file())
 
     def test_title_is_serialized_as_text(self):
         with tempfile.TemporaryDirectory() as directory:

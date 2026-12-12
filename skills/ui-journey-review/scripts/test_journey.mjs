@@ -144,6 +144,10 @@ before(async () => {
   cpSync(example, source, {recursive:true});
   const journey = JSON.parse(readFileSync(join(source, 'journey.json'), 'utf8'));
   journey.graph.width = 1600; journey.graph.height = 1400;
+  // A note with every part: prose, a labelled command, and each kind of link.
+  journey.graph.nodes.push({id:'explain', kind:'note', title:'How it works', x:60, y:620, width:420,
+    body:['Notes explain the flow.'], code:[{label:'Terminal', text:'python3 build.py journey.json'}],
+    links:[{label:'Locate', href:'?node=zoomed'}, {label:'Detail', href:'?detail=overview'}, {label:'Source', href:'https://example.com/repo'}]});
   writeFileSync(join(source, 'journey.json'), JSON.stringify(journey));
   const site = join(work, 'site');
   const built = spawnSync('python3', [join(scripts, 'build.py'), join(source, 'journey.json'), '--output', site], {encoding:'utf8'});
@@ -425,6 +429,44 @@ describe('journey viewer interactions', {skip}, () => {
     await page.key('Escape', 'Escape', 27);
     await page.waitFor(`!document.querySelector('dialog').open && location.search === ''`, 'Escape to close the detail');
     assert.equal(await page.evaluate(`document.activeElement === document.querySelector('#node-overview .screen-button')`), true);
+  }));
+
+  test('copies a note command, or selects it when the clipboard refuses', () => withPage('/', async page => {
+    const copy = '#node-explain .note-copy';
+    await page.evaluate(`document.querySelector('#node-explain').scrollIntoView({block:'center', inline:'center'})`);
+    await page.evaluate(`navigator.clipboard.writeText = text => { window.__copied = text; return Promise.resolve(); }`);
+    await page.click(await page.center(copy));
+    await page.waitFor(`document.querySelector('${copy}').textContent === 'Copied'`);
+    assert.equal(await page.evaluate('window.__copied'), 'python3 build.py journey.json');
+    assert.equal(await page.evaluate(`document.querySelector('${copy}').getAttribute('aria-label')`), 'Copy Terminal');
+    await page.evaluate(`navigator.clipboard.writeText = () => Promise.reject(new Error('denied'))`);
+    await page.click(await page.center(copy));
+    await page.waitFor(`document.querySelector('${copy}').textContent === 'Selected'`);
+    assert.equal(await page.evaluate('getSelection().toString()'), 'python3 build.py journey.json');
+    assert.equal(await page.dialogOpen(), false);
+  }));
+
+  test('follows note links in place through the URL owners', () => withPage('/', async page => {
+    await page.evaluate('window.__sameDocument = true');
+    const historyLength = await page.evaluate('history.length');
+    const link = label => `[...document.querySelectorAll('#node-explain .note-link')].find(a => a.textContent === '${label}')`;
+    assert.deepEqual(await page.evaluate(`[${link('Source')}.target, ${link('Source')}.rel]`), ['_blank', 'noopener noreferrer']);
+    await page.evaluate(`${link('Locate')}.scrollIntoView({block:'center', inline:'center'})`);
+    await page.click(await page.evaluate(`(() => { const r = ${link('Locate')}.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`));
+    await page.waitFor(`location.search === '?node=zoomed'`);
+    const box = await page.evaluate(`(() => { const r = document.querySelector('#node-zoomed').getBoundingClientRect(), v = document.querySelector('.journey-viewport').getBoundingClientRect(); return r.left >= v.left && r.right <= v.right && r.top >= v.top && r.bottom <= v.bottom; })()`);
+    assert.equal(box, true, 'the linked node is in view');
+    assert.equal(await page.evaluate('history.length'), historyLength + 1);
+    await page.evaluate('history.back()');
+    await page.waitFor(`location.search === ''`);
+    await page.evaluate(`${link('Detail')}.scrollIntoView({block:'center', inline:'center'})`);
+    await page.click(await page.evaluate(`(() => { const r = ${link('Detail')}.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`));
+    await page.waitFor(`document.querySelector('dialog').open && location.search === '?detail=overview'`);
+    await page.key('Escape', 'Escape', 27);
+    await page.waitFor(`!document.querySelector('dialog').open && location.search === ''`);
+    assert.equal(await page.evaluate('window.__sameDocument === true'), true, 'no link reloaded the page');
+    await sleep(1100);
+    assert.equal(await page.evaluate('window.__fallbacks'), 0);
   }));
 
   test('zooms around the canvas centre for gestures without a pointer position', () => withPage('/', async page => {

@@ -6,11 +6,23 @@ The builder's `validate` function is the authoritative executable contract. This
 
 Use `schemaVersion: 2`, nonempty `id` and `title`, optional `subtitle`, a `screens` object, and a `graph` with positive `width`/`height`, nonempty `nodes`, and `edges`.
 
-Nodes have a unique CSS-safe `id` (start with a letter; then letters, digits, `_`, or `-`), `kind` (`screen`, `decision`, or `text`), `title`, nonnegative `x`/`y`, optional positive `width`, and optional `state`. A screen node also references a key in `screens` via `screen`.
+Nodes have a unique CSS-safe `id` (start with a letter; then letters, digits, `_`, or `-`), `kind` (`screen`, `decision`, `text`, or `note`), `title`, nonnegative `x`/`y`, optional positive `width`, and optional `state`. A screen node also references a key in `screens` via `screen`.
 
 Edges have `from`, `to`, and at least two `[x, y]` route points. Optional `label` requires `labelAt: [x, y]`. `tone` is `neutral` by default or `error` for an explicit failure/refusal. Coordinates are authored in canvas units; connectors do not automatically route around nodes.
 
 The runnable [flow outline](../assets/examples/flow-outline/journey.json) intentionally has `screens: {}`. It demonstrates graph structure only and does not claim product verification.
+
+## Notes
+
+A `note` explains rather than represents a state: what a part of the canvas shows, how something works, or a command to run. Use it sparingly beside the flow; a review's actual states stay screens, decisions, and text nodes. Give it a `width`; its height follows the content. Optional fields:
+
+| Field | Meaning |
+| --- | --- |
+| `body` | List of paragraphs (plain text) |
+| `code` | List of `{label?, text}` blocks, shown preformatted with a Copy button; where the clipboard is unavailable, Copy selects the text instead |
+| `links` | List of `{label, href}`. `href` is either an `https://` URL, which opens in a new tab, or `?node=ID` / `?detail=ID` naming a node or alias in this journey (`?detail=` must name a screen), which moves within the canvas like a deep link and keeps browser Back |
+
+Text is always rendered as text, never as HTML.
 
 ## Screens and provenance
 

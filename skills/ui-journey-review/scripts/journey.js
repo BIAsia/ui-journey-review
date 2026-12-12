@@ -413,6 +413,11 @@
       } else if (node.kind === 'decision') {
         wrapper.classList.add('decision');
         wrapper.append(svg('svg', {class:'decision-outline', viewBox:'0 0 160 76', preserveAspectRatio:'none', 'aria-hidden':'true'}, svg('polygon', {points:'14,1 146,1 159,38 146,75 14,75 1,38'})), make('span', {}, node.title));
+      } else if (node.kind === 'note') {
+        wrapper.classList.add('note-node');
+        wrapper.append(make('h2', {class:'note-title'}, node.title), ...(node.body || []).map(text => make('p', {class:'note-body'}, text)),
+          ...(node.code || []).map(noteSnippet));
+        if (node.links?.length) wrapper.append(make('nav', {class:'note-links', 'aria-label':`${node.title}: links`}, ...node.links.map(noteLink)));
       } else {
         wrapper.classList.add('text-node'); wrapper.append(make('strong', {}, node.title));
         if (node.state) wrapper.append(make('small', {}, node.state));
@@ -424,6 +429,41 @@
     canvas.append(...labels);
     setScale(scale, false);
     announcement.textContent = `${data.title}, complete user journey, ${view.nodes.filter(node => node.kind === 'screen').length} screen states`;
+  }
+  // A note's command copies in one click; where the clipboard is unavailable the
+  // text is selected instead so the reader can copy it themselves.
+  function noteSnippet(block) {
+    const code = make('code', {}, block.text);
+    const status = make('span', {class:'note-copy-label'}, 'Copy');
+    const copy = make('button', {class:'control note-copy', type:'button', 'aria-label':`Copy ${block.label || 'command'}`, onClick:async () => {
+      clearTimeout(copy.timer);
+      try { await navigator.clipboard.writeText(block.text); status.textContent = 'Copied'; }
+      catch { getSelection().selectAllChildren(code); status.textContent = 'Selected'; }
+      copy.timer = setTimeout(() => { status.textContent = 'Copy'; }, 1600);
+    }}, status);
+    return make('figure', {class:'note-snippet'}, make('figcaption', {}, make('span', {}, block.label || ''), copy), make('pre', {}, code));
+  }
+  // External links open in a new tab. `?node=` and `?detail=` links stay in this
+  // document: the URL owns location and detail, so they go through the same owners
+  // as browser navigation instead of reloading the page.
+  function noteLink({label, href}) {
+    if (href.startsWith('https://')) return make('a', {class:'note-link', href, target:'_blank', rel:'noopener noreferrer'}, label);
+    const link = make('a', {class:'note-link', href}, label);
+    link.addEventListener('click', event => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      const params = new URL(href, location.href).searchParams;
+      if (params.has('detail')) {
+        const node = resolveNode(params.get('detail'));
+        if (node?.kind === 'screen') openScreen(node);
+        return;
+      }
+      const url = new URL(location.href);
+      url.search = new URLSearchParams({node:params.get('node')}).toString();
+      history.pushState(null, '', url);
+      applyLocation();
+    });
+    return link;
   }
   // URL ids may be aliases or live in a collapsed branch, which opens on demand.
   function resolveNode(id) {
