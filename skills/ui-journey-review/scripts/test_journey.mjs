@@ -408,6 +408,8 @@ describe('journey viewer interactions', {skip}, () => {
     const state = () => page.evaluate(`[location.search, document.querySelector('.outline-item[aria-current]').textContent, ...document.querySelectorAll('.detail-step')].map(item => typeof item === 'string' ? item : String(item.disabled)).join(' | ')`);
     assert.equal(await page.evaluate(`[...document.querySelectorAll('.outline-item')].map(item => item.textContent).join(', ')`), 'Open the journey, Inspect the flow, Return to the overview');
     assert.equal(await state(), '?detail=overview | Open the journey | true | false');
+    // Fonts differ across platforms; a taller branch chip must not move Prev or Next either.
+    await page.evaluate(`document.head.append(Object.assign(document.createElement('style'), {textContent:'.dialog-actions .branch-trigger { padding-block:14px; line-height:2; }'}))`);
     const nextAt = await page.center('.detail-step:last-child');
     await page.click(nextAt);
     assert.equal(await state(), '?detail=zoomed | Inspect the flow | false | false');
