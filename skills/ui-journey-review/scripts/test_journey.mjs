@@ -370,7 +370,7 @@ describe('journey viewer interactions', {skip}, () => {
     assert.equal(await page.evaluate('window.__fallbacks'), 1);
   }));
 
-  test('drives the floating controls, both theme switches and a branch chip', () => withPage('/', async page => {
+  test('drives the floating controls, the theme switch and a branch chip', () => withPage('/', async page => {
     // The font stylesheet stays blocked, so the suite never depends on the network.
     assert.equal(await page.evaluate(`!!document.querySelector('link[href^="https://fonts.googleapis.com/"]') && [...document.fonts].some(face => face.family.includes('Mona Sans'))`), false);
     const fitted = await page.zoom();
@@ -398,15 +398,23 @@ describe('journey viewer interactions', {skip}, () => {
     const state = () => page.evaluate(`[location.search, document.querySelector('.outline-item[aria-current]').textContent, ...document.querySelectorAll('.detail-step')].map(item => typeof item === 'string' ? item : String(item.disabled)).join(' | ')`);
     assert.equal(await page.evaluate(`[...document.querySelectorAll('.outline-item')].map(item => item.textContent).join(', ')`), 'Open the journey, Inspect the flow, Return to the overview');
     assert.equal(await state(), '?detail=overview | Open the journey | true | false');
-    await page.click(await page.center('.detail-step:last-child'));
+    const nextAt = await page.center('.detail-step:last-child');
+    await page.click(nextAt);
     assert.equal(await state(), '?detail=zoomed | Inspect the flow | false | false');
-    // The branch screen comes next; reaching it expands its branch on the canvas.
-    await page.evaluate(`document.querySelectorAll('.outline-item')[2].click()`);
+    // Branch actions appear between Prev and Next without moving Next under the pointer.
+    assert.deepEqual(await page.center('.detail-step:last-child'), nextAt);
+    // The branch screen comes next; reaching it expands its branch on the canvas,
+    // and the Next button that just disabled itself hands focus to Prev.
+    await page.evaluate(`document.querySelector('.detail-step:last-child').focus()`);
+    await page.key('Enter', 'Enter', 13);
     assert.equal(await state(), '?detail=fit-result | Return to the overview | false | true');
+    assert.equal(await page.evaluate(`document.activeElement === document.querySelector('.detail-step')`), true);
     assert.equal(await page.evaluate(`!!document.querySelector('#node-fit-result')`), true);
     assert.equal(await page.evaluate('history.length'), length);
-    await page.evaluate('history.back()');
-    await page.waitFor(`!document.querySelector('dialog').open && location.search === ''`, 'Back to close the detail');
+    // Closing returns focus to the screenshot that opened the detail.
+    await page.key('Escape', 'Escape', 27);
+    await page.waitFor(`!document.querySelector('dialog').open && location.search === ''`, 'Escape to close the detail');
+    assert.equal(await page.evaluate(`document.activeElement === document.querySelector('#node-overview .screen-button')`), true);
   }));
 
   test('zooms around the canvas centre for gestures without a pointer position', () => withPage('/', async page => {

@@ -89,8 +89,9 @@ button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible,
 .image-dialog { position:fixed; inset:0; width:100%; height:100%; max-width:none; max-height:none; margin:0; padding:0; border:0; overflow:hidden; color:var(--fg); background:var(--veil); }
 .image-dialog::backdrop { background:transparent; }
 .image-dialog::before { content:""; position:absolute; inset:0 auto 0 0; width:345px; background:linear-gradient(to right, var(--bg) 72.6%, transparent); pointer-events:none; }
-.detail-outline { position:absolute; left:16px; top:calc(50% - 86px); transform:translateY(-50%); width:232px; max-height:calc(100% - 140px); overflow:auto; }
-.detail-outline ol { list-style:none; margin:0; padding:0; }
+/* Centred 86px above the middle, as designed; a long outline scrolls instead of clipping. */
+.detail-outline { position:absolute; left:16px; top:44px; bottom:216px; width:232px; display:flex; flex-direction:column; overflow:auto; }
+.detail-outline ol { list-style:none; margin:auto 0; padding:0; }
 .outline-entry { margin-top:6.5px; }
 .outline-entry:first-child { margin-top:0; }
 .outline-entry.depth-0:not(:first-child) { margin-top:16.5px; }
@@ -103,16 +104,22 @@ button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible,
 .dialog-status:empty { display:none; }
 .detail-stage { position:absolute; inset:0; display:grid; place-items:center; padding:44px 264px 96px; }
 /* The card scales with the screenshot: --detail-scale = shown width / canvas node width. */
-.dialog-image { --s:var(--detail-scale, 1); max-width:100%; overflow:auto; overscroll-behavior:contain; background:var(--bg); border:calc(.5px * var(--s)) solid var(--border-subtle); border-radius:calc(var(--radius-screen) * var(--s)); box-shadow:0 calc(4px * var(--s)) calc(4px * var(--s)) rgb(0 0 0 / .01),0 calc(4px * var(--s)) calc(12px * var(--s)) rgb(0 0 0 / .02); }
+.dialog-image { --s:var(--detail-scale, 1); box-sizing:content-box; max-width:100%; overflow:auto; overscroll-behavior:contain; background:var(--bg); border:calc(.5px * var(--s)) solid var(--border-subtle); border-radius:calc(var(--radius-screen) * var(--s)); box-shadow:0 calc(4px * var(--s)) calc(4px * var(--s)) rgb(0 0 0 / .01),0 calc(4px * var(--s)) calc(12px * var(--s)) rgb(0 0 0 / .02); }
 .image-dialog img { display:block; width:auto; height:auto; max-width:calc(100vw - 528px); max-height:calc(100dvh - 140px); }
-.detail-bar { position:absolute; left:50%; bottom:24px; transform:translateX(-50%); display:flex; align-items:center; justify-content:space-between; gap:24px; min-width:200px; }
+/* Prev and Next keep their places: the middle column is as wide as the widest set of branch actions. */
+.detail-bar { position:absolute; left:50%; bottom:24px; transform:translateX(-50%); display:grid; grid-template-columns:auto var(--actions-width, 0px) auto; align-items:center; justify-content:space-between; column-gap:24px; min-width:200px; }
+.detail-bar .dialog-actions { grid-column:2; display:flex; justify-content:center; gap:8px; }
+.detail-bar > .detail-step:last-child { grid-column:3; }
 .detail-step { color:var(--text-secondary); padding:6px 8px; }
 .detail-step-icon { display:grid; place-items:center; width:20px; height:20px; opacity:.67; }
 .detail-step:disabled { opacity:.35; cursor:default; }
 .detail-step:disabled:hover { background:none; }
-.dialog-actions:empty { display:none; }
+.detail-caption { display:none; }
 @media(max-width:1023px) {
  .detail-outline,.image-dialog::before { display:none; }
+ .detail-caption { display:block; position:absolute; top:4px; left:16px; right:16px; margin:0; text-align:center; pointer-events:none; }
+ .detail-caption strong { display:block; font:500 13px/1.5 var(--font-display); font-feature-settings:"ss05"; color:var(--text-strong); }
+ .detail-caption span { display:block; font-size:11px; line-height:1.5; color:var(--text-tertiary); }
  .detail-stage { padding:44px 16px 96px; }
  .image-dialog img { max-width:calc(100vw - 32px); }
 }

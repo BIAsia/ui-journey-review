@@ -74,7 +74,7 @@
   const themeButtons = [];
   const imageBindings = [];
   const variantFor = screen => screen.variants?.[theme] || screen;
-  // Light / Dark as two pressed-state buttons; the header and the detail each get one.
+  // Light / Dark as two pressed-state buttons in the header.
   function themeSwitch() {
     const option = (value, label, iconName) => {
       const button = make('button', {class:'control theme-option', type:'button', 'aria-pressed':String(theme === value), onClick:() => { if (theme !== value) setTheme(value); }}, icon(iconName), label);
@@ -100,7 +100,6 @@
     try { localStorage.setItem('journey-theme', theme); } catch {}
     for (const {button, value} of themeButtons) button.setAttribute('aria-pressed', String(theme === value));
     for (const binding of imageBindings) updateImage(binding);
-    if (detail.node) fullImage.src = variantFor(data.screens[detail.node.screen]).src;
   }
   const headerActions = make('div', {class:'header-actions'});
   const overflow = make('details', {class:'header-overflow'});
@@ -130,7 +129,9 @@
   // enlarged screenshot, and Prev / branch actions / Next below it. Its title
   // stays for assistive technology; Escape, the empty overlay and Back close it.
   const dialogTitle = make('h2', {id:'screen-dialog-title', class:'sr-only'});
-  const dialogStatus = make('p', {class:'dialog-status'});
+  const dialogStatus = make('p', {class:'dialog-status', id:'detail-status'});
+  // Narrow windows hide the outline; this caption repeats the open screen's title and state there.
+  const caption = make('p', {class:'detail-caption', 'aria-hidden':'true'});
   const fullImage = make('img', {});
   const imageFrame = make('div', {class:'dialog-image'}, fullImage);
   const dialogActions = make('div', {class:'dialog-actions'});
@@ -139,7 +140,7 @@
   for (const node of data.graph.nodes) {
     if (node.kind === 'screen') sequence.push({node, depth:0});
     for (const branch of (data.branches || []).filter(branch => branch.from === node.id))
-      for (const item of branch.nodes) if (item.kind === 'screen') sequence.push({node:item, depth:node.kind === 'screen' ? 1 : 0});
+      for (const item of branch.nodes) if (item.kind === 'screen') sequence.push({node:item, depth:1});
   }
   const outlineItems = new Map(sequence.map(({node, depth}) => [node.id, make('li', {class:`outline-entry depth-${depth}`},
     make('button', {class:'outline-item', type:'button', onClick:() => switchDetail(node)}, node.title))]));
@@ -154,13 +155,30 @@
   const previous = step('Prev', 'arrowLeft', -1), next = step('Next', 'arrowRight', 1);
   const detailStage = make('div', {class:'detail-stage'}, imageFrame);
   const bar = make('div', {class:'detail-bar'}, previous, dialogActions, next);
-  const dialog = make('dialog', {class:'image-dialog', 'aria-labelledby':'screen-dialog-title'}, dialogTitle, outline, detailStage, bar);
+  const dialog = make('dialog', {class:'image-dialog', 'aria-labelledby':'screen-dialog-title', 'aria-describedby':'detail-status'}, dialogTitle, outline, detailStage, caption, bar);
   document.body.append(dialog);
   dialog.addEventListener('click', event => {
     // The second click of a double-click that opened the detail is not a dismissal.
-    if (event.detail < 2 && [dialog, detailStage, bar].includes(event.target)) closeDetail();
+    if (event.detail < 2 && [dialog, detailStage].includes(event.target)) closeDetail();
   });
   // The enlarged card keeps the canvas card's proportions: radius, hairline and shadow scale with it.
+  // Reserve the widest set of branch actions so Prev and Next never move under the pointer.
+  let actionsWidth = 0;
+  function reserveActions() {
+    for (const {node} of sequence) {
+      const triggers = [...document.querySelectorAll(`#node-${node.id} > .branch-trigger`)];
+      if (triggers.length) actionsWidth = Math.max(actionsWidth, triggers.reduce((sum, button) => sum + button.offsetWidth, 0) + 8 * (triggers.length - 1));
+    }
+    actionsWidth = Math.max(actionsWidth, dialogActions.scrollWidth);
+    bar.style.setProperty('--actions-width', `${Math.ceil(actionsWidth)}px`);
+  }
+  // Keep the open screen visible inside a long outline.
+  function revealCurrent(entry) {
+    if (!entry || !outline.clientHeight) return;
+    const top = entry.offsetTop, bottom = top + entry.offsetHeight;
+    if (top < outline.scrollTop) outline.scrollTop = top;
+    else if (bottom > outline.scrollTop + outline.clientHeight) outline.scrollTop = bottom - outline.clientHeight;
+  }
   const updateDetailScale = () => {
     if (detail.node && imageFrame.offsetWidth) dialog.style.setProperty('--detail-scale', String(imageFrame.offsetWidth / (detail.node.width || 160)));
   };
@@ -215,7 +233,7 @@
   }
   let scale = 1, fitting = true;
   // The enlarged screenshot is one history entry (`?detail=<node>`). Every way
-  // back — Close, Escape, the backdrop, a branch action, browser Back or a
+  // back — Escape, the empty overlay, a branch action, browser Back or a
   // swipe — closes the dialog and runs `finishDetail` exactly once, which
   // restores the canvas view it covered, returns focus without scrolling and
   // removes the entry. Native closes (Escape, close watchers) reach it through
@@ -273,7 +291,7 @@
   function showDetail(node, trigger) {
     const screen = data.screens[node.screen];
     cancelGesture();
-    if (!dialog.open) Object.assign(detail, {trigger, view:{scale, left:viewport.scrollLeft, top:viewport.scrollTop, width:viewport.clientWidth, height:viewport.clientHeight}});
+    if (!dialog.open) Object.assign(detail, {trigger, origin:node.id, view:{scale, left:viewport.scrollLeft, top:viewport.scrollTop, width:viewport.clientWidth, height:viewport.clientHeight}});
     detail.node = node;
     resetDetailZoom();
     dialogTitle.textContent = node.title;
@@ -282,23 +300,36 @@
       if (id === node.id) entry.firstChild.setAttribute('aria-current', 'step'); else entry.firstChild.removeAttribute('aria-current');
     }
     outlineItems.get(node.id)?.append(dialogStatus);
+    caption.replaceChildren(make('strong', {}, node.title), dialogStatus.textContent ? make('span', {}, dialogStatus.textContent) : null);
     const index = sequence.findIndex(entry => entry.node.id === node.id);
+    // A step button that disables itself while focused hands focus to its partner.
+    const stepped = document.activeElement;
     previous.disabled = index <= 0; next.disabled = index < 0 || index === sequence.length - 1;
+    if (stepped?.disabled) {
+      const partner = stepped === previous ? next : previous;
+      (partner.disabled ? outlineItems.get(node.id)?.firstChild : partner)?.focus();
+    }
     fullImage.src = variantFor(screen).src; fullImage.alt = `${node.title} · ${node.state || screen.title}`;
     dialogActions.replaceChildren(...(data.branches || []).filter(branch => branch.from === node.id).map(branchButton));
     if (!dialog.open) {
       dialog.showModal();
+      reserveActions();
       // Start keyboard navigation at the open screen rather than the first entry.
       const current = outlineItems.get(node.id)?.firstChild;
       if (current?.offsetParent) current.focus({preventScroll:true});
-    }
+    } else reserveActions();
+    revealCurrent(outlineItems.get(node.id));
   }
   // Prev, Next and the outline move within the one detail history entry, so
   // Back still closes the detail. A branch screen expands its branch first.
   function switchDetail(node) {
     if (!dialog.open || detail.node?.id === node.id) return;
+    // A branch opened from the detail collapses back to the view the detail covered.
+    const branch = (data.branches || []).find(branch => !expanded.has(branch.id) && branch.nodes.some(item => item.id === node.id));
+    if (branch) returnViews.set(branch.id, {...detail.view, fitting});
     const target = resolveNode(node.id);
-    detail.trigger = triggerFor(target);
+    // Closing still returns focus to the screenshot that opened the detail.
+    detail.trigger = triggerFor({id:detail.origin});
     showDetail(target, detail.trigger);
     const state = history.state?.journeyPage === page ? {...history.state, journeyDetail:target.id} : history.state;
     history.replaceState(state, '', detailURL(target.id));
