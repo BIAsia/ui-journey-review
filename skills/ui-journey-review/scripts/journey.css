@@ -156,7 +156,8 @@ button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible,
 .branch-node .screen-state { min-height:40px; }
 
 /* Note (kind "note"): explanation beside the flow — prose, copyable commands, links. */
-.note-node { padding:16px 20px 18px; background:var(--overlay); border:.5px solid var(--border-subtle); border-radius:var(--radius-lg); box-shadow:var(--shadow-screen); }
+.note-node { cursor:default; padding:16px 20px 18px; background:var(--overlay); border:.5px solid var(--border-subtle); border-radius:var(--radius-lg); box-shadow:var(--shadow-screen); }
+.note-title,.note-body,.note-snippet pre { cursor:text; }
 .note-title { margin:0 0 8px; font:500 13px/1.5 var(--font-display); font-feature-settings:"ss05"; color:var(--text-strong); }
 .note-body { margin:0 0 8px; font-size:12px; line-height:1.6; color:var(--text-secondary); }
 .note-snippet { margin:12px 0 0; background:var(--chip-bg); border-radius:var(--radius-md); }

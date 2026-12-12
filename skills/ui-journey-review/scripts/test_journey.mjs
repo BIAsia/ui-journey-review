@@ -450,23 +450,57 @@ describe('journey viewer interactions', {skip}, () => {
     await page.evaluate('window.__sameDocument = true');
     const historyLength = await page.evaluate('history.length');
     const link = label => `[...document.querySelectorAll('#node-explain .note-link')].find(a => a.textContent === '${label}')`;
+    const clickLink = async label => {
+      await page.evaluate(`${link(label)}.scrollIntoView({block:'center', inline:'center'})`);
+      await page.click(await page.evaluate(`(() => { const r = ${link(label)}.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`));
+    };
+    const inView = id => page.evaluate(`(() => { const r = document.querySelector('#node-${id}').getBoundingClientRect(), v = document.querySelector('.journey-viewport').getBoundingClientRect(); return r.left >= v.left && r.right <= v.right && r.top >= v.top && r.bottom <= v.bottom; })()`);
     assert.deepEqual(await page.evaluate(`[${link('Source')}.target, ${link('Source')}.rel]`), ['_blank', 'noopener noreferrer']);
+    // Read at full size, then leave the spot through the link and come back with Back.
+    await atFullSize(page);
     await page.evaluate(`${link('Locate')}.scrollIntoView({block:'center', inline:'center'})`);
-    await page.click(await page.evaluate(`(() => { const r = ${link('Locate')}.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`));
+    const before = await page.scroll();
+    const readingZoom = await page.zoom();
+    await clickLink('Locate');
     await page.waitFor(`location.search === '?node=zoomed'`);
-    const box = await page.evaluate(`(() => { const r = document.querySelector('#node-zoomed').getBoundingClientRect(), v = document.querySelector('.journey-viewport').getBoundingClientRect(); return r.left >= v.left && r.right <= v.right && r.top >= v.top && r.bottom <= v.bottom; })()`);
-    assert.equal(box, true, 'the linked node is in view');
-    assert.equal(await page.evaluate('history.length'), historyLength + 1);
+    assert.equal(await inView('zoomed'), true, 'the linked node is in view');
+    assert.equal(await page.evaluate(`document.activeElement.id`), 'node-zoomed', 'focus moves to the located node');
     await page.evaluate('history.back()');
     await page.waitFor(`location.search === ''`);
-    await page.evaluate(`${link('Detail')}.scrollIntoView({block:'center', inline:'center'})`);
-    await page.click(await page.evaluate(`(() => { const r = ${link('Detail')}.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`));
+    await sleep(50);
+    assert.deepEqual(await page.scroll(), before, 'Back returns to the reading position');
+    assert.equal(await page.zoom(), readingZoom);
+    // Following the link already in the URL relocates without another entry.
+    await clickLink('Locate');
+    await page.waitFor(`location.search === '?node=zoomed'`);
+    const length = await page.evaluate('history.length');
+    await page.setScroll(0, 0);
+    await clickLink('Locate');
+    assert.equal(await inView('zoomed'), true, 'the same link locates again');
+    assert.equal(await page.evaluate('history.length'), length);
+    await page.evaluate('history.back()');
+    await page.waitFor(`location.search === ''`);
+    // A ?detail= link opens the screenshot and gives focus back to the link.
+    await clickLink('Detail');
     await page.waitFor(`document.querySelector('dialog').open && location.search === '?detail=overview'`);
     await page.key('Escape', 'Escape', 27);
     await page.waitFor(`!document.querySelector('dialog').open && location.search === ''`);
+    await sleep(50);
+    assert.equal(await page.evaluate(`document.activeElement === ${link('Detail')}`), true);
     assert.equal(await page.evaluate('window.__sameDocument === true'), true, 'no link reloaded the page');
+    assert.ok(await page.evaluate('history.length') <= historyLength + 2);
     await sleep(1100);
     assert.equal(await page.evaluate('window.__fallbacks'), 0);
+  }));
+
+  test('selects text in a note instead of panning', () => withPage('/', async page => {
+    await atFullSize(page);
+    await page.evaluate(`document.querySelector('#node-explain').scrollIntoView({block:'center', inline:'center'})`);
+    const start = await page.scroll();
+    const [x, y] = await page.evaluate(`(() => { const r = document.querySelector('#node-explain .note-body').getBoundingClientRect(); return [r.left + 2, r.top + r.height / 2]; })()`);
+    await page.drag([x, y], [100, 0]);
+    assert.deepEqual(await page.scroll(), start);
+    assert.notEqual(await page.evaluate('getSelection().toString()'), '');
   }));
 
   test('zooms around the canvas centre for gestures without a pointer position', () => withPage('/', async page => {

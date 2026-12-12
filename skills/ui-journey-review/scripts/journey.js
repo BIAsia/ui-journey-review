@@ -284,7 +284,7 @@
     awaitingPop = false; clearTimeout(settleTimer);
     const next = queuedOpen;
     queuedOpen = null;
-    if (next) openScreen(next);
+    if (typeof next === 'function') next(); else if (next) openScreen(next);
   }
   // Browsers may deliver that event only after a quick reopen (a popstate can
   // land first); by then the open dialog belongs to the next detail.
@@ -439,31 +439,44 @@
       clearTimeout(copy.timer);
       try { await navigator.clipboard.writeText(block.text); status.textContent = 'Copied'; }
       catch { getSelection().selectAllChildren(code); status.textContent = 'Selected'; }
+      announcement.textContent = `${status.textContent} ${block.label || 'command'}`;
       copy.timer = setTimeout(() => { status.textContent = 'Copy'; }, 1600);
     }}, status);
     return make('figure', {class:'note-snippet'}, make('figcaption', {}, make('span', {}, block.label || ''), copy), make('pre', {}, code));
   }
   // External links open in a new tab. `?node=` and `?detail=` links stay in this
   // document: the URL owns location and detail, so they go through the same owners
-  // as browser navigation instead of reloading the page.
+  // as browser navigation instead of reloading the page. Anything else renders inert.
   function noteLink({label, href}) {
-    if (href.startsWith('https://')) return make('a', {class:'note-link', href, target:'_blank', rel:'noopener noreferrer'}, label);
+    if (/^https:\/\/\S+$/.test(href)) return make('a', {class:'note-link', href, target:'_blank', rel:'noopener noreferrer'}, label);
+    const local = /^\?(node|detail)=([A-Za-z][A-Za-z0-9_-]*)$/.exec(href);
+    if (!local) return make('span', {class:'note-link'}, label);
     const link = make('a', {class:'note-link', href}, label);
     link.addEventListener('click', event => {
       if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      const params = new URL(href, location.href).searchParams;
-      if (params.has('detail')) {
-        const node = resolveNode(params.get('detail'));
-        if (node?.kind === 'screen') openScreen(node);
-        return;
-      }
-      const url = new URL(location.href);
-      url.search = new URLSearchParams({node:params.get('node')}).toString();
-      history.pushState(null, '', url);
-      applyLocation();
+      if (local[1] === 'node') { followNode(local[2]); return; }
+      const node = resolveNode(local[2]);
+      // Expanding a branch re-renders the note; then focus returns to the screenshot instead.
+      if (node?.kind === 'screen') openScreen(node, link.isConnected ? link : triggerFor(node));
     });
     return link;
+  }
+  // A followed `?node=` link is one history entry. The entry it leaves keeps the
+  // reader's view, so Back returns there instead of refitting the canvas.
+  function followNode(id) {
+    if (awaitingPop) { queuedOpen = () => followNode(id); return; }
+    const node = resolveNode(id);
+    if (!node) return;
+    if (new URLSearchParams(location.search).get('node') !== id) {
+      history.replaceState({...history.state, journeyView:{scale, left:viewport.scrollLeft, top:viewport.scrollTop}}, '');
+      const url = new URL(location.href);
+      url.search = new URLSearchParams({node:id}).toString();
+      history.pushState(null, '', url);
+      locatedID = id;
+    }
+    locateNode(node);
+    document.getElementById(`node-${node.id}`)?.focus({preventScroll:true});
   }
   // URL ids may be aliases or live in a collapsed branch, which opens on demand.
   function resolveNode(id) {
@@ -491,7 +504,9 @@
     const target = detailNode?.kind === 'screen' ? detailNode : null;
     if (initial || nodeID !== locatedID) {
       locatedID = nodeID;
-      locateNode(nodeID ? resolveNode(nodeID) : target);
+      const saved = !initial && history.state?.journeyView;
+      if (saved) { fitting = false; setScale(saved.scale, false); viewport.scrollTo(saved.left, saved.top); }
+      else locateNode(nodeID ? resolveNode(nodeID) : target);
     }
     if (!target) {
       closeDetail();
@@ -519,6 +534,8 @@
     const control = event.target.closest('button, a, input, select, textarea, summary');
     if (event.pointerType !== 'mouse' || event.button !== 0) return;
     if (control && !control.matches('.screen-button')) return;
+    // A note's text stays selectable.
+    if (event.target.closest('.note-node')) return;
     pan = {id:event.pointerId, x:event.clientX, y:event.clientY, left:viewport.scrollLeft, top:viewport.scrollTop, active:false};
   });
   viewport.addEventListener('pointermove', event => {

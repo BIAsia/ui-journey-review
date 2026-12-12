@@ -32,14 +32,14 @@ def text(value):
     return isinstance(value, str) and value.strip() != ''
 
 
-def validate_note(n, data):
+def validate_note(n, data, nodes):
     """Notes explain; their links may only leave for https pages or move within this journey."""
+    require(number(n.get('width')) and n['width'] > 0, f"{n['id']}: a note needs a width")
     for key in ('body', 'code', 'links'):
         require(isinstance(n.get(key, []), list), f"{n['id']}: note {key} must be a list")
     require(all(text(p) for p in n.get('body', [])), f"{n['id']}: note paragraphs must be text")
     require(all(isinstance(c, dict) and text(c.get('text')) and isinstance(c.get('label', ''), str) for c in n.get('code', [])),
             f"{n['id']}: note code needs text")
-    nodes = data['graph']['nodes'] + [m for b in data.get('branches', []) for m in b['nodes']]
     targets = {m['id']: m for m in nodes} | {alias: next((m for m in nodes if m['id'] == target), None)
                                              for alias, target in data.get('nodeAliases', {}).items()}
     for link in n.get('links', []):
@@ -79,7 +79,7 @@ def validate(data, base):
         require(number(n.get('width', 160)) and n.get('width', 160) > 0, f"{n['id']}: invalid width")
         require(n['kind'] != 'screen' or n.get('screen') in data['screens'], f"{n['id']}: unknown screenshot")
         if n['kind'] == 'note':
-            validate_note(n, data)
+            validate_note(n, data, nodes)
     groups = [(graph['edges'], main_ids)]
     for b in branches:
         require(b['from'] in screen_ids and b['nodes'], f"{b['id']}: branch must start on a main screen")
