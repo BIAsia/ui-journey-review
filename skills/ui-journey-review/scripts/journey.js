@@ -18,6 +18,24 @@
     element.append(...children);
     return element;
   };
+  // Oreo icons from the design, drawn in currentColor.
+  const line = {fill:'none', stroke:'currentColor', 'stroke-linecap':'round', 'stroke-linejoin':'round'};
+  const ICONS = {
+    minus: [14, [['path', {...line, d:'M3.79167 7H10.2083'}]]],
+    plus: [14, [['path', {...line, d:'M3.79167 7H10.2083M7 3.79167V10.2083'}]]],
+    expand: [14, [['path', {...line, d:'M8.60417 8.60417L11.8125 11.8125M8.60417 5.39583L11.8125 2.1875M11.8125 9.13894V11.8125H9.1389M11.8125 4.86111V2.1875H9.1389M2.1875 9.13894V11.8125H4.86111M2.1875 11.8125L5.39583 8.60417M2.1875 4.86111V2.1875H4.86111M5.39583 5.39583L2.1875 2.1875'}]]],
+    arrowLeft: [14, [['path', {...line, d:'M7 11.5208L2.47917 7L7 2.47917M11.5208 7H2.47917'}]]],
+    arrowRight: [14, [['path', {...line, d:'M2.47917 7H11.5208M7 2.47917L11.5208 7L7 11.5208'}]]],
+    chevron: [12, [['path', {...line, 'stroke-width':.75, d:'M3.375 4.6875L6 7.3125L8.625 4.6875'}]]],
+    sun: [14, [['path', {fill:'currentColor', d:'M7 9.625C8.44975 9.625 9.625 8.44975 9.625 7C9.625 5.55025 8.44975 4.375 7 4.375C5.55025 4.375 4.375 5.55025 4.375 7C4.375 8.44975 5.55025 9.625 7 9.625Z'}],
+      ['path', {...line, 'stroke-width':1.2, d:'M7 1.12306V2.29845M7 11.7015V12.8769M2.84591 2.84496L3.67456 3.67361M10.3266 10.3263L11.1552 11.1549M1.12308 7H2.29846M11.7018 7H12.8772M3.67456 10.3263L2.84591 11.1549M11.1552 2.84496L10.3266 3.67361'}]]],
+    moon: [14, [['path', {fill:'currentColor', opacity:.3, d:'M12.1037 7.27177C12.0505 8.25706 11.7131 9.20586 11.1322 10.0035C10.5513 10.8011 9.75175 11.4133 8.83029 11.7662C7.90883 12.1192 6.90488 12.1976 5.93979 11.9921C4.97469 11.7866 4.08978 11.306 3.39202 10.6083C2.69426 9.91061 2.21353 9.02575 2.00794 8.06068C1.80234 7.09561 1.88069 6.09164 2.2335 5.17015C2.58632 4.24865 3.1985 3.44908 3.99604 2.86808C4.79358 2.28709 5.74234 1.94954 6.72763 1.89625C6.95747 1.88376 7.07779 2.1573 6.95577 2.35196C5.99802 3.88433 5.59498 5.59893 6.998 7.00196C8.40103 8.40499 10.1156 8.00194 11.648 7.04419C11.8432 6.92218 12.1162 7.04192 12.1037 7.27177Z'}]]],
+  };
+  const icon = name => {
+    const [size, shapes] = ICONS[name];
+    return svg('svg', {class:`icon icon-${name}`, width:size, height:size, viewBox:`0 0 ${size} ${size}`, 'aria-hidden':'true'},
+      ...shapes.map(([tag, props]) => svg(tag, props)));
+  };
   try {
     if (!data || data.schemaVersion !== 2 || !data.graph?.nodes?.length) throw new Error('Invalid journey');
     const branches = data.branches || [];
@@ -38,10 +56,13 @@
     return;
   }
   document.title = data.title;
-  const zoomOut = make('button', {class:'control', type:'button', 'aria-label':'Zoom out'}, '−');
-  const zoomIn = make('button', {class:'control', type:'button', 'aria-label':'Zoom in'}, '+');
-  const zoomValue = make('button', {class:'control zoom-value', type:'button', 'aria-label':'Reset zoom to 100%'}, '100%');
-  const fit = make('button', {class:'control', type:'button'}, 'Fit to screen');
+  // Typefaces from the design; inserted by script so a slow or offline network never blocks rendering.
+  document.head.append(make('link', {rel:'stylesheet', href:'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Mona+Sans:wght@400;500&display=swap'}));
+  // The pill shows only "Zoom"; the current scale stays available to assistive technology.
+  const zoomValue = make('span', {class:'sr-only zoom-value', id:'zoom-value'}, '100%');
+  const zoomOut = make('button', {class:'zoom-step', type:'button', 'aria-label':'Zoom out', title:'Zoom out', 'aria-describedby':'zoom-value'}, icon('minus'));
+  const zoomIn = make('button', {class:'zoom-step', type:'button', 'aria-label':'Zoom in', title:'Zoom in', 'aria-describedby':'zoom-value'}, icon('plus'));
+  const fit = make('button', {class:'fit-control', type:'button', 'aria-label':'Fit to screen', title:'Fit to screen'}, icon('expand'));
   const viewport = make('section', {class:'journey-viewport', tabindex:'0', 'aria-label':'User journey canvas. Drag or scroll to explore.'});
   const stage = make('div', {class:'journey-stage'});
   const canvas = make('div', {class:'journey-canvas'});
@@ -53,10 +74,15 @@
   const themeButtons = [];
   const imageBindings = [];
   const variantFor = screen => screen.variants?.[theme] || screen;
-  function themeButton() {
-    const button = make('button', {class:'control theme-toggle', type:'button', role:'switch', 'aria-label':'Dark mode', onClick:() => setTheme(theme === 'light' ? 'dark' : 'light')});
-    themeButtons.push(button);
-    return button;
+  // Light / Dark as two pressed-state buttons in the header.
+  function themeSwitch() {
+    const option = (value, label, iconName) => {
+      const button = make('button', {class:'control theme-option', type:'button', 'aria-pressed':String(theme === value), onClick:() => { if (theme !== value) setTheme(value); }}, icon(iconName), label);
+      themeButtons.push({button, value});
+      return button;
+    };
+    return make('div', {class:'theme-switch', role:'group', 'aria-label':'Theme'},
+      option('light', 'Light', 'sun'), make('span', {class:'theme-separator', 'aria-hidden':'true'}, '/'), option('dark', 'Dark', 'moon'));
   }
   function updateImage(binding) {
     const variant = variantFor(binding.screen);
@@ -72,22 +98,19 @@
     theme = next;
     document.documentElement.dataset.theme = theme;
     try { localStorage.setItem('journey-theme', theme); } catch {}
-    for (const button of themeButtons) {
-      button.textContent = theme === 'light' ? 'Light' : 'Dark';
-      button.setAttribute('aria-checked', String(theme === 'dark'));
-    }
+    for (const {button, value} of themeButtons) button.setAttribute('aria-pressed', String(theme === value));
     for (const binding of imageBindings) updateImage(binding);
-    if (detail.node) fullImage.src = variantFor(data.screens[detail.node.screen]).src;
   }
   const headerActions = make('div', {class:'header-actions'});
   const overflow = make('details', {class:'header-overflow'});
   const overflowToggle = make('summary', {class:'control', 'aria-label':'More actions'}, 'More');
   const branchControls = make('div', {class:'branch-controls'});
   overflow.append(overflowToggle);
-  headerActions.append(branchControls, overflow, themeButton());
+  headerActions.append(branchControls, overflow, themeSwitch());
   const header = make('header', {class:'journey-header'}, make('div', {class:'journey-title'}, make('h1', {}, data.title), data.subtitle ? make('span', {}, data.subtitle) : null), headerActions);
   const canvasRegion = make('div', {class:'canvas-region'}, viewport,
-    make('div', {class:'zoom-controls', role:'group', 'aria-label':'Canvas zoom'}, zoomOut, zoomValue, zoomIn, fit));
+    make('div', {class:'canvas-controls'},
+      make('div', {class:'zoom-controls', role:'group', 'aria-label':'Canvas zoom'}, zoomOut, make('span', {class:'zoom-label', 'aria-hidden':'true'}, 'Zoom'), zoomValue, zoomIn), fit));
   root.append(header, canvasRegion, announcement);
   // Move the same actions into a native disclosure on compact screens.
   const compact = matchMedia('(max-width: 600px)');
@@ -102,20 +125,65 @@
   overflow.addEventListener('keydown', event => {
     if (event.key === 'Escape') { overflow.open = false; overflowToggle.focus(); }
   });
-  const dialogTitle = make('h2', {id:'screen-dialog-title'});
-  const dialogStatus = make('p', {class:'dialog-status'});
+  // The detail is a full-window viewer: an outline of every screen, the
+  // enlarged screenshot, and Prev / branch actions / Next below it. Its title
+  // stays for assistive technology; Escape, the empty overlay and Back close it.
+  const dialogTitle = make('h2', {id:'screen-dialog-title', class:'sr-only'});
+  const dialogStatus = make('p', {class:'dialog-status', id:'detail-status'});
+  // Narrow windows hide the outline; this caption repeats the open screen's title and state there.
+  const caption = make('p', {class:'detail-caption', 'aria-hidden':'true'});
   const fullImage = make('img', {});
   const imageFrame = make('div', {class:'dialog-image'}, fullImage);
   const dialogActions = make('div', {class:'dialog-actions'});
-  const close = make('button', {class:'control', type:'button', 'aria-label':'Close screenshot'}, 'Close ×');
-  const dialog = make('dialog', {class:'image-dialog', 'aria-labelledby':'screen-dialog-title'}, make('header', {}, dialogTitle, make('div', {class:'dialog-controls'}, themeButton(), close)), dialogStatus, imageFrame, dialogActions);
+  // Main-path screens in graph order, each followed by the screens of the branches it opens.
+  const sequence = [];
+  for (const node of data.graph.nodes) {
+    if (node.kind === 'screen') sequence.push({node, depth:0});
+    for (const branch of (data.branches || []).filter(branch => branch.from === node.id))
+      for (const item of branch.nodes) if (item.kind === 'screen') sequence.push({node:item, depth:1});
+  }
+  const outlineItems = new Map(sequence.map(({node, depth}) => [node.id, make('li', {class:`outline-entry depth-${depth}`},
+    make('button', {class:'outline-item', type:'button', onClick:() => switchDetail(node)}, node.title))]));
+  const outline = make('nav', {class:'detail-outline', 'aria-label':'Screens'}, make('ol', {}, ...outlineItems.values()));
+  const step = (label, iconName, offset) => {
+    const parts = [make('span', {class:'detail-step-icon'}, icon(iconName)), make('span', {}, label)];
+    return make('button', {class:'control detail-step', type:'button', onClick:() => {
+      const index = sequence.findIndex(entry => entry.node.id === detail.node?.id);
+      if (sequence[index + offset]) switchDetail(sequence[index + offset].node);
+    }}, ...(offset < 0 ? parts : parts.reverse()));
+  };
+  const previous = step('Prev', 'arrowLeft', -1), next = step('Next', 'arrowRight', 1);
+  const detailStage = make('div', {class:'detail-stage'}, imageFrame);
+  const bar = make('div', {class:'detail-bar'}, previous, dialogActions, next);
+  const dialog = make('dialog', {class:'image-dialog', 'aria-labelledby':'screen-dialog-title', 'aria-describedby':'detail-status'}, dialogTitle, outline, detailStage, caption, bar);
   document.body.append(dialog);
-  close.addEventListener('click', () => closeDetail());
   dialog.addEventListener('click', event => {
-    const rect = dialog.getBoundingClientRect();
     // The second click of a double-click that opened the detail is not a dismissal.
-    if (event.detail < 2 && event.target === dialog && (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom)) closeDetail();
+    if (event.detail < 2 && [dialog, detailStage].includes(event.target)) closeDetail();
   });
+  // The enlarged card keeps the canvas card's proportions: radius, hairline and shadow scale with it.
+  // Reserve the widest set of branch actions so Prev and Next never move under the pointer.
+  let actionsWidth = 0;
+  function reserveActions() {
+    for (const {node} of sequence) {
+      const triggers = [...document.querySelectorAll(`#node-${node.id} > .branch-trigger`)];
+      if (triggers.length) actionsWidth = Math.max(actionsWidth, triggers.reduce((sum, button) => sum + button.offsetWidth, 0) + 8 * (triggers.length - 1));
+    }
+    actionsWidth = Math.max(actionsWidth, dialogActions.scrollWidth);
+    bar.style.setProperty('--actions-width', `${Math.ceil(actionsWidth)}px`);
+  }
+  // Keep the open screen visible inside a long outline.
+  function revealCurrent(entry) {
+    if (!entry || !outline.clientHeight) return;
+    const top = entry.offsetTop, bottom = top + entry.offsetHeight;
+    if (top < outline.scrollTop) outline.scrollTop = top;
+    else if (bottom > outline.scrollTop + outline.clientHeight) outline.scrollTop = bottom - outline.clientHeight;
+  }
+  const updateDetailScale = () => {
+    if (detail.node && imageFrame.offsetWidth) dialog.style.setProperty('--detail-scale', String(imageFrame.offsetWidth / (detail.node.width || 160)));
+  };
+  new ResizeObserver(updateDetailScale).observe(imageFrame);
+  fullImage.addEventListener('load', updateDetailScale);
   let view = data.graph;
   const expanded = new Set();
   const returnViews = new Map();
@@ -161,11 +229,12 @@
     }
   }
   function branchButton(branch) {
-    return make('button', {class:'control branch-trigger', type:'button', 'aria-expanded':expanded.has(branch.id), onClick:() => toggleBranch(branch)}, `${branch.action} ${expanded.has(branch.id) ? '−' : '+'}`);
+    return make('button', {class:'control branch-trigger', type:'button', 'aria-expanded':expanded.has(branch.id), onClick:() => toggleBranch(branch)}, branch.action, icon('chevron'));
   }
-  let scale = 1, fitting = true;
+  // The canvas opens at 100% from its top-left corner; only Fit to screen makes it follow the window.
+  let scale = 1, fitting = false;
   // The enlarged screenshot is one history entry (`?detail=<node>`). Every way
-  // back — Close, Escape, the backdrop, a branch action, browser Back or a
+  // back — Escape, the empty overlay, a branch action, browser Back or a
   // swipe — closes the dialog and runs `finishDetail` exactly once, which
   // restores the canvas view it covered, returns focus without scrolling and
   // removes the entry. Native closes (Escape, close watchers) reach it through
@@ -223,20 +292,55 @@
   function showDetail(node, trigger) {
     const screen = data.screens[node.screen];
     cancelGesture();
-    if (!dialog.open) Object.assign(detail, {trigger, view:{scale, left:viewport.scrollLeft, top:viewport.scrollTop, width:viewport.clientWidth, height:viewport.clientHeight}});
+    if (!dialog.open) Object.assign(detail, {trigger, origin:node.id, view:{scale, left:viewport.scrollLeft, top:viewport.scrollTop, width:viewport.clientWidth, height:viewport.clientHeight}});
     detail.node = node;
     resetDetailZoom();
     dialogTitle.textContent = node.title;
     dialogStatus.textContent = [node.state, screen.historical ? screen.versionLabel : null].filter(Boolean).join(' · ');
+    for (const [id, entry] of outlineItems) {
+      if (id === node.id) entry.firstChild.setAttribute('aria-current', 'step'); else entry.firstChild.removeAttribute('aria-current');
+    }
+    outlineItems.get(node.id)?.append(dialogStatus);
+    caption.replaceChildren(make('strong', {}, node.title), dialogStatus.textContent ? make('span', {}, dialogStatus.textContent) : null);
+    const index = sequence.findIndex(entry => entry.node.id === node.id);
+    // A step button that disables itself while focused hands focus to its partner.
+    const stepped = document.activeElement;
+    previous.disabled = index <= 0; next.disabled = index < 0 || index === sequence.length - 1;
+    if (stepped?.disabled) {
+      const partner = stepped === previous ? next : previous;
+      (partner.disabled ? outlineItems.get(node.id)?.firstChild : partner)?.focus();
+    }
     fullImage.src = variantFor(screen).src; fullImage.alt = `${node.title} · ${node.state || screen.title}`;
     dialogActions.replaceChildren(...(data.branches || []).filter(branch => branch.from === node.id).map(branchButton));
-    if (!dialog.open) dialog.showModal();
+    if (!dialog.open) {
+      dialog.showModal();
+      reserveActions();
+      // Start keyboard navigation at the open screen rather than the first entry.
+      const current = outlineItems.get(node.id)?.firstChild;
+      if (current?.offsetParent) current.focus({preventScroll:true});
+    } else reserveActions();
+    revealCurrent(outlineItems.get(node.id));
+  }
+  // Prev, Next and the outline move within the one detail history entry, so
+  // Back still closes the detail. A branch screen expands its branch first.
+  function switchDetail(node) {
+    if (!dialog.open || detail.node?.id === node.id) return;
+    // A branch opened from the detail collapses back to the view the detail covered.
+    const branch = (data.branches || []).find(branch => !expanded.has(branch.id) && branch.nodes.some(item => item.id === node.id));
+    if (branch) returnViews.set(branch.id, {...detail.view, fitting});
+    const target = resolveNode(node.id);
+    // Closing still returns focus to the screenshot that opened the detail.
+    detail.trigger = triggerFor({id:detail.origin});
+    showDetail(target, detail.trigger);
+    const state = history.state?.journeyPage === page ? {...history.state, journeyDetail:target.id} : history.state;
+    history.replaceState(state, '', detailURL(target.id));
   }
   function setScale(next, preserveCenter = true) {
     const previous = scale;
     const center = [(viewport.scrollLeft + viewport.clientWidth / 2 - stage.offsetLeft) / previous, (viewport.scrollTop + viewport.clientHeight / 2) / previous];
     scale = Math.max(.05, Math.min(1.5, next));
     canvas.style.transform = `scale(${scale})`;
+    stage.classList.toggle('is-fitted', fitting);
     stage.style.width = `${view.width * scale}px`; stage.style.height = `${view.height * scale}px`;
     zoomValue.textContent = `${Math.round(scale * 100)}%`;
     zoomOut.disabled = scale <= .05; zoomIn.disabled = scale >= 1.5;
@@ -271,8 +375,8 @@
     canvas.style.width = `${view.width}px`; canvas.style.height = `${view.height}px`;
     const edges = svg('svg', {class:'connections', viewBox:`0 0 ${view.width} ${view.height}`, 'aria-hidden':'true'},
       svg('defs', {}, ...['neutral', 'error'].map(tone =>
-        svg('marker', {id:`arrow-${tone}`, viewBox:'0 0 8 8', refX:6, refY:4, markerWidth:6, markerHeight:6, markerUnits:'userSpaceOnUse', orient:'auto'},
-          svg('path', {class:`arrow-head ${tone}`, d:'M 2 1 L 6 4 L 2 7'})))));
+        svg('marker', {id:`arrow-${tone}`, viewBox:'0 0 8 8', refX:6, refY:4, markerWidth:8.8, markerHeight:8.8, markerUnits:'userSpaceOnUse', orient:'auto'},
+          svg('path', {class:`arrow-head ${tone}`, d:'M 2 0 L 6 4 L 2 8'})))));
     const labels = [];
     for (const edge of view.edges) {
       const tone = edge.tone === 'error' ? 'error' : 'neutral';
@@ -329,9 +433,9 @@
     if (branch && !expanded.has(branch.id)) { expanded.add(branch.id); rebuildView(); render(); }
     return view.nodes.find(item => item.id === targetID) || null;
   }
-  // A linked node is fitted to the available window; without one, show everything.
+  // A linked node is fitted to the available window; without one, start at 100% from the top-left corner.
   function locateNode(node) {
-    if (!node) { fitCanvas(); return; }
+    if (!node) { fitting = false; setScale(1, false); viewport.scrollTo(0, 0); return; }
     const element = document.getElementById(`node-${node.id}`);
     focusBounds({x:node.x, y:node.y, width:element.offsetWidth, height:element.offsetHeight});
   }
@@ -357,7 +461,6 @@
   }
   zoomOut.addEventListener('click', () => { fitting = false; setScale(scale - .1); });
   zoomIn.addEventListener('click', () => { fitting = false; setScale(scale + .1); });
-  zoomValue.addEventListener('click', () => { fitting = false; setScale(1); });
   fit.addEventListener('click', fitCanvas);
   new ResizeObserver(() => { if (fitting) fitCanvas(); }).observe(viewport);
   // One pan gesture at a time, from blank canvas or a screenshot. Screenshots

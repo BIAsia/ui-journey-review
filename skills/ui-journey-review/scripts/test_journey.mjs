@@ -113,6 +113,11 @@ async function openPage(path = '/', {width = 900, height = 700} = {}) {
     close: () => cdp.send('Target.closeTarget', {targetId}),
   };
   await send('Page.enable');
+  // The viewer's only remote requests are web fonts; keep the suite offline and deterministic.
+  await send('Network.enable');
+  const fonts = ['fonts.googleapis.com', 'fonts.gstatic.com'];
+  await send('Network.setBlockedURLs', {urlPatterns:fonts.map(host => ({urlPattern:`*://${host}/*`, block:true}))})
+    .catch(() => send('Network.setBlockedURLs', {urls:fonts.map(host => `*://${host}/*`)}));
   await send('Emulation.setDeviceMetricsOverride', {width, height, deviceScaleFactor:1, mobile:false});
   await send('Page.addScriptToEvaluateOnNewDocument', {source:INSTRUMENT});
   await page.load(path);
@@ -125,8 +130,10 @@ async function withPage(path, options, run) {
   const page = await openPage(path, options);
   try { await run(page); } finally { await page.close(); }
 }
+// The zoom pill has no reset control, so pinch by exactly the factor back to 100%.
 async function atFullSize(page) {
-  await page.click(await page.center('.zoom-value'));
+  const scale = await page.evaluate(`Number(/scale\\(([^)]+)\\)/.exec(document.querySelector('.journey-canvas').style.transform)[1])`);
+  await page.pinch(await page.center('.journey-viewport'), Math.log(scale) / .008);
   assert.equal(await page.zoom(), '100%');
 }
 
@@ -217,7 +224,6 @@ describe('journey viewer interactions', {skip}, () => {
   test('returns from the detail through every path to a live canvas', () => withPage('/', async page => {
     await atFullSize(page);
     const closers = {
-      close: async () => page.click(await page.center("dialog [aria-label='Close screenshot']")),
       escape: () => page.key('Escape', 'Escape', 27),
       backdrop: () => page.click([5, 5]),
       back: () => page.evaluate('history.back()'),
@@ -242,7 +248,7 @@ describe('journey viewer interactions', {skip}, () => {
       await page.pinch(await page.center('#node-zoomed img'));
       assert.notEqual(await page.zoom(), before, `${name}: zoom after return`);
       await atFullSize(page);
-      if (round === 0 && name === 'close') listeners = await page.evaluate('window.__listeners');
+      if (round === 0 && name === 'escape') listeners = await page.evaluate('window.__listeners');
     }
     assert.equal(await page.evaluate('window.__listeners'), listeners, 'repeated cycles add no listeners');
     assert.ok(await page.evaluate('history.length') <= historyLength + 1);
@@ -280,7 +286,7 @@ describe('journey viewer interactions', {skip}, () => {
     assert.equal(await page.zoom(), zoomed);
     assert.ok(await page.evaluate(`document.querySelector('${full}').getBoundingClientRect().width`) > width);
     assert.equal(await page.evaluate('visualViewport.scale'), 1);
-    await page.click(await page.center("dialog [aria-label='Close screenshot']"));
+    await page.click([5, 5]);
     assert.equal(await page.evaluate(`document.querySelector('${full}').getAttribute('style')`), null);
   }));
 
@@ -297,7 +303,7 @@ describe('journey viewer interactions', {skip}, () => {
     await page.evaluate(`(() => {
       const button = document.querySelector('#node-overview .screen-button');
       button.click();
-      document.querySelector("dialog [aria-label='Close screenshot']").click();
+      document.querySelector('dialog').click();
       button.click();
     })()`);
     await page.waitFor(`document.querySelector('dialog').open && location.search === '?detail=overview'`, 'the reopened detail');
@@ -330,7 +336,7 @@ describe('journey viewer interactions', {skip}, () => {
     await page.click(await page.center('.dialog-actions button'));
     await page.waitFor(`!document.querySelector('dialog').open && location.search === ''`);
     await sleep(50);
-    assert.equal(await page.evaluate('document.activeElement.id'), 'node-reset-result');
+    assert.equal(await page.evaluate('document.activeElement.id'), 'node-fit-result');
     await sleep(1100);
     assert.equal(await page.evaluate('window.__fallbacks'), 0);
   }));
@@ -340,7 +346,7 @@ describe('journey viewer interactions', {skip}, () => {
     await page.send('Page.reload');
     await page.waitFor(`document.readyState === 'complete' && document.querySelector('dialog')?.open`, 'the restored detail');
     await page.evaluate('window.__sameDocument = true');
-    await page.click(await page.center("dialog [aria-label='Close screenshot']"));
+    await page.click([5, 5]);
     await page.waitFor(`location.search === ''`);
     await sleep(100);
     assert.equal(await page.evaluate('window.__sameDocument === true && window.__backs === 0'), true);
@@ -356,12 +362,71 @@ describe('journey viewer interactions', {skip}, () => {
       const button = document.querySelector('#node-overview .screen-button');
       button.click();
       window.__dropBack = true;
-      document.querySelector("dialog [aria-label='Close screenshot']").click();
+      document.querySelector('dialog').click();
       button.click();
     })()`);
     assert.equal(await page.dialogOpen(), false);
     await page.waitFor(`document.querySelector('dialog').open`, 'the guard to reopen', 2500);
     assert.equal(await page.evaluate('window.__fallbacks'), 1);
+  }));
+
+  test('drives the floating controls, the theme switch and a branch chip', () => withPage('/', async page => {
+    // The font stylesheet stays blocked, so the suite never depends on the network.
+    assert.equal(await page.evaluate(`!!document.querySelector('link[href^="https://fonts.googleapis.com/"]') && [...document.fonts].some(face => face.family.includes('Mona Sans'))`), false);
+    // The canvas opens at 100% from its top-left corner rather than fitted.
+    assert.equal(await page.zoom(), '100%');
+    assert.deepEqual(await page.scroll(), [0, 0]);
+    await page.click(await page.center('.zoom-step[aria-label="Zoom in"]'));
+    assert.equal(await page.zoom(), '110%');
+    await page.click(await page.center('.zoom-step[aria-label="Zoom out"]'));
+    assert.equal(await page.zoom(), '100%');
+    // Fit shows the whole 1600×1400 canvas, then follows the window until the reader zooms.
+    await page.click(await page.center('.fit-control'));
+    const fitted = await page.zoom();
+    assert.ok(parseInt(fitted) < 60, fitted);
+    await page.send('Emulation.setDeviceMetricsOverride', {width:1200, height:900, deviceScaleFactor:1, mobile:false});
+    await page.waitFor(`document.querySelector('.zoom-value').textContent !== '${fitted}'`, 'the fitted canvas to follow the window');
+    await page.click(await page.center('.zoom-step[aria-label="Zoom in"]'));
+    const zoomed = await page.zoom();
+    await page.send('Emulation.setDeviceMetricsOverride', {width:900, height:700, deviceScaleFactor:1, mobile:false});
+    await sleep(200);
+    assert.equal(await page.zoom(), zoomed);
+    const pressed = () => page.evaluate(`[document.documentElement.dataset.theme, ...[...document.querySelectorAll('.theme-option')].map(button => button.getAttribute('aria-pressed'))].join(' ')`);
+    assert.equal(await pressed(), 'light true false');
+    await page.click(await page.center('.journey-header .theme-option:last-child'));
+    assert.equal(await pressed(), 'dark false true');
+    const chip = '#node-zoomed .branch-trigger';
+    await page.evaluate(`document.querySelector('${chip}').scrollIntoView({block:'center', inline:'center'})`);
+    await page.click(await page.center(chip));
+    assert.equal(await page.evaluate(`document.querySelector('${chip}').getAttribute('aria-expanded')`), 'true');
+    await page.evaluate(`localStorage.removeItem('journey-theme')`);
+  }));
+
+  test('steps through every screen from the detail within one history entry', () => withPage('/', async page => {
+    await page.click(await page.center('#node-overview img'));
+    const length = await page.evaluate('history.length');
+    const state = () => page.evaluate(`[location.search, document.querySelector('.outline-item[aria-current]').textContent, ...document.querySelectorAll('.detail-step')].map(item => typeof item === 'string' ? item : String(item.disabled)).join(' | ')`);
+    assert.equal(await page.evaluate(`[...document.querySelectorAll('.outline-item')].map(item => item.textContent).join(', ')`), 'Open the journey, Inspect the flow, Return to the overview');
+    assert.equal(await state(), '?detail=overview | Open the journey | true | false');
+    // Fonts differ across platforms; a taller branch chip must not move Prev or Next either.
+    await page.evaluate(`document.head.append(Object.assign(document.createElement('style'), {textContent:'.dialog-actions .branch-trigger { padding-block:14px; line-height:2; }'}))`);
+    const nextAt = await page.center('.detail-step:last-child');
+    await page.click(nextAt);
+    assert.equal(await state(), '?detail=zoomed | Inspect the flow | false | false');
+    // Branch actions appear between Prev and Next without moving Next under the pointer.
+    assert.deepEqual(await page.center('.detail-step:last-child'), nextAt);
+    // The branch screen comes next; reaching it expands its branch on the canvas,
+    // and the Next button that just disabled itself hands focus to Prev.
+    await page.evaluate(`document.querySelector('.detail-step:last-child').focus()`);
+    await page.key('Enter', 'Enter', 13);
+    assert.equal(await state(), '?detail=fit-result | Return to the overview | false | true');
+    assert.equal(await page.evaluate(`document.activeElement === document.querySelector('.detail-step')`), true);
+    assert.equal(await page.evaluate(`!!document.querySelector('#node-fit-result')`), true);
+    assert.equal(await page.evaluate('history.length'), length);
+    // Closing returns focus to the screenshot that opened the detail.
+    await page.key('Escape', 'Escape', 27);
+    await page.waitFor(`!document.querySelector('dialog').open && location.search === ''`, 'Escape to close the detail');
+    assert.equal(await page.evaluate(`document.activeElement === document.querySelector('#node-overview .screen-button')`), true);
   }));
 
   test('zooms around the canvas centre for gestures without a pointer position', () => withPage('/', async page => {

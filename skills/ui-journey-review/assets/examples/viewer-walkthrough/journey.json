@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "id": "viewer-walkthrough",
   "title": "Review a journey",
-  "subtitle": "Viewer walkthrough \u00b7 Fixture",
+  "subtitle": "Viewer walkthrough · Fixture",
   "screens": {
     "outline": {
       "title": "Flow overview",
@@ -11,13 +11,13 @@
           "src": "assets/outline-light.png",
           "width": 1200,
           "height": 760,
-          "sha256": "d9671b6db968890690fa164c830dc61eb4d64f103a0562201c90d3f1a85b5230",
+          "sha256": "318a2edf6b0dc91c91461f0e3d3e05844fef7a6c6bcba3b5ac541f14d55e92a8",
           "provenance": {
-            "sourceRevision": "sha256:34aa8cdda0b679b55eca6f317db24d4f0581935f9505875e95ffa2f7d0516e0e",
+            "sourceRevision": "sha256:b5e2bba303e28245db28c101a222b32d4a559f1c2e478db8958ca96b908f7697",
             "device": "Desktop browser, 1200 x 760 CSS pixels",
-            "runtime": "Chrome via Playwriter local extension",
+            "runtime": "Headless Chrome via the DevTools protocol",
             "locale": "en",
-            "captureDate": "2026-10-27T10:23:45+08:00",
+            "captureDate": "2026-12-12T18:40:44+08:00",
             "fixture": true,
             "theme": "light",
             "capture": "Actual viewer capture of the bundled illustrative flow; not a product acceptance result"
@@ -27,13 +27,13 @@
           "src": "assets/outline-dark.png",
           "width": 1200,
           "height": 760,
-          "sha256": "dd4d068af6f3d97efb4ec2f6b8257f9016ef7728527b372802f51387446f4acc",
+          "sha256": "2d81bac970d6fb87ad6063fe6b035666c6aac8172bfca42b26ef8794faae6e3e",
           "provenance": {
-            "sourceRevision": "sha256:34aa8cdda0b679b55eca6f317db24d4f0581935f9505875e95ffa2f7d0516e0e",
+            "sourceRevision": "sha256:b5e2bba303e28245db28c101a222b32d4a559f1c2e478db8958ca96b908f7697",
             "device": "Desktop browser, 1200 x 760 CSS pixels",
-            "runtime": "Chrome via Playwriter local extension",
+            "runtime": "Headless Chrome via the DevTools protocol",
             "locale": "en",
-            "captureDate": "2026-10-27T10:23:45+08:00",
+            "captureDate": "2026-12-12T18:40:44+08:00",
             "fixture": true,
             "theme": "dark",
             "capture": "Actual viewer capture of the bundled illustrative flow; not a product acceptance result"
@@ -48,13 +48,13 @@
           "src": "assets/zoom-light.png",
           "width": 1200,
           "height": 760,
-          "sha256": "19e68c5abbbe4a3a9aac7655c1c6a05bbeb04fde00029bdcaaec00a8abcdd4c8",
+          "sha256": "86cbad463bf9121de8622534d2cca015b43b488fc5c6dfde4a5ac66e19000ec5",
           "provenance": {
-            "sourceRevision": "sha256:34aa8cdda0b679b55eca6f317db24d4f0581935f9505875e95ffa2f7d0516e0e",
+            "sourceRevision": "sha256:b5e2bba303e28245db28c101a222b32d4a559f1c2e478db8958ca96b908f7697",
             "device": "Desktop browser, 1200 x 760 CSS pixels",
-            "runtime": "Chrome via Playwriter local extension",
+            "runtime": "Headless Chrome via the DevTools protocol",
             "locale": "en",
-            "captureDate": "2026-10-27T10:23:45+08:00",
+            "captureDate": "2026-12-12T18:40:44+08:00",
             "fixture": true,
             "theme": "light",
             "capture": "Actual viewer capture of the bundled illustrative flow; not a product acceptance result"
@@ -64,13 +64,13 @@
           "src": "assets/zoom-dark.png",
           "width": 1200,
           "height": 760,
-          "sha256": "78a827632a281b115735cf5a2ae09269094ac41ab674f20f648d10e95a1b36b1",
+          "sha256": "51a0341c596116314ac7b095520abc6e309f68c5ef678e87dd6c8e4cd3b601a2",
           "provenance": {
-            "sourceRevision": "sha256:34aa8cdda0b679b55eca6f317db24d4f0581935f9505875e95ffa2f7d0516e0e",
+            "sourceRevision": "sha256:b5e2bba303e28245db28c101a222b32d4a559f1c2e478db8958ca96b908f7697",
             "device": "Desktop browser, 1200 x 760 CSS pixels",
-            "runtime": "Chrome via Playwriter local extension",
+            "runtime": "Headless Chrome via the DevTools protocol",
             "locale": "en",
-            "captureDate": "2026-10-27T10:23:45+08:00",
+            "captureDate": "2026-12-12T18:40:44+08:00",
             "fixture": true,
             "theme": "dark",
             "capture": "Actual viewer capture of the bundled illustrative flow; not a product acceptance result"
@@ -111,27 +111,27 @@
         "points": [
           [
             510,
-            275
+            289
           ],
           [
             640,
-            275
+            289
           ]
         ],
         "label": "Zoom in",
         "labelAt": [
           575,
-          250
+          264
         ]
       }
     ]
   },
   "branches": [
     {
-      "id": "reset",
+      "id": "fit",
       "from": "zoomed",
-      "title": "Reset zoom",
-      "action": "Explore reset zoom",
+      "title": "Fit to screen",
+      "action": "Explore fit to screen",
       "bounds": {
         "x": 580,
         "y": 60,
@@ -140,11 +140,11 @@
       },
       "nodes": [
         {
-          "id": "reset-result",
+          "id": "fit-result",
           "kind": "screen",
           "screen": "outline",
           "title": "Return to the overview",
-          "state": "100% matches the initial fit at this viewport",
+          "state": "Fit to screen shows the whole flow again",
           "x": 1270,
           "y": 80,
           "width": 440
@@ -153,21 +153,21 @@
       "edges": [
         {
           "from": "zoomed",
-          "to": "reset-result",
+          "to": "fit-result",
           "points": [
             [
               1100,
-              275
+              289
             ],
             [
               1260,
-              275
+              289
             ]
           ],
-          "label": "Reset to 100%",
+          "label": "Fit to screen",
           "labelAt": [
             1180,
-            250
+            264
           ]
         }
       ]

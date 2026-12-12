@@ -36,7 +36,7 @@ The result is a local static site plus one evidence index with capture provenanc
 
 ## Try the viewer
 
-Requires **Python 3.10+** and a modern browser. No package installation, application backend, or API key is needed for the examples.
+Requires **Python 3.10+** and a modern browser. No package installation, application backend, or API key is needed for the examples. The viewer requests its typefaces (Inter and Mona Sans) from Google Fonts; offline or when blocked, it renders with system fonts.
 
 From the repository root:
 
@@ -65,7 +65,7 @@ The viewer suite drives real input in headless Chrome: panning from screenshots,
 ## What's included
 
 - A focused [SKILL.md](skills/ui-journey-review/SKILL.md) for evidence-based user-flow reviews.
-- A pan-and-zoom canvas with fit/reset controls, light/dark mode, screenshot dialogs that browser Back can close, deep links, and optional branches.
+- A pan-and-zoom canvas with zoom and fit controls, light/dark mode, screenshot dialogs that browser Back can close, deep links, and optional branches.
 - A standard-library Python exporter that validates graph references, local asset paths, theme pairs, checksums, and required provenance.
 - [Capture guidance](skills/ui-journey-review/references/capture-and-review.md) and a [data-format guide](skills/ui-journey-review/references/journey-format.md), which also documents how the viewer owns its state.
 

@@ -10,6 +10,9 @@ import xml.etree.ElementTree as ET
 from xml.dom import minidom
 
 RUNTIME = Path(__file__).resolve().parent
+# journey.js loads the design's typefaces from Google Fonts without blocking the first paint;
+# offline, the viewer keeps its system font fallback. test_build.py keeps these the only remote origins.
+FONT_ORIGINS = ('https://fonts.googleapis.com', 'https://fonts.gstatic.com')
 
 
 def require(condition, message):
@@ -111,6 +114,8 @@ def build(source, output):
     def versioned(name):
         return name + '?v=' + hashlib.sha256((output / name).read_bytes()).hexdigest()[:12]
 
+    for origin in FONT_ORIGINS:
+        ET.SubElement(head, 'link', {'rel': 'preconnect', 'href': origin, **({'crossorigin': ''} if 'gstatic' in origin else {})})
     ET.SubElement(head, 'link', {'rel': 'stylesheet', 'href': versioned('journey.css')})
     body = ET.SubElement(root, 'body')
     ET.SubElement(body, 'main', {'id': 'journey'})
