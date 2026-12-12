@@ -32,34 +32,16 @@ def text(value):
     return isinstance(value, str) and value.strip() != ''
 
 
-def validate_note(n, data, nodes):
-    """Notes explain; their links may only leave for https pages or move within this journey."""
-    require(number(n.get('width')) and n['width'] > 0, f"{n['id']}: a note needs a width")
-    for key in ('body', 'code', 'links'):
-        require(isinstance(n.get(key, []), list), f"{n['id']}: note {key} must be a list")
-    require(all(text(p) for p in n.get('body', [])), f"{n['id']}: note paragraphs must be text")
-    require(all(isinstance(c, dict) and text(c.get('text')) and isinstance(c.get('label', ''), str) for c in n.get('code', [])),
-            f"{n['id']}: note code needs text")
-    targets = {m['id']: m for m in nodes} | {alias: next((m for m in nodes if m['id'] == target), None)
-                                             for alias, target in data.get('nodeAliases', {}).items()}
-    for link in n.get('links', []):
-        require(isinstance(link, dict) and text(link.get('label')) and isinstance(link.get('href'), str), f"{n['id']}: note links need label and href")
-        href = link['href']
-        local = re.fullmatch(r'\?(node|detail)=([A-Za-z][A-Za-z0-9_-]*)', href)
-        if local:
-            target = targets.get(local[2])
-            require(target is not None, f"{n['id']}: link to unknown node {local[2]}")
-            require(local[1] == 'node' or target['kind'] == 'screen', f"{n['id']}: ?detail= must name a screen")
-        else:
-            require(re.fullmatch(r'https://[^\s]+', href) is not None, f"{n['id']}: links must be https:// or ?node=/?detail=")
-
-
 def validate(data, base):
     """The single build-time contract; runtime guards only protect opening broken exports."""
     require(data.get('schemaVersion') == 2, 'schemaVersion must be 2')
     for key in ('id', 'title'):
         require(isinstance(data.get(key), str) and data[key].strip(), f'{key} is required')
     require(isinstance(data.get('subtitle', ''), str), 'subtitle must be text')
+    if 'install' in data:
+        require(text(data['install']), 'install must be nonempty text')
+    if 'repo' in data:
+        require(isinstance(data['repo'], str) and re.fullmatch(r'https://[^\s]+', data['repo']) is not None, 'repo must be an https:// URL')
     platforms = ('desktop-web', 'mobile')
     require(data.get('platform', 'desktop-web') in platforms, 'platform must be desktop-web or mobile')
     graph = data['graph']
@@ -75,13 +57,11 @@ def validate(data, base):
     branch_ids = [b['id'] for b in branches]
     require(all(isinstance(i, str) and i for i in branch_ids) and len(branch_ids) == len(set(branch_ids)), 'Invalid branch IDs')
     for n in nodes:
-        require(n['kind'] in ('screen', 'decision', 'text', 'note'), f"{n['id']}: invalid kind")
+        require(n['kind'] in ('screen', 'decision', 'text'), f"{n['id']}: invalid kind")
         require(isinstance(n['title'], str) and n['title'].strip(), f"{n['id']}: missing title")
         require(all(number(n[k]) and n[k] >= 0 for k in ('x', 'y')), f"{n['id']}: invalid position")
         require(number(n.get('width', 160)) and n.get('width', 160) > 0, f"{n['id']}: invalid width")
         require(n['kind'] != 'screen' or n.get('screen') in data['screens'], f"{n['id']}: unknown screenshot")
-        if n['kind'] == 'note':
-            validate_note(n, data, nodes)
     groups = [(graph['edges'], main_ids)]
     for b in branches:
         require(b['from'] in screen_ids and b['nodes'], f"{b['id']}: branch must start on a main screen")

@@ -47,6 +47,11 @@ button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible,
 .journey-title span { font:400 12px/20px var(--font-sans); letter-spacing:.01em; color:var(--text-tertiary); }
 .header-actions,.branch-controls { display:flex; align-items:center; gap:4px; }
 .header-actions { flex-shrink:0; }
+.header-install { font:400 11.5px/normal ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; color:var(--text-secondary); background:var(--chip-bg); padding:6px 12px; gap:8px; }
+.header-install-status { font:500 11px/normal var(--font-display); color:var(--text-tertiary); transition:opacity 160ms var(--ease-out), filter 160ms var(--ease-out), transform 160ms var(--ease-out); }
+.header-install-status.is-swapping { opacity:.4; filter:blur(1.5px); transform:scale(.94); }
+.header-repo { color:var(--text-secondary); text-decoration:none; }
+@media(max-width:768px) { .header-install-cmd { display:none; } }
 .header-overflow { display:none; position:relative; }
 .header-overflow summary { list-style:none; display:flex; align-items:center; }
 .header-overflow summary::-webkit-details-marker { display:none; }
@@ -190,21 +195,6 @@ button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible,
 
 .branch-node .screen-state { min-height:40px; }
 
-/* Note (kind "note"): explanation beside the flow — prose, copyable commands, links. */
-.note-node { cursor:default; padding:16px 20px 18px; background:var(--overlay); border:.5px solid var(--border-subtle); border-radius:var(--radius-lg); box-shadow:var(--shadow-screen); }
-.note-title,.note-body,.note-snippet pre { cursor:text; }
-.note-title { margin:0 0 8px; font:500 13px/1.5 var(--font-display); font-feature-settings:"ss05"; color:var(--text-strong); }
-.note-body { margin:0 0 8px; font-size:12px; line-height:1.6; color:var(--text-secondary); }
-.note-snippet { margin:12px 0 0; background:var(--chip-bg); border-radius:var(--radius-md); }
-.note-snippet figcaption { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:4px 4px 2px 12px; font:500 11px/1.5 var(--font-display); font-feature-settings:"ss05"; letter-spacing:.01em; color:var(--text-tertiary); }
-.note-copy { min-width:0; min-height:28px; padding:4px 10px; color:var(--text-secondary); border-radius:var(--radius-lg); }
-.note-copy-label { display:inline-block; transition:opacity 160ms var(--ease-out), filter 160ms var(--ease-out), transform 160ms var(--ease-out); }
-.note-copy-label.is-swapping { opacity:.4; filter:blur(1.5px); transform:scale(.94); }
-.note-snippet pre { margin:0; padding:0 12px 12px; font:12px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; color:var(--fg); white-space:pre-wrap; overflow-wrap:anywhere; }
-.note-links { display:flex; flex-wrap:wrap; gap:6px; margin-top:14px; }
-.note-link { display:inline-flex; align-items:center; padding:6px 14px; min-height:32px; border-radius:var(--radius-lg); background:var(--chip-bg); color:var(--text-secondary); font:500 12px/normal var(--font-display); font-feature-settings:"ss05"; letter-spacing:.01em; text-decoration:none; transition:background-color 160ms ease, color 160ms ease, transform 160ms var(--ease-out); }
-.note-link:active { transform:scale(.97); }
-
 /* Hover effects gated to fine pointer devices to avoid sticky tap hovers on touchscreens. */
 @media (hover: hover) and (pointer: fine) {
  .control:hover:not(:disabled) { background:var(--chip-bg-hover); }
@@ -213,7 +203,8 @@ button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible,
  .detail-bar > .detail-step:first-child:hover:not(:disabled) .detail-step-icon { transform:translateX(-2px); }
  .detail-bar > .detail-step:last-child:hover:not(:disabled) .detail-step-icon { transform:translateX(2px); }
  .branch-trigger:hover { background:var(--chip-bg-hover); color:var(--fg); }
- .note-link:hover { background:var(--chip-bg-hover); color:var(--fg); }
+ .header-install:hover { background:var(--chip-bg-hover); color:var(--fg); }
+ .header-repo:hover { color:var(--fg); }
  .zoom-step:hover:not(:disabled) { opacity:.85; background:var(--chip-bg); }
  .fit-control:hover { color:var(--fg); background:var(--chip-bg); }
  .screen-button:hover { border-color:var(--muted-fg); box-shadow:var(--shadow-screen-hover); transform:translateY(-2px); }
@@ -240,7 +231,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible,
 .palette-empty { padding:18px 14px; text-align:center; font-size:12px; color:var(--text-tertiary); }
 
 /* Smooth surface theme transitions without blocking pointer input. */
-.note-node, .edge-label, .zoom-controls, .fit-control { transition:background-color 220ms var(--ease-out), border-color 220ms var(--ease-out), color 180ms ease; }
+.edge-label, .zoom-controls, .fit-control { transition:background-color 220ms var(--ease-out), border-color 220ms var(--ease-out), color 180ms ease; }
 
 /* Large surfaces only: screenshot cards, the enlarged card and the compact branch menu.
    Pills (zoom, fit, branch chips, ghost buttons) stay round, as in Offloop. */

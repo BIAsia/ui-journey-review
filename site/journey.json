@@ -2,7 +2,9 @@
   "schemaVersion": 2,
   "id": "ui-journey-review",
   "title": "UI Journey Review",
-  "subtitle": "Show what your agent built as a user flow",
+  "subtitle": "Stop reviewing AI diffs. Review the real flow.",
+  "install": "npx skills add BIAsia/ui-journey-review --skill ui-journey-review",
+  "repo": "https://github.com/BIAsia/ui-journey-review",
   "platform": "desktop-web",
   "screens": {
     "canvas-fit": {
@@ -577,271 +579,132 @@
     }
   },
   "graph": {
-    "width": 2400,
-    "height": 2464,
+    "width": 2740,
+    "height": 690,
     "nodes": [
       {
-        "id": "intro",
-        "kind": "note",
+        "id": "start",
+        "kind": "text",
         "x": 80,
-        "y": 120,
-        "width": 400,
-        "title": "UI Journey Review",
-        "body": [
-          "Product reviews have long been read as a user journey: screens joined by the actions between them, with branches and errors. This library keeps that familiar form, but fills it with what was actually built: real screenshots in both themes, failures and retries, and a note of anything not verified.",
-          "This site is itself a journey. Drag to pan, pinch or Ctrl/⌘ + scroll to zoom, and click any screenshot."
-        ],
-        "links": [
-          {
-            "label": "The skill",
-            "href": "?node=skill"
-          },
-          {
-            "label": "How to use",
-            "href": "?node=install"
-          },
-          {
-            "label": "Every viewer state",
-            "href": "?node=states"
-          },
-          {
-            "label": "Open a screenshot",
-            "href": "?detail=canvas"
-          },
-          {
-            "label": "GitHub",
-            "href": "https://github.com/BIAsia/ui-journey-review"
-          }
-        ]
+        "y": 306,
+        "width": 240,
+        "title": "Your agent shipped UI",
+        "state": "Diffs prove it compiles, not what users see"
+      },
+      {
+        "id": "verify",
+        "kind": "decision",
+        "x": 440,
+        "y": 320,
+        "width": 180,
+        "title": "Real captures,\nboth themes?"
+      },
+      {
+        "id": "rejected",
+        "kind": "text",
+        "x": 420,
+        "y": 506,
+        "width": 220,
+        "title": "Build stops",
+        "state": "Unverified claims never ship"
       },
       {
         "id": "canvas",
         "kind": "screen",
         "screen": "canvas-fit",
-        "x": 600,
-        "y": 120,
+        "x": 740,
+        "y": 150,
         "width": 440,
-        "title": "One canvas for the whole flow",
-        "state": "Real captures, joined by the actions between them"
+        "title": "One canvas, real pixels",
+        "state": "Drag, flick, pinch, or press ⌘K — you are inside it"
       },
       {
         "id": "detail",
         "kind": "screen",
         "screen": "detail-actions",
-        "x": 1160,
-        "y": 120,
+        "x": 1300,
+        "y": 150,
         "width": 440,
-        "title": "Every screenshot opens full size",
-        "state": "Step through every screen with Prev and Next"
-      },
-      {
-        "id": "skill",
-        "kind": "note",
-        "x": 80,
-        "y": 608,
-        "width": 400,
-        "title": "The skill",
-        "body": [
-          "An agent skill that turns a finished feature into a reviewable journey. It only reads the product; publishing the result is a separate step."
-        ],
-        "links": [
-          {
-            "label": "SKILL.md",
-            "href": "https://github.com/BIAsia/ui-journey-review/blob/main/skills/ui-journey-review/SKILL.md"
-          },
-          {
-            "label": "Capture guide",
-            "href": "https://github.com/BIAsia/ui-journey-review/blob/main/skills/ui-journey-review/references/capture-and-review.md"
-          }
-        ]
-      },
-      {
-        "id": "scope",
-        "kind": "text",
-        "x": 600,
-        "y": 638,
-        "width": 220,
-        "title": "Scope",
-        "state": "Task, entry point, revision"
-      },
-      {
-        "id": "map",
-        "kind": "text",
-        "x": 930,
-        "y": 638,
-        "width": 220,
-        "title": "Map",
-        "state": "Shortest path, then real branches"
-      },
-      {
-        "id": "capture",
-        "kind": "text",
-        "x": 1260,
-        "y": 638,
-        "width": 220,
-        "title": "Capture",
-        "state": "Real UI, both themes, provenance"
-      },
-      {
-        "id": "assemble",
-        "kind": "text",
-        "x": 1590,
-        "y": 638,
-        "width": 220,
-        "title": "Build",
-        "state": "journey.json, then build.py"
-      },
-      {
-        "id": "inspect",
-        "kind": "text",
-        "x": 1920,
-        "y": 638,
-        "width": 220,
-        "title": "Inspect",
-        "state": "Walk every path, list the gaps"
-      },
-      {
-        "id": "agent",
-        "kind": "text",
-        "x": 80,
-        "y": 1104,
-        "width": 240,
-        "title": "Your agent, with the skill",
-        "state": "journey.json · captures · REVIEW.md"
-      },
-      {
-        "id": "valid",
-        "kind": "decision",
-        "x": 420,
-        "y": 1118,
-        "width": 180,
-        "title": "build.py:\nvalid journey?"
-      },
-      {
-        "id": "exported",
-        "kind": "text",
-        "x": 700,
-        "y": 1104,
-        "width": 220,
-        "title": "Static export",
-        "state": "No backend or packages"
-      },
-      {
-        "id": "rejected",
-        "kind": "text",
-        "x": 700,
-        "y": 1306,
-        "width": 220,
-        "title": "Build stops",
-        "state": "Says what is invalid"
+        "title": "Inspect full size",
+        "state": "Spin the wheel on the left, or swipe down to return"
       },
       {
         "id": "outline",
         "kind": "screen",
         "screen": "outline-fit",
-        "x": 1020,
-        "y": 948,
+        "x": 1860,
+        "y": 150,
         "width": 440,
-        "title": "The viewer",
-        "state": "Pan, zoom, branches and deep links in any browser"
+        "title": "Every path, including failure",
+        "state": "Branches stay collapsed until you care"
       },
       {
-        "id": "review",
+        "id": "exported",
         "kind": "text",
-        "x": 1560,
-        "y": 1104,
-        "width": 220,
-        "title": "You review",
-        "state": "Every path, every state"
-      },
-      {
-        "id": "install",
-        "kind": "note",
-        "x": 80,
-        "y": 1549,
-        "width": 440,
-        "title": "Install",
-        "body": [
-          "Or copy skills/ui-journey-review into your agent's skill directory."
-        ],
-        "code": [
-          {
-            "label": "Terminal",
-            "text": "npx skills add BIAsia/ui-journey-review \\\n  --skill ui-journey-review"
-          }
-        ]
-      },
-      {
-        "id": "prompt",
-        "kind": "note",
-        "x": 640,
-        "y": 1549,
-        "width": 460,
-        "title": "Ask your agent",
-        "code": [
-          {
-            "label": "Prompt",
-            "text": "Use $ui-journey-review to show the feature you just built as a user flow.\nInclude the entry point, real screenshots, branches, errors, and retries.\nKeep the review read-only and identify anything you could not verify."
-          }
-        ]
-      },
-      {
-        "id": "build",
-        "kind": "note",
-        "x": 1220,
-        "y": 1549,
-        "width": 500,
-        "title": "Build and preview",
-        "code": [
-          {
-            "label": "Terminal",
-            "text": "python3 skills/ui-journey-review/scripts/build.py \\\n  path/to/journey.json --output dist/review\npython3 -m http.server 43192 --bind localhost \\\n  --directory dist/review"
-          }
-        ]
-      },
-      {
-        "id": "checks",
-        "kind": "note",
-        "x": 1840,
-        "y": 1549,
-        "width": 480,
-        "title": "Run the checks",
-        "code": [
-          {
-            "label": "Terminal",
-            "text": "cd skills/ui-journey-review/scripts\npython3 -m unittest test_build.py\nnode --test test_journey.mjs"
-          }
-        ]
-      },
-      {
-        "id": "states",
-        "kind": "screen",
-        "screen": "canvas-fit",
-        "x": 80,
-        "y": 1984,
-        "width": 440,
-        "title": "Every state the viewer can show",
-        "state": "Expand a set below to see each state, captured from the bundled examples"
+        "x": 2420,
+        "y": 306,
+        "width": 240,
+        "title": "One static folder",
+        "state": "Zero backend, zero packages, share anywhere"
       }
     ],
     "edges": [
       {
-        "from": "intro",
+        "from": "start",
+        "to": "verify",
+        "points": [
+          [
+            332,
+            358
+          ],
+          [
+            428,
+            358
+          ]
+        ],
+        "label": "$ui-journey-review",
+        "labelAt": [
+          380,
+          336
+        ]
+      },
+      {
+        "from": "verify",
+        "to": "rejected",
+        "points": [
+          [
+            530,
+            408
+          ],
+          [
+            530,
+            494
+          ]
+        ],
+        "label": "Mocked or missing",
+        "labelAt": [
+          530,
+          451
+        ],
+        "tone": "error"
+      },
+      {
+        "from": "verify",
         "to": "canvas",
         "points": [
           [
-            492,
-            328
+            632,
+            358
           ],
           [
-            588,
-            328
+            728,
+            358
           ]
         ],
-        "label": "Show what was built",
+        "label": "Verified",
         "labelAt": [
-          540,
-          306
+          680,
+          336
         ]
       },
       {
@@ -849,245 +712,56 @@
         "to": "detail",
         "points": [
           [
-            1052,
-            328
+            1192,
+            358
           ],
           [
-            1148,
-            328
+            1288,
+            358
           ]
         ],
-        "label": "Click a screenshot",
+        "label": "Click any screen",
         "labelAt": [
-          1100,
-          306
+          1240,
+          336
         ]
       },
       {
-        "from": "skill",
-        "to": "scope",
-        "points": [
-          [
-            492,
-            690
-          ],
-          [
-            588,
-            690
-          ]
-        ],
-        "label": "Five steps",
-        "labelAt": [
-          540,
-          668
-        ]
-      },
-      {
-        "from": "scope",
-        "to": "map",
-        "points": [
-          [
-            832,
-            690
-          ],
-          [
-            918,
-            690
-          ]
-        ]
-      },
-      {
-        "from": "map",
-        "to": "capture",
-        "points": [
-          [
-            1162,
-            690
-          ],
-          [
-            1248,
-            690
-          ]
-        ]
-      },
-      {
-        "from": "capture",
-        "to": "assemble",
-        "points": [
-          [
-            1492,
-            690
-          ],
-          [
-            1578,
-            690
-          ]
-        ]
-      },
-      {
-        "from": "assemble",
-        "to": "inspect",
-        "points": [
-          [
-            1822,
-            690
-          ],
-          [
-            1908,
-            690
-          ]
-        ]
-      },
-      {
-        "from": "agent",
-        "to": "valid",
-        "points": [
-          [
-            332,
-            1156
-          ],
-          [
-            408,
-            1156
-          ]
-        ],
-        "label": "Build",
-        "labelAt": [
-          370,
-          1134
-        ]
-      },
-      {
-        "from": "valid",
-        "to": "exported",
-        "points": [
-          [
-            612,
-            1156
-          ],
-          [
-            688,
-            1156
-          ]
-        ],
-        "label": "Yes",
-        "labelAt": [
-          650,
-          1134
-        ]
-      },
-      {
-        "from": "valid",
-        "to": "rejected",
-        "points": [
-          [
-            510,
-            1204
-          ],
-          [
-            510,
-            1357.5
-          ],
-          [
-            688,
-            1357.5
-          ]
-        ],
-        "label": "No",
-        "labelAt": [
-          510,
-          1266
-        ],
-        "tone": "error"
-      },
-      {
-        "from": "exported",
+        "from": "detail",
         "to": "outline",
         "points": [
           [
-            932,
-            1156
+            1752,
+            358
           ],
           [
-            1008,
-            1156
+            1848,
+            358
           ]
         ],
-        "label": "Open",
+        "label": "Branches & errors",
         "labelAt": [
-          970,
-          1134
+          1800,
+          336
         ]
       },
       {
         "from": "outline",
-        "to": "review",
+        "to": "exported",
         "points": [
           [
-            1472,
-            1156
+            2312,
+            358
           ],
           [
-            1548,
-            1156
-          ]
-        ]
-      },
-      {
-        "from": "install",
-        "to": "prompt",
-        "points": [
-          [
-            532,
-            1609
-          ],
-          [
-            628,
-            1609
+            2408,
+            358
           ]
         ],
-        "label": "Then",
+        "label": "build.py",
         "labelAt": [
-          580,
-          1587
-        ]
-      },
-      {
-        "from": "prompt",
-        "to": "build",
-        "points": [
-          [
-            1112,
-            1609
-          ],
-          [
-            1208,
-            1609
-          ]
-        ],
-        "label": "It builds",
-        "labelAt": [
-          1160,
-          1587
-        ]
-      },
-      {
-        "from": "build",
-        "to": "checks",
-        "points": [
-          [
-            1732,
-            1609
-          ],
-          [
-            1828,
-            1609
-          ]
-        ],
-        "label": "Changing it?",
-        "labelAt": [
-          1780,
-          1587
+          2360,
+          336
         ]
       }
     ]
@@ -1095,206 +769,199 @@
   "branches": [
     {
       "id": "canvas-states",
-      "from": "states",
+      "from": "canvas",
       "title": "Canvas states",
-      "action": "Explore canvas states",
+      "action": "Explore canvas & failure states",
       "nodes": [
         {
           "id": "st-hover",
           "kind": "screen",
           "screen": "screen-hover",
-          "x": 640,
-          "y": 1984,
+          "x": 740,
+          "y": 680,
           "width": 440,
           "title": "Pointer over a screenshot",
-          "state": "Its frame darkens; a click opens the detail"
+          "state": "Frame lifts subtly; click morphs into detail"
         },
         {
           "id": "st-branch",
           "kind": "screen",
           "screen": "branch-expanded",
-          "x": 1180,
-          "y": 1984,
+          "x": 1260,
+          "y": 680,
           "width": 440,
           "title": "Branch expanded",
-          "state": "Header adds Collapse; the first new screen takes focus"
-        },
-        {
-          "id": "st-zoom-min",
-          "kind": "screen",
-          "screen": "zoom-min",
-          "x": 1720,
-          "y": 1984,
-          "width": 440,
-          "title": "Zoomed out to 5%",
-          "state": "Zoom out is disabled at the limit"
-        },
-        {
-          "id": "st-failed",
-          "kind": "screen",
-          "screen": "screen-failed",
-          "x": 640,
-          "y": 2468,
-          "width": 440,
-          "title": "Screenshot failed to load",
-          "state": "Click to retry in place"
+          "state": "Header adds Collapse; camera flies to the branch"
         },
         {
           "id": "st-hotspot",
           "kind": "screen",
           "screen": "hotspot-hover",
-          "x": 1180,
-          "y": 2468,
+          "x": 1780,
+          "y": 680,
           "width": 440,
           "title": "Hotspot on a screenshot",
-          "state": "Outlined on hover; expands its branch"
+          "state": "Outlined on hover; expands its branch in place"
+        },
+        {
+          "id": "st-failed",
+          "kind": "screen",
+          "screen": "screen-failed",
+          "x": 740,
+          "y": 1154,
+          "width": 440,
+          "title": "Screenshot failed to load",
+          "state": "Click to retry in place without reloading"
+        },
+        {
+          "id": "st-zoom-min",
+          "kind": "screen",
+          "screen": "zoom-min",
+          "x": 1260,
+          "y": 1154,
+          "width": 440,
+          "title": "Zoomed out to 5%",
+          "state": "Zoom out disables cleanly at the floor"
         },
         {
           "id": "st-zoom-max",
           "kind": "screen",
           "screen": "zoom-max",
-          "x": 1720,
-          "y": 2468,
+          "x": 1780,
+          "y": 1154,
           "width": 440,
-          "title": "Zoomed in to 150%",
-          "state": "Zoom in is disabled at the limit"
+          "title": "Zoomed in to 400%",
+          "state": "Inspect tiny UI details at 4× scale"
         }
       ],
       "edges": [
         {
-          "from": "states",
+          "from": "canvas",
           "to": "st-hover",
           "points": [
             [
-              532,
-              2218
+              960,
+              554
             ],
             [
-              628,
-              2218
+              960,
+              668
             ]
           ],
-          "label": "Each from the opening view",
+          "label": "Canvas states",
           "labelAt": [
-            580,
-            2196
+            960,
+            617
           ]
         }
       ],
       "bounds": {
-        "x": 40,
-        "y": 1924,
-        "width": 2220,
-        "height": 1028
+        "x": 700,
+        "y": 630,
+        "width": 1560,
+        "height": 928
       }
     },
     {
       "id": "layout-states",
-      "from": "states",
-      "title": "Detail and layout states",
-      "action": "Explore detail and layouts",
+      "from": "detail",
+      "title": "Detail & mobile states",
+      "action": "Explore detail & mobile",
       "nodes": [
         {
           "id": "st-detail-first",
           "kind": "screen",
           "screen": "detail-first",
-          "x": 640,
-          "y": 3052,
+          "x": 1300,
+          "y": 1638,
           "width": 440,
           "title": "Detail at the first screen",
-          "state": "Prev is disabled; the outline marks the open screen"
+          "state": "Prev disables; the rotary wheel centres the active node"
         },
         {
           "id": "st-detail-last",
           "kind": "screen",
           "screen": "detail-last",
-          "x": 1180,
-          "y": 3052,
+          "x": 1820,
+          "y": 1638,
           "width": 440,
           "title": "Detail at the last screen",
-          "state": "Next is disabled; branch screens indent under their source"
+          "state": "Next disables; branch screens indent under their source"
         },
         {
           "id": "st-unavailable",
           "kind": "screen",
           "screen": "unavailable",
-          "x": 1720,
-          "y": 3052,
+          "x": 2340,
+          "y": 1638,
           "width": 440,
           "title": "Unreadable journey data",
-          "state": "The viewer says so instead of a blank page; it stays light"
-        },
-        {
-          "id": "st-narrow-more",
-          "kind": "screen",
-          "screen": "narrow-more",
-          "x": 640,
-          "y": 3536,
-          "width": 220,
-          "title": "Narrow window",
-          "state": "Collapse controls move into More"
-        },
-        {
-          "id": "st-narrow-node",
-          "kind": "screen",
-          "screen": "narrow-node",
-          "x": 960,
-          "y": 3536,
-          "width": 220,
-          "title": "Deep link in a narrow window",
-          "state": "?node= fits that screen"
+          "state": "Fails clearly instead of rendering a blank page"
         },
         {
           "id": "st-narrow-detail",
           "kind": "screen",
           "screen": "narrow-detail",
-          "x": 1280,
-          "y": 3536,
+          "x": 1300,
+          "y": 2112,
           "width": 220,
-          "title": "Detail in a narrow window",
-          "state": "The outline hides; Prev and Next stay"
+          "title": "Detail on mobile",
+          "state": "Wheel hides; Prev, Next, and swipe-down stay live"
+        },
+        {
+          "id": "st-narrow-node",
+          "kind": "screen",
+          "screen": "narrow-node",
+          "x": 1620,
+          "y": 2112,
+          "width": 220,
+          "title": "Deep link on mobile",
+          "state": "?node= fits the linked screen cleanly"
+        },
+        {
+          "id": "st-narrow-more",
+          "kind": "screen",
+          "screen": "narrow-more",
+          "x": 1940,
+          "y": 2112,
+          "width": 220,
+          "title": "Narrow header menu",
+          "state": "Branch collapse controls tuck into More"
         }
       ],
       "edges": [
         {
-          "from": "states",
+          "from": "detail",
           "to": "st-detail-first",
           "points": [
             [
-              300,
-              2396
+              1520,
+              554
             ],
             [
-              300,
-              3252
-            ],
-            [
-              316,
-              3268
-            ],
-            [
-              628,
-              3268
+              1520,
+              1626
             ]
           ],
-          "label": "Each from the opening view",
+          "label": "Detail & mobile",
           "labelAt": [
-            440,
-            3246
+            1520,
+            1096
           ]
         }
       ],
       "bounds": {
-        "x": 40,
-        "y": 2992,
-        "width": 2220,
-        "height": 1163
+        "x": 1260,
+        "y": 1588,
+        "width": 1560,
+        "height": 1123
       }
     }
   ],
   "nodeAliases": {
-    "what": "intro",
-    "how-it-works": "agent",
-    "use": "install"
+    "what": "start",
+    "how-it-works": "verify",
+    "use": "exported",
+    "states": "canvas"
   }
 }

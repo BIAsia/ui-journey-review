@@ -183,10 +183,8 @@ before(async () => {
   cpSync(example, source, {recursive:true});
   const journey = JSON.parse(readFileSync(join(source, 'journey.json'), 'utf8'));
   journey.graph.width = 1600; journey.graph.height = 1400;
-  // A note with every part: prose, a labelled command, and each kind of link.
-  journey.graph.nodes.push({id:'explain', kind:'note', title:'How it works', x:60, y:620, width:420,
-    body:['Notes explain the flow.'], code:[{label:'Terminal', text:'python3 build.py journey.json'}],
-    links:[{label:'Locate', href:'?node=zoomed'}, {label:'Detail', href:'?detail=overview'}, {label:'Source', href:'https://example.com/repo'}]});
+  journey.install = 'npx skills add BIAsia/ui-journey-review --skill ui-journey-review';
+  journey.repo = 'https://github.com/BIAsia/ui-journey-review';
   // One capture declared mobile, to cover both card shapes.
   journey.screens.zoom.platform = 'mobile';
   writeFileSync(join(source, 'journey.json'), JSON.stringify(journey));
@@ -360,19 +358,21 @@ describe('journey viewer interactions', {skip}, () => {
     assert.ok(Math.abs(screenAfter[1] - cursor[1]) < 1.5);
   }));
 
-  test('supports middle-mouse and Space+drag panning even over notes and controls', () => withPage('/', async page => {
-    await page.bringIntoView('#node-explain');
-    const noteBody = await page.center('#node-explain .note-body');
+  test('supports middle-mouse and Space+drag panning even over interactive controls', () => withPage('/', async page => {
+    await page.bringIntoView('#node-zoomed .branch-trigger');
+    const branchBtn = await page.center('#node-zoomed .branch-trigger');
     const before = await page.camera();
-    await page.drag(noteBody, [-70, -40], {button:'middle', buttons:4});
+    await page.drag(branchBtn, [-70, -40], {button:'middle', buttons:4});
     const afterMid = await page.camera();
     assert.ok(Math.abs((afterMid.x - before.x) - (-70)) <= 2);
-    const noteBody2 = await page.center('#node-explain .note-body');
+    assert.equal(await page.evaluate(`!!document.querySelector('#node-fit-result')`), false);
+    const branchBtn2 = await page.center('#node-zoomed .branch-trigger');
     await page.send('Input.dispatchKeyEvent', {type:'keyDown', key:' ', code:'Space', windowsVirtualKeyCode:32});
-    await page.drag(noteBody2, [50, 30]);
+    await page.drag(branchBtn2, [50, 30]);
     await page.send('Input.dispatchKeyEvent', {type:'keyUp', key:' ', code:'Space', windowsVirtualKeyCode:32});
     const afterSpace = await page.camera();
     assert.ok(Math.abs((afterSpace.x - afterMid.x) - 50) <= 2);
+    assert.equal(await page.evaluate(`!!document.querySelector('#node-fit-result')`), false);
   }));
 
   test('supports keyboard spatial navigation and respects prefers-reduced-motion', () => withPage('/', {reducedMotion:true}, async page => {
@@ -620,123 +620,13 @@ describe('journey viewer interactions', {skip}, () => {
     assert.equal(await page.evaluate(`document.activeElement === document.querySelector('#node-overview .screen-button')`), true);
   }));
 
-  test('copies a note command, or selects it when the clipboard refuses', () => withPage('/', async page => {
-    const copy = '#node-explain .note-copy';
-    await page.bringIntoView('#node-explain');
+  test('copies the optional header install command and renders the repo link', () => withPage('/', async page => {
     await page.evaluate(`navigator.clipboard.writeText = text => { window.__copied = text; return Promise.resolve(); }`);
-    await page.click(await page.center(copy));
-    await page.waitFor(`document.querySelector('${copy}').textContent === 'Copied'`);
-    assert.equal(await page.evaluate('window.__copied'), 'python3 build.py journey.json');
-    assert.equal(await page.evaluate(`document.querySelector('${copy}').getAttribute('aria-label')`), 'Copy Terminal');
-    await page.evaluate(`navigator.clipboard.writeText = () => Promise.reject(new Error('denied'))`);
-    await page.click(await page.center(copy));
-    await page.waitFor(`document.querySelector('${copy}').textContent === 'Selected'`);
-    assert.equal(await page.evaluate('getSelection().toString()'), 'python3 build.py journey.json');
-    assert.equal(await page.dialogOpen(), false);
-  }));
-
-  test('follows note links in place through the URL owners', () => withPage('/', async page => {
-    await page.evaluate('window.__sameDocument = true');
-    const historyLength = await page.evaluate('history.length');
-    const link = label => `[...document.querySelectorAll('#node-explain .note-link')].find(a => a.textContent === '${label}')`;
-    const clickLink = async label => {
-      await page.bringIntoView('#node-explain');
-      await page.click(await page.evaluate(`(() => { const r = ${link(label)}.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; })()`));
-    };
-    const inView = id => page.evaluate(`(() => { const r = document.querySelector('#node-${id}').getBoundingClientRect(), v = document.querySelector('.journey-viewport').getBoundingClientRect(); return r.left >= v.left - 1 && r.right <= v.right + 1 && r.top >= v.top - 1 && r.bottom <= v.bottom + 1; })()`);
-    assert.deepEqual(await page.evaluate(`[${link('Source')}.target, ${link('Source')}.rel]`), ['_blank', 'noopener noreferrer']);
-    await page.bringIntoView('#node-explain');
-    const before = await page.camera();
-    const readingZoom = await page.zoom();
-    await clickLink('Locate');
-    await page.waitFor(`location.search === '?node=zoomed'`);
-    await page.waitForSettle();
-    assert.equal(await inView('zoomed'), true, 'the linked node is in view');
-    assert.equal(await page.evaluate(`document.activeElement.id`), 'node-zoomed', 'focus moves to the located node');
-    await page.evaluate('history.back()');
-    await page.waitFor(`location.search === ''`);
-    const backCam = await page.waitForSettle();
-    assert.ok(Math.abs(backCam.x - before.x) <= 1 && Math.abs(backCam.y - before.y) <= 1, 'Back returns to the reading position');
-    assert.equal(await page.zoom(), readingZoom);
-    // Following the link already in the URL relocates without another entry.
-    await clickLink('Locate');
-    await page.waitFor(`location.search === '?node=zoomed'`);
-    await page.waitForSettle();
-    const length = await page.evaluate('history.length');
-    await page.wheelPan([450, 350], -300, -200);
-    await clickLink('Locate');
-    await page.waitForSettle();
-    assert.equal(await inView('zoomed'), true, 'the same link locates again');
-    assert.equal(await page.evaluate('history.length'), length);
-    await page.evaluate('history.back()');
-    await page.waitFor(`location.search === ''`);
-    await page.waitForSettle();
-    // A ?detail= link opens the screenshot and gives focus back to the link.
-    await clickLink('Detail');
-    await page.waitFor(`document.querySelector('dialog').open && location.search === '?detail=overview'`);
-    await page.key('Escape', 'Escape', 27);
-    await page.waitFor(`!document.querySelector('dialog').open && location.search === ''`);
-    await sleep(50);
-    assert.equal(await page.evaluate(`document.activeElement === ${link('Detail')}`), true);
-    assert.equal(await page.evaluate('window.__sameDocument === true'), true, 'no link reloaded the page');
-    assert.ok(await page.evaluate('history.length') <= historyLength + 2);
-    await sleep(1100);
-    assert.equal(await page.evaluate('window.__fallbacks'), 0);
-  }));
-
-  test('returns to the saved view past the canvas edge and across an open detail', () => withPage('/?node=overview', async page => {
-    const locate = `[...document.querySelectorAll('#node-explain .note-link')].find(a => a.textContent === 'Locate')`;
-    await page.evaluate(`history.replaceState(null, '', '?node=fit-result')`);
-    await page.evaluate(`dispatchEvent(new PopStateEvent('popstate'))`);
-    const edge = await page.waitForSettle();
-    await page.evaluate(`${locate}.click()`);
-    await page.waitFor(`location.search === '?node=zoomed'`);
-    await page.waitForSettle();
-    await page.evaluate('history.back()');
-    await page.waitFor(`location.search === '?node=fit-result'`);
-    const backEdge = await page.waitForSettle();
-    assert.ok(Math.abs(backEdge.x - edge.x) <= 1 && Math.abs(backEdge.y - edge.y) <= 1);
-    // Two entries back over an open detail land on the first entry's view.
-    await page.wheelPan([450, 350], 80, 120);
-    await sleep(250);
-    const reading = await page.camera();
-    await page.evaluate(`${locate}.click()`);
-    await page.waitFor(`location.search === '?node=zoomed'`);
-    await page.waitForSettle();
-    await page.click(await page.center('#node-zoomed img'));
-    await page.waitFor(`document.querySelector('dialog').open`);
-    await page.evaluate('history.go(-2)');
-    await page.waitFor(`!document.querySelector('dialog').open && location.search === '?node=fit-result'`);
-    const backReading = await page.waitForSettle();
-    assert.ok(Math.abs(backReading.x - reading.x) <= 1 && Math.abs(backReading.y - reading.y) <= 1);
-  }));
-
-  test('keeps a centred canvas centred and follows the reader across Forward', () => withPage('/', {width:1600, height:700}, async page => {
-    const locate = `[...document.querySelectorAll('#node-explain .note-link')].find(a => a.textContent === 'Locate')`;
-    const place = () => page.evaluate(`[Math.round(document.querySelector('.journey-canvas').getBoundingClientRect().left), Math.round(document.querySelector('#node-overview').getBoundingClientRect().left)]`);
-    await page.click(await page.center('.fit-control'));
-    await page.waitForSettle();
-    const fitted = await place();
-    assert.ok(fitted[0] > 0, 'the fitted canvas is centred');
-    await page.evaluate(`${locate}.click()`);
-    await page.waitFor(`location.search === '?node=zoomed'`);
-    await page.waitForSettle();
-    await page.evaluate('history.back()');
-    await page.waitFor(`location.search === ''`);
-    await page.waitForSettle();
-    assert.deepEqual(await place(), fitted);
-    // Move while on the entry, go Forward and Back: the latest view returns.
-    await atFullSize(page);
-    await page.wheelPan([800, 350], 180, 140);
-    await sleep(300);
-    const latest = await page.camera();
-    await page.evaluate('history.forward()');
-    await page.waitFor(`location.search === '?node=zoomed'`);
-    await page.waitForSettle();
-    await page.evaluate('history.back()');
-    await page.waitFor(`location.search === ''`);
-    const backLatest = await page.waitForSettle();
-    assert.ok(Math.abs(backLatest.x - latest.x) <= 1 && Math.abs(backLatest.y - latest.y) <= 1);
+    await page.click(await page.center('.header-install'));
+    await page.waitFor(`document.querySelector('.header-install-status').textContent === 'Copied'`);
+    assert.equal(await page.evaluate('window.__copied'), 'npx skills add BIAsia/ui-journey-review --skill ui-journey-review');
+    assert.deepEqual(await page.evaluate(`(() => { const a = document.querySelector('.header-repo'); return [a.href, a.target, a.rel]; })()`),
+      ['https://github.com/BIAsia/ui-journey-review', '_blank', 'noopener noreferrer']);
   }));
 
   test('locates nodes without shifting a canvas that fits across, and collapsing restores the view', () => withPage('/?node=overview', {width:1700, height:1000}, async page => {
@@ -752,15 +642,6 @@ describe('journey viewer interactions', {skip}, () => {
     await page.evaluate(`document.querySelector('#node-zoomed .branch-trigger').click()`);
     await page.waitForSettle();
     assert.equal(await at(), before);
-  }));
-
-  test('selects text in a note instead of panning', () => withPage('/', async page => {
-    await page.bringIntoView('#node-explain');
-    const start = await page.camera();
-    const [x, y] = await page.evaluate(`(() => { const r = document.querySelector('#node-explain .note-body').getBoundingClientRect(); return [r.left + 2, r.top + r.height / 2]; })()`);
-    await page.drag([x, y], [100, 0]);
-    assert.deepEqual(await page.camera(), start);
-    assert.notEqual(await page.evaluate('getSelection().toString()'), '');
   }));
 
   test('shapes screenshot cards by platform with smooth corners where supported', () => withPage('/', async page => {

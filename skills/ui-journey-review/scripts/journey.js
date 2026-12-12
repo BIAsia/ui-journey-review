@@ -138,7 +138,29 @@
   const overflowToggle = make('summary', {class:'control', 'aria-label':'More actions'}, 'More');
   const branchControls = make('div', {class:'branch-controls smooth-corners'});
   overflow.append(overflowToggle);
-  headerActions.append(branchControls, overflow, themeSwitch());
+  const installButton = data.install ? (() => {
+    const status = make('span', {class:'header-install-status'}, 'Copy');
+    const swapLabel = text => {
+      if (reducedMotion.matches) { status.textContent = text; return; }
+      status.classList.add('is-swapping');
+      status.textContent = text;
+      requestAnimationFrame(() => status.classList.remove('is-swapping'));
+    };
+    const button = make('button', {class:'control header-install', type:'button', 'aria-label':`Copy install command: ${data.install}`, title:data.install, onClick:async () => {
+      clearTimeout(button.timer);
+      let label = 'Copied';
+      try { await navigator.clipboard.writeText(data.install); }
+      catch { label = 'Copy failed'; }
+      swapLabel(label);
+      announcement.textContent = `${label} install command`;
+      button.timer = setTimeout(() => swapLabel('Copy'), 1600);
+    }}, make('span', {class:'header-install-cmd'}, data.install), status);
+    return button;
+  })() : null;
+  const repoLink = data.repo && /^https:\/\/\S+$/.test(data.repo)
+    ? make('a', {class:'control header-repo', href:data.repo, target:'_blank', rel:'noopener noreferrer'}, 'GitHub ↗')
+    : null;
+  headerActions.append(branchControls, overflow, installButton, repoLink, themeSwitch());
   const header = make('header', {class:'journey-header'}, make('div', {class:'journey-title'}, make('h1', {}, data.title), data.subtitle ? make('span', {}, data.subtitle) : null), headerActions);
   const minimapCanvas = make('canvas', {'aria-hidden':'true'});
   const minimap = make('div', {class:'canvas-minimap is-hidden', role:'region', 'aria-label':'Canvas minimap. Click or drag to navigate.'}, minimapCanvas);
@@ -604,14 +626,6 @@
   // ---------------------------------------------------------------------------
   // Camera Commit, Physics Step & Geodesic Flight
   // ---------------------------------------------------------------------------
-  let viewSaveTimer;
-  function scheduleViewSave(immediate = false) {
-    if (dialog.open || !history.state?.journeyView) return;
-    clearTimeout(viewSaveTimer);
-    if (immediate) { saveView(); return; }
-    viewSaveTimer = setTimeout(() => { if (!dialog.open && history.state?.journeyView) saveView(); }, 180);
-  }
-
   // Single-property GPU commit; snaps to device pixel grid only at rest.
   function commitCamera(snap = false) {
     let x = cam.x, y = cam.y;
@@ -628,7 +642,6 @@
     if (outDisabled !== lastZoomOutDisabled) { zoomOut.disabled = outDisabled; lastZoomOutDisabled = outDisabled; }
     if (inDisabled !== lastZoomInDisabled) { zoomIn.disabled = inDisabled; lastZoomInDisabled = inDisabled; }
     drawMinimap();
-    scheduleViewSave(snap);
   }
 
   // ---------------------------------------------------------------------------
@@ -667,7 +680,7 @@
     // Nodes footprint.
     for (const node of view.nodes) {
       const nw = (node.width || 160) * s;
-      let nh = (node.kind === 'screen' ? (node.width || 160) * 0.65 : node.kind === 'note' ? 140 : 68) * s;
+      let nh = (node.kind === 'screen' ? (node.width || 160) * 0.65 : 68) * s;
       if (node.kind === 'screen') {
         const sc = data.screens[node.screen];
         const v = sc && variantFor(sc);
@@ -735,7 +748,7 @@
   // ---------------------------------------------------------------------------
   // Spatial Quick-Jump Command Palette (Cmd/Ctrl+K or /)
   // ---------------------------------------------------------------------------
-  const paletteInput = make('input', {class:'palette-input', type:'text', placeholder:'Jump to screen, note, branch, or action…', 'aria-label':'Search journey nodes and actions', autocomplete:'off', spellcheck:'false'});
+  const paletteInput = make('input', {class:'palette-input', type:'text', placeholder:'Jump to screen, branch, or action…', 'aria-label':'Search journey nodes and actions', autocomplete:'off', spellcheck:'false'});
   const paletteList = make('ul', {class:'palette-list', role:'listbox'});
   const paletteCard = make('div', {class:'palette-card'},
     make('div', {class:'palette-input-row'}, paletteInput, make('span', {class:'palette-hint', 'aria-hidden':'true'}, 'ESC')),
@@ -749,7 +762,7 @@
     const entries = [];
     const mainNodes = data.graph.nodes;
     for (const node of mainNodes) {
-      entries.push({kind:node.kind, label:node.title, meta:node.kind === 'screen' ? 'Screen' : node.kind === 'note' ? 'Note' : node.kind === 'decision' ? 'Decision' : 'Step', node});
+      entries.push({kind:node.kind, label:node.title, meta:node.kind === 'screen' ? 'Screen' : node.kind === 'decision' ? 'Decision' : 'Step', node});
     }
     for (const branch of (data.branches || [])) {
       for (const node of branch.nodes) {
@@ -762,6 +775,7 @@
       {kind:'action', label:`Switch to ${theme === 'light' ? 'Dark' : 'Light'} mode`, meta:'Theme', run:() => setTheme(theme === 'light' ? 'dark' : 'light', {animate:true})},
       {kind:'action', label:`${minimapUserHidden ? 'Show' : 'Hide'} minimap`, meta:'M', run:() => { minimapUserHidden = !minimapUserHidden; drawMinimap(); }},
     );
+    if (installButton) entries.push({kind:'action', label:'Copy install command', meta:'CLI', run:() => installButton.click()});
     return entries;
   }
 
@@ -1427,11 +1441,6 @@
       } else if (node.kind === 'decision') {
         wrapper.classList.add('decision');
         wrapper.append(svg('svg', {class:'decision-outline', viewBox:'0 0 160 76', preserveAspectRatio:'none', 'aria-hidden':'true'}, svg('polygon', {points:'14,1 146,1 159,38 146,75 14,75 1,38'})), make('span', {}, node.title));
-      } else if (node.kind === 'note') {
-        wrapper.classList.add('note-node');
-        wrapper.append(make('h2', {class:'note-title'}, node.title), ...(node.body || []).map(text => make('p', {class:'note-body'}, text)),
-          ...(node.code || []).map(noteSnippet));
-        if (node.links?.length) wrapper.append(make('nav', {class:'note-links', 'aria-label':`${node.title}: links`}, ...node.links.map(noteLink)));
       } else {
         wrapper.classList.add('text-node'); wrapper.append(make('strong', {}, node.title));
         if (node.state) wrapper.append(make('small', {}, node.state));
@@ -1462,62 +1471,6 @@
     commitCamera(true);
     announcement.textContent = `${data.title}, complete user journey, ${view.nodes.filter(node => node.kind === 'screen').length} screen states`;
   }
-  // A note's command copies in one click with a subtle blur-masked label swap.
-  function noteSnippet(block) {
-    const code = make('code', {}, block.text);
-    const status = make('span', {class:'note-copy-label'}, 'Copy');
-    const swapLabel = text => {
-      if (reducedMotion.matches) { status.textContent = text; return; }
-      status.classList.add('is-swapping');
-      status.textContent = text;
-      requestAnimationFrame(() => status.classList.remove('is-swapping'));
-    };
-    const copy = make('button', {class:'control note-copy', type:'button', 'aria-label':`Copy ${block.label || 'command'}`, onClick:async () => {
-      clearTimeout(copy.timer);
-      let label;
-      try { await navigator.clipboard.writeText(block.text); label = 'Copied'; }
-      catch { getSelection().selectAllChildren(code); label = 'Selected'; }
-      swapLabel(label);
-      announcement.textContent = `${label} ${block.label || 'command'}`;
-      copy.timer = setTimeout(() => swapLabel('Copy'), 1600);
-    }}, status);
-    return make('figure', {class:'note-snippet'}, make('figcaption', {}, make('span', {}, block.label || ''), copy), make('pre', {}, code));
-  }
-  function noteLink({label, href}) {
-    if (/^https:\/\/\S+$/.test(href)) return make('a', {class:'note-link', href, target:'_blank', rel:'noopener noreferrer'}, label);
-    const local = /^\?(node|detail)=([A-Za-z][A-Za-z0-9_-]*)$/.exec(href);
-    if (!local) return make('span', {class:'note-link'}, label);
-    const link = make('a', {class:'note-link', href}, label);
-    link.addEventListener('click', event => {
-      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      if (local[1] === 'node') { followNode(local[2]); return; }
-      const node = resolveNode(local[2]);
-      if (node?.kind === 'screen') openScreen(node, link.isConnected ? link : triggerFor(node));
-    });
-    return link;
-  }
-  function followNode(id) {
-    if (!dialog.open) finishDetail({animate:false});
-    if (awaitingPop) { queuedOpen = () => followNode(id); return; }
-    const leaving = new URLSearchParams(location.search).get('node') !== id;
-    if (leaving) saveView();
-    const node = resolveNode(id);
-    if (!node) return;
-    if (leaving) {
-      const url = new URL(location.href);
-      url.search = new URLSearchParams({node:id}).toString();
-      try { history.pushState(null, '', url); locatedID = id; } catch {}
-    }
-    locateNode(node, {animate:true});
-    document.getElementById(`node-${node.id}`)?.focus({preventScroll:true});
-  }
-  function saveView() {
-    const saved = history.state?.journeyView;
-    const x = Math.round(cam.x * 100) / 100, y = Math.round(cam.y * 100) / 100;
-    if (saved && saved.scale === cam.scale && saved.x === x && saved.y === y && saved.fitting === fitting) return;
-    try { history.replaceState({...history.state, journeyView:{scale:cam.scale, x, y, fitting}}, ''); } catch {}
-  }
   function resolveNode(id) {
     const targetID = data.nodeAliases?.[id] || id;
     if (!targetID) return null;
@@ -1541,12 +1494,7 @@
     if (!target) closeDetail({restore:!relocate, animate:!relocate});
     if (relocate) {
       locatedID = nodeID;
-      const saved = !initial && history.state?.journeyView;
-      if (saved) {
-        fitting = !!saved.fitting;
-        if (fitting) fitCanvas({animate:true});
-        else flyTo(saved.x ?? 0, saved.y ?? 0, saved.scale ?? 1, {animate:true});
-      } else locateNode(nodeID ? resolveNode(nodeID) : target, {animate:!initial});
+      locateNode(nodeID ? resolveNode(nodeID) : target, {animate:!initial});
     }
     if (!target) {
       if (params.has('detail')) history.replaceState(history.state, '', detailURL(null));
@@ -1597,7 +1545,8 @@
     const newest = samples[samples.length - 1];
     if (now - newest.t > 85) return [0, 0];
     const totalDt = newest.t - samples[0].t;
-    if (totalDt < 16) return [0, 0];
+    const totalDist = Math.hypot(newest.x - samples[0].x, newest.y - samples[0].y);
+    if (totalDt < 16 || totalDist < 36) return [0, 0];
     let vx = 0, vy = 0, hasInit = false;
     for (let i = 1; i < samples.length; i++) {
       const dt = samples[i].t - samples[i - 1].t;
@@ -1684,9 +1633,6 @@
     if (isMouse && event.button !== 0 && event.button !== 1) return;
     const control = event.target.closest('button, a, input, select, textarea, summary');
     if (!forcePan && control && !control.matches('.screen-button')) {
-      if (event.pointerType !== 'touch' || pointers.size === 0) return;
-    }
-    if (!forcePan && event.target.closest('.note-node')) {
       if (event.pointerType !== 'touch' || pointers.size === 0) return;
     }
     if (forcePan) event.preventDefault();
