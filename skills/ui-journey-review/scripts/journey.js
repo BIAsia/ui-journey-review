@@ -203,10 +203,12 @@
     scrollStage(Math.max(0, (bounds.x + bounds.width / 2) * scale - viewport.clientWidth / 2),
       Math.max(0, (bounds.y + bounds.height / 2) * scale - viewport.clientHeight / 2));
   }
-  // The stage grows past the canvas when a view sits near its right or bottom edge.
+  // The stage grows past the canvas only when a view sits beyond its right or
+  // bottom edge; otherwise it keeps the scaled size, so a narrow canvas stays centred.
   function scrollStage(left, top) {
-    stage.style.width = `${Math.max(view.width * scale, left + viewport.clientWidth)}px`;
-    stage.style.height = `${Math.max(view.height * scale, top + viewport.clientHeight)}px`;
+    const width = view.width * scale, height = view.height * scale;
+    if (left > Math.max(0, width - viewport.clientWidth)) stage.style.width = `${left + viewport.clientWidth}px`;
+    if (top > Math.max(0, height - viewport.clientHeight)) stage.style.height = `${top + viewport.clientHeight}px`;
     viewport.scrollLeft = left; viewport.scrollTop = top;
   }
   function toggleBranch(branch, show = !expanded.has(branch.id)) {
@@ -484,8 +486,12 @@
     locateNode(node);
     document.getElementById(`node-${node.id}`)?.focus({preventScroll:true});
   }
+  // Saves are skipped when nothing moved, and a refused write (Safari limits
+  // history calls) never blocks the navigation that follows.
   function saveView() {
-    history.replaceState({...history.state, journeyView:{scale, left:viewport.scrollLeft, top:viewport.scrollTop}}, '');
+    const saved = history.state?.journeyView, left = viewport.scrollLeft, top = viewport.scrollTop;
+    if (saved && saved.scale === scale && saved.left === left && saved.top === top) return;
+    try { history.replaceState({...history.state, journeyView:{scale, left, top}}, ''); } catch {}
   }
   // An entry a link left keeps following the reader, so Back after Forward returns
   // to where they last were, not to where they first followed the link.

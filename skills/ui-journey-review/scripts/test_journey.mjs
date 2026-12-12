@@ -519,6 +519,30 @@ describe('journey viewer interactions', {skip}, () => {
     assert.deepEqual(await page.scroll(), reading);
   }));
 
+  test('keeps a centred canvas centred and follows the reader across Forward', () => withPage('/', {width:1600, height:700}, async page => {
+    const locate = `[...document.querySelectorAll('#node-explain .note-link')].find(a => a.textContent === 'Locate')`;
+    const place = () => page.evaluate(`[document.querySelector('.journey-stage').offsetLeft, Math.round(document.querySelector('#node-overview').getBoundingClientRect().left)]`);
+    const fitted = await place();
+    assert.ok(fitted[0] > 0, 'the fitted canvas is centred');
+    await page.evaluate(`${locate}.click()`);
+    await page.waitFor(`location.search === '?node=zoomed'`);
+    await page.evaluate('history.back()');
+    await page.waitFor(`location.search === ''`);
+    await sleep(50);
+    assert.deepEqual(await place(), fitted);
+    // Move while on the entry, go Forward and Back: the latest view returns.
+    await atFullSize(page);
+    await page.setScroll(300, 250);
+    await sleep(300);
+    const latest = await page.scroll();
+    await page.evaluate('history.forward()');
+    await page.waitFor(`location.search === '?node=zoomed'`);
+    await page.evaluate('history.back()');
+    await page.waitFor(`location.search === ''`);
+    await sleep(50);
+    assert.deepEqual(await page.scroll(), latest);
+  }));
+
   test('selects text in a note instead of panning', () => withPage('/', async page => {
     await atFullSize(page);
     await page.evaluate(`document.querySelector('#node-explain').scrollIntoView({block:'center', inline:'center'})`);
