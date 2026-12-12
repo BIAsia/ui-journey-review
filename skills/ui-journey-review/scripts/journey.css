@@ -109,8 +109,10 @@ button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible,
 .dialog-image { --s:var(--detail-scale, 1); box-sizing:content-box; max-width:100%; overflow:auto; overscroll-behavior:contain; background:var(--bg); border:calc(.5px * var(--s)) solid var(--border-subtle); border-radius:calc(var(--radius-screen) * var(--s)); box-shadow:0 calc(4px * var(--s)) calc(4px * var(--s)) rgb(0 0 0 / .01),0 calc(4px * var(--s)) calc(12px * var(--s)) rgb(0 0 0 / .02); }
 .image-dialog img { display:block; width:auto; height:auto; max-width:calc(100vw - 528px); max-height:calc(100dvh - 140px); }
 /* Prev and Next keep their places: the middle column is as wide as the widest set of branch actions. */
-.detail-bar { position:absolute; left:50%; bottom:24px; transform:translateX(-50%); display:grid; grid-template-columns:auto var(--actions-width, 0px) auto; align-items:center; justify-content:space-between; column-gap:24px; min-width:200px; }
-.detail-bar .dialog-actions { grid-column:2; display:flex; justify-content:center; gap:8px; }
+.detail-bar { position:absolute; left:50%; bottom:24px; transform:translateX(-50%); display:grid; grid-template-columns:auto var(--actions-width, 0px) auto; grid-template-rows:36px; height:36px; align-items:center; justify-content:space-between; column-gap:24px; min-width:200px; }
+.detail-bar .dialog-actions { grid-column:2; display:flex; justify-content:center; align-items:center; gap:8px; height:36px; }
+/* The bar is one 36px row whatever the font metrics, so chips never push Prev and Next. */
+.detail-bar .branch-trigger { white-space:nowrap; max-height:36px; }
 .detail-bar > .detail-step:last-child { grid-column:3; }
 .detail-step { color:var(--text-secondary); padding:6px 8px; }
 .detail-step-icon { display:grid; place-items:center; width:20px; height:20px; opacity:.67; }
