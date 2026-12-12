@@ -51,6 +51,6 @@ Branch nodes use global canvas coordinates. Branch edges can reference their own
 
 ## Output and limits
 
-Export includes `index.html`, `journey-data.js`, `journey.js`, `journey.css`, referenced images, and `build-manifest.json`. The manifest records input/runtime hashes and the number of distinct copied asset paths. Serve the entire directory together. No backend, analytics, CDN assets, or dependency installation is required.
+Export includes `index.html`, `journey-data.js`, `journey.js`, `journey.css`, referenced images, and `build-manifest.json`. The manifest records input/runtime hashes and the number of distinct copied asset paths. Serve the entire directory together. No backend, analytics, or dependency installation is required. The only remote requests are the typefaces (Inter and Mona Sans) from Google Fonts, which see the viewer's IP address and page origin; offline or when blocked, the viewer renders with system fonts. Note this when a review contains private captures.
 
 Use only trusted, locally authored JSON and dedicated output folders without symlinks. This CLI is not a hardened service for untrusted uploads. Files already in an output folder are not pruned; create a fresh directory before publishing so older assets cannot leak into a new review.

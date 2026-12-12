@@ -56,10 +56,10 @@
   document.title = data.title;
   // Typefaces from the design; inserted by script so a slow or offline network never blocks rendering.
   document.head.append(make('link', {rel:'stylesheet', href:'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Mona+Sans:wght@400;500&display=swap'}));
-  const zoomOut = make('button', {class:'zoom-step', type:'button', 'aria-label':'Zoom out'}, icon('minus'));
-  const zoomIn = make('button', {class:'zoom-step', type:'button', 'aria-label':'Zoom in'}, icon('plus'));
   // The pill shows only "Zoom"; the current scale stays available to assistive technology.
-  const zoomValue = make('span', {class:'sr-only zoom-value'}, '100%');
+  const zoomValue = make('span', {class:'sr-only zoom-value', id:'zoom-value'}, '100%');
+  const zoomOut = make('button', {class:'zoom-step', type:'button', 'aria-label':'Zoom out', title:'Zoom out', 'aria-describedby':'zoom-value'}, icon('minus'));
+  const zoomIn = make('button', {class:'zoom-step', type:'button', 'aria-label':'Zoom in', title:'Zoom in', 'aria-describedby':'zoom-value'}, icon('plus'));
   const fit = make('button', {class:'fit-control', type:'button', 'aria-label':'Fit to screen', title:'Fit to screen'}, icon('expand'));
   const viewport = make('section', {class:'journey-viewport', tabindex:'0', 'aria-label':'User journey canvas. Drag or scroll to explore.'});
   const stage = make('div', {class:'journey-stage'});
@@ -75,7 +75,7 @@
   // Light / Dark as two pressed-state buttons; the header and the detail each get one.
   function themeSwitch() {
     const option = (value, label, iconName) => {
-      const button = make('button', {class:'control theme-option', type:'button', 'aria-pressed':String(theme === value), onClick:() => setTheme(value)}, icon(iconName), label);
+      const button = make('button', {class:'control theme-option', type:'button', 'aria-pressed':String(theme === value), onClick:() => { if (theme !== value) setTheme(value); }}, icon(iconName), make('span', {class:'theme-label'}, label));
       themeButtons.push({button, value});
       return button;
     };

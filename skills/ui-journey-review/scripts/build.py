@@ -11,7 +11,7 @@ from xml.dom import minidom
 
 RUNTIME = Path(__file__).resolve().parent
 # journey.js loads the design's typefaces from Google Fonts without blocking the first paint;
-# offline, the viewer keeps its system font fallback. These are the only remote origins.
+# offline, the viewer keeps its system font fallback. test_build.py keeps these the only remote origins.
 FONT_ORIGINS = ('https://fonts.googleapis.com', 'https://fonts.gstatic.com')
 
 

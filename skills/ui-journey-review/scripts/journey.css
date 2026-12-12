@@ -41,7 +41,6 @@ button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible,
 .canvas-region { position:relative; display:flex; flex:1; min-height:0; }
 .control { display:inline-flex; align-items:center; justify-content:center; gap:4px; min-width:36px; min-height:36px; padding:6px 10px; color:var(--fg); background:none; border:0; border-radius:var(--radius-xs); font:500 12px/normal var(--font-display); font-feature-settings:"ss05"; letter-spacing:.01em; white-space:nowrap; }
 .control:hover { background:var(--button-bg-secondary); }
-.control:disabled { opacity:.35; cursor:default; }
 /* Light / Dark: the inactive option recedes; only the active sun is coloured. */
 .theme-switch { display:flex; align-items:center; }
 .theme-option[aria-pressed="false"] { opacity:.4; }
@@ -54,6 +53,8 @@ button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible,
 .zoom-controls { gap:4px; padding:0 8px; }
 .zoom-step { display:grid; place-items:center; width:20px; height:36px; padding:0; color:var(--fg); background:none; border:0; opacity:.4; }
 .zoom-step:hover { opacity:.8; }
+/* Dimmed controls must not dim their focus ring. */
+.zoom-step:focus-visible,.theme-option:focus-visible { opacity:1; }
 .zoom-step:disabled { opacity:.15; cursor:default; }
 .zoom-label { font:500 12px/normal var(--font-display); font-feature-settings:"ss05"; letter-spacing:.01em; color:var(--text-secondary); }
 .fit-control { justify-content:center; width:37px; padding:0; color:var(--text-secondary); }
@@ -100,6 +101,10 @@ button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible,
  .journey-title h1 { flex-shrink:0; }
  .header-overflow:not([hidden]) { display:block; }
  .canvas-controls { right:12px; bottom:12px; }
+ .zoom-step { height:40px; }
+ /* The detail header keeps title, theme and Close on one line: theme options show icons only. */
+ .image-dialog .theme-label { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; }
+ .image-dialog .theme-option { padding:6px 8px; }
  .control { min-width:36px; min-height:40px; padding:6px 8px; }
 }
 

@@ -115,7 +115,9 @@ async function openPage(path = '/', {width = 900, height = 700} = {}) {
   await send('Page.enable');
   // The viewer's only remote requests are web fonts; keep the suite offline and deterministic.
   await send('Network.enable');
-  await send('Network.setBlockedURLs', {urls:['*://fonts.googleapis.com/*', '*://fonts.gstatic.com/*']});
+  const fonts = ['fonts.googleapis.com', 'fonts.gstatic.com'];
+  await send('Network.setBlockedURLs', {urlPatterns:fonts.map(host => ({urlPattern:`*://${host}/*`, block:true}))})
+    .catch(() => send('Network.setBlockedURLs', {urls:fonts.map(host => `*://${host}/*`)}));
   await send('Emulation.setDeviceMetricsOverride', {width, height, deviceScaleFactor:1, mobile:false});
   await send('Page.addScriptToEvaluateOnNewDocument', {source:INSTRUMENT});
   await page.load(path);
@@ -367,6 +369,28 @@ describe('journey viewer interactions', {skip}, () => {
     assert.equal(await page.dialogOpen(), false);
     await page.waitFor(`document.querySelector('dialog').open`, 'the guard to reopen', 2500);
     assert.equal(await page.evaluate('window.__fallbacks'), 1);
+  }));
+
+  test('drives the floating controls, both theme switches and a branch chip', () => withPage('/', async page => {
+    // The font stylesheet stays blocked, so the suite never depends on the network.
+    assert.equal(await page.evaluate(`!!document.querySelector('link[href^="https://fonts.googleapis.com/"]') && [...document.fonts].some(face => face.family.includes('Mona Sans'))`), false);
+    const fitted = await page.zoom();
+    await page.click(await page.center('.zoom-step[aria-label="Zoom in"]'));
+    assert.equal(await page.zoom(), `${parseInt(fitted) + 10}%`);
+    await page.click(await page.center('.zoom-step[aria-label="Zoom out"]'));
+    assert.equal(await page.zoom(), fitted);
+    await page.click(await page.center('.zoom-step[aria-label="Zoom in"]'));
+    await page.click(await page.center('.fit-control'));
+    assert.equal(await page.zoom(), fitted);
+    const pressed = () => page.evaluate(`[document.documentElement.dataset.theme, ...[...document.querySelectorAll('.theme-option')].map(button => button.getAttribute('aria-pressed'))].join(' ')`);
+    assert.equal(await pressed(), 'light true false true false');
+    await page.click(await page.center('.journey-header .theme-option:last-child'));
+    assert.equal(await pressed(), 'dark false true false true');
+    const chip = '#node-zoomed .branch-trigger';
+    await page.evaluate(`document.querySelector('${chip}').scrollIntoView({block:'center', inline:'center'})`);
+    await page.click(await page.center(chip));
+    assert.equal(await page.evaluate(`document.querySelector('${chip}').getAttribute('aria-expanded')`), 'true');
+    await page.evaluate(`localStorage.removeItem('journey-theme')`);
   }));
 
   test('zooms around the canvas centre for gestures without a pointer position', () => withPage('/', async page => {

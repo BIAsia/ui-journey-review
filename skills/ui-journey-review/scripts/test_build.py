@@ -1,6 +1,7 @@
 """Contract coverage run by the repository's affected-path CI job."""
 import copy
 import json
+import re
 from pathlib import Path
 import tempfile
 import unittest
@@ -58,6 +59,16 @@ class JourneyBuildTests(unittest.TestCase):
                         self.assertTrue((output / name).is_file())
             self.assertNotIn('@import', (output / 'journey.css').read_text())
             self.assertEqual(len(list((output / 'assets').iterdir())), 4)
+
+    def test_runtime_contacts_only_the_font_origins(self):
+        runtime = Path(__file__).parent
+        source = (runtime / 'journey.js').read_text() + (runtime / 'journey.css').read_text()
+        urls = re.findall(r"""https?://[^\s'"`)]+""", source)
+        self.assertTrue(urls)
+        for url in urls:
+            if url == 'http://www.w3.org/2000/svg':
+                continue
+            self.assertTrue(url.startswith(FONT_ORIGINS), url)
 
     def test_missing_dark_capture_is_rejected(self):
         del self.data['screens']['zoom']['variants']['dark']
