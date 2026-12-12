@@ -66,9 +66,9 @@
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
   document.title = data.title;
-  // Load Google Fonts completely off the critical path via media="print" swap so
-  // slow/blocked networks never stall load or spin the browser loading indicator.
-  const fontLink = make('link', {rel:'stylesheet', media:'print', href:'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Mona+Sans:wght@400;500&display=swap'});
+  // Load true variable font ranges (Inter with opsz+wght, Mona Sans with wght) off the
+  // critical path via media="print" swap so slow/blocked networks never stall load.
+  const fontLink = make('link', {rel:'stylesheet', media:'print', href:'https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..600&family=Mona+Sans:wght@400..600&display=swap'});
   fontLink.addEventListener('load', () => { fontLink.media = 'all'; });
   document.head.append(fontLink);
   // The pill shows only "Zoom"; the current scale stays available to assistive technology.
