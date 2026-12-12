@@ -183,7 +183,7 @@ before(async () => {
   cpSync(example, source, {recursive:true});
   const journey = JSON.parse(readFileSync(join(source, 'journey.json'), 'utf8'));
   journey.graph.width = 1600; journey.graph.height = 1400;
-  journey.install = 'npx skills add BIAsia/ui-journey-review --skill ui-journey-review';
+  journey.install = 'npx skills add BIAsia/ui-journey-review';
   journey.repo = 'https://github.com/BIAsia/ui-journey-review';
   // One capture declared mobile, to cover both card shapes.
   journey.screens.zoom.platform = 'mobile';
@@ -640,7 +640,7 @@ describe('journey viewer interactions', {skip}, () => {
     await page.evaluate(`navigator.clipboard.writeText = text => { window.__copied = text; return Promise.resolve(); }`);
     await page.click(await page.center('.header-install'));
     await page.waitFor(`document.querySelector('.header-install-status').textContent === 'Copied'`);
-    assert.equal(await page.evaluate('window.__copied'), 'npx skills add BIAsia/ui-journey-review --skill ui-journey-review');
+    assert.equal(await page.evaluate('window.__copied'), 'npx skills add BIAsia/ui-journey-review');
     assert.deepEqual(await page.evaluate(`(() => { const a = document.querySelector('.header-repo'); return [a.href, a.target, a.rel]; })()`),
       ['https://github.com/BIAsia/ui-journey-review', '_blank', 'noopener noreferrer']);
   }));
@@ -693,20 +693,31 @@ describe('journey viewer interactions', {skip}, () => {
     })()`);
     assert.equal(btnGeom.stepRadius, btnGeom.chipRadius, 'ghost button radius matches chip radius');
     assert.equal(Math.round(btnGeom.stepHeight), 36, 'detail step keeps 36px row height');
-    // Left outline renders as a 3D rotary wheel centred on the active item.
-    const wheelTransforms = await page.evaluate(`[...document.querySelectorAll('.outline-entry')].map(el => ({
-      transform: el.style.transform,
-      opacity: Number(el.style.opacity),
-    }))`);
-    assert.match(wheelTransforms[0].transform, /rotateX\(0(\.00)?deg\)/);
-    assert.equal(wheelTransforms[0].opacity, 1);
-    assert.match(wheelTransforms[1].transform, /rotateX\(-/);
-    assert.ok(wheelTransforms[1].opacity < 1);
+    // Left outline scrolls smoothly without 3D distortion, with normal pointer cursors and symmetric active spacing.
+    const wheelState = await page.evaluate(`(() => {
+      const entries = [...document.querySelectorAll('.outline-entry')];
+      return {
+        cursor: getComputedStyle(document.querySelector('.detail-outline')).cursor,
+        transforms: entries.map(el => el.style.transform),
+        opacities: entries.map(el => Number(el.style.opacity)),
+      };
+    })()`);
+    assert.equal(wheelState.cursor, 'default', 'outline avoids ns-resize cursor');
+    assert.doesNotMatch(wheelState.transforms[0], /rotateX|scale/, 'no 3D warp on active item');
+    assert.doesNotMatch(wheelState.transforms[1], /rotateX|scale/, 'no 3D warp on neighbour item');
+    assert.equal(wheelState.opacities[0], 1);
+    assert.ok(wheelState.opacities[1] < 1);
     // Wheel-scrolling over the left outline rapidly scrubs to the next screen.
     const wheelCenter = await page.center('.detail-outline');
     await page.wheelPan(wheelCenter, 0, 56);
     await page.waitFor(`location.search === '?detail=zoomed'`, 'wheel scroll to switch screen');
-    await sleep(180);
+    await sleep(220);
+    // Symmetric breathing room both above and below the active item.
+    const gaps = await page.evaluate(`(() => {
+      const r = [...document.querySelectorAll('.outline-entry')].map(el => el.getBoundingClientRect());
+      return {above: r[1].top - r[0].bottom, below: r[2].top - r[1].bottom};
+    })()`);
+    assert.ok(gaps.above >= 10 && gaps.below >= 10 && Math.abs(gaps.above - gaps.below) <= 4, `symmetric gaps: ${JSON.stringify(gaps)}`);
     // ArrowDown steps further to the branch screen; ArrowUp returns.
     await page.key('ArrowDown', 'ArrowDown', 40);
     await page.waitFor(`location.search === '?detail=fit-result'`, 'ArrowDown to advance');
@@ -728,7 +739,7 @@ describe('journey viewer interactions', {skip}, () => {
         const s = getComputedStyle(document.querySelector(sel));
         return {family: s.fontFamily, features: s.fontFeatureSettings};
       });
-      const neutralTokens = ['--bg', '--surface', '--ink'].map(tok => htmlStyle.getPropertyValue(tok).trim());
+      const neutralTokens = ['--bg', '--branch-bg', '--surface', '--ink'].map(tok => htmlStyle.getPropertyValue(tok).trim());
       return {
         fontMedia: link?.media,
         fontHref: link?.href,

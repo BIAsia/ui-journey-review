@@ -3,7 +3,7 @@
   "id": "ui-journey-review",
   "title": "UI Journey Review",
   "subtitle": "Stop reviewing AI diffs. Review the real flow.",
-  "install": "npx skills add BIAsia/ui-journey-review --skill ui-journey-review",
+  "install": "npx skills add BIAsia/ui-journey-review",
   "repo": "https://github.com/BIAsia/ui-journey-review",
   "platform": "desktop-web",
   "screens": {

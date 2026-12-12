@@ -210,16 +210,6 @@
     // The second click of a double-click that opened the detail is not a dismissal.
     if (event.detail < 2 && [dialog, detailStage].includes(event.target)) closeDetail();
   });
-  // Reserve the widest set of branch actions so Prev and Next never move under the pointer.
-  let actionsWidth = 0;
-  function reserveActions() {
-    for (const {node} of sequence) {
-      const triggers = [...document.querySelectorAll(`#node-${node.id} > .branch-trigger`)];
-      if (triggers.length) actionsWidth = Math.max(actionsWidth, triggers.reduce((sum, button) => sum + button.offsetWidth, 0) + 8 * (triggers.length - 1));
-    }
-    actionsWidth = Math.max(actionsWidth, dialogActions.scrollWidth);
-    bar.style.setProperty('--actions-width', `${Math.ceil(actionsWidth)}px`);
-  }
   let lastDetailRect = null;
   const updateDetailScale = () => {
     if (detail.node && imageFrame.offsetWidth) {
@@ -311,14 +301,19 @@
   }
 
   // ---------------------------------------------------------------------------
-  // Tactile 3D Focus Wheel Physics (Left Detail Scrubber)
+  // Smooth Elastic Focus List Physics (Left Detail Scrubber)
   // ---------------------------------------------------------------------------
   const wheelEntries = [...outlineItems.values()];
-  const WHEEL_PITCH = 34;
+  const WHEEL_STEP = 28;
+  const WHEEL_GAP = 14;
   const wheel = {
     pos: 0,
     vel: 0,
     target: 0,
+    rawTarget: 0,
+    activeH: 22,
+    curActiveH: 22,
+    syncOnSpring: false,
     mode: 'idle',
     raf: 0,
     last: 0,
@@ -333,20 +328,16 @@
 
   function renderWheel() {
     if (!sequence.length) return;
-    const statusExtra = dialogStatus.textContent ? Math.min(44, (dialogStatus.offsetHeight || 18) + 6) : 0;
+    const cushion = Math.max(0, (wheel.curActiveH / 2) + WHEEL_GAP + 10 - WHEEL_STEP);
     for (let i = 0; i < wheelEntries.length; i++) {
       const entry = wheelEntries[i];
       const d = i - wheel.pos;
       const absD = Math.abs(d);
-      const groupGap = d > 0 ? statusExtra * Math.min(d, 1) : 0;
-      // Cylindrical vertical arc + gentle 3D drum perspective + focal opacity falloff.
-      const y = d * WHEEL_PITCH + groupGap - Math.sign(d) * Math.min(absD, 6) * absD * 0.65;
-      const angle = clamp(-d * 9.5, -46, 46);
-      const sc = Math.max(0.84, 1 - absD * 0.032);
-      const op = absD > 6.5 ? 0 : Math.max(0.16, 1 - absD * 0.165);
-      entry.style.transform = `translate3d(0, calc(-50% + ${y.toFixed(2)}px), 0) rotateX(${angle.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
+      const y = d * WHEEL_STEP + Math.sign(d) * Math.min(1, absD) * cushion;
+      const op = absD > 7 ? 0 : Math.max(0.22, 1 - absD * 0.14);
+      entry.style.transform = `translate3d(0, calc(-50% + ${y.toFixed(2)}px), 0)`;
       entry.style.opacity = op.toFixed(3);
-      entry.style.pointerEvents = op < 0.12 ? 'none' : '';
+      entry.style.pointerEvents = op < 0.15 ? 'none' : '';
     }
   }
 
@@ -374,15 +365,18 @@
   function springWheelTo(targetIndex, {animate = true, initialVel = wheel.vel} = {}) {
     const target = clamp(targetIndex, 0, maxWheelIndex());
     wheel.target = target;
+    wheel.rawTarget = target;
     clearTimeout(wheel.snapTimer);
     wheel.snapTimer = 0;
-    if (!animate || reducedMotion.matches || Math.abs(wheel.pos - target) < 0.002 && Math.abs(initialVel) < 0.0005) {
+    if (!animate || reducedMotion.matches || (Math.abs(wheel.pos - target) < 0.002 && Math.abs(initialVel) < 0.0005 && Math.abs(wheel.curActiveH - wheel.activeH) < 0.5)) {
       stopWheelMotion();
       wheel.pos = target;
+      wheel.curActiveH = wheel.activeH;
       renderWheel();
       return;
     }
     wheel.mode = 'spring';
+    wheel.syncOnSpring = false;
     wheel.vel = initialVel;
     wheel.last = performance.now();
     scheduleWheelFrame();
@@ -394,6 +388,7 @@
     const dt = clamp(now - wheel.last, 1, 32);
     wheel.last = now;
     const maxIdx = maxWheelIndex();
+    wheel.curActiveH += (wheel.activeH - wheel.curActiveH) * (1 - Math.exp(-0.018 * dt));
 
     if (wheel.mode === 'inertia') {
       const out = wheel.pos < 0 || wheel.pos > maxIdx;
@@ -408,12 +403,13 @@
         wheel.pos += wheel.vel * (decay - 1) / LN_WHEEL_DECEL;
         wheel.vel *= decay;
         syncDetailToWheelIndex(wheel.pos);
-        // Once velocity drops below detent-capture speed, hand off to magnetic spring snap.
         if (Math.abs(wheel.vel) < 0.0028) {
           const target = clamp(Math.round(wheel.pos), 0, maxIdx);
           syncDetailToWheelIndex(target);
           wheel.mode = 'spring';
+          wheel.syncOnSpring = false;
           wheel.target = target;
+          wheel.rawTarget = target;
         }
       }
       renderWheel();
@@ -423,9 +419,11 @@
 
     if (wheel.mode === 'spring') {
       [wheel.pos, wheel.vel] = stepSpring(wheel.pos, wheel.vel, wheel.target, WHEEL_OMEGA, dt);
-      if (Math.abs(wheel.pos - wheel.target) < 0.002 && Math.abs(wheel.vel) < 0.0003) {
+      if (wheel.syncOnSpring) syncDetailToWheelIndex(wheel.pos);
+      if (Math.abs(wheel.pos - wheel.target) < 0.002 && Math.abs(wheel.vel) < 0.0003 && Math.abs(wheel.curActiveH - wheel.activeH) < 0.5) {
         wheel.pos = wheel.target;
         wheel.vel = 0;
+        wheel.curActiveH = wheel.activeH;
         wheel.mode = 'idle';
       }
       renderWheel();
@@ -435,21 +433,38 @@
 
   function scrubWheelBy(deltaIndex) {
     clearTimeout(wheel.snapTimer);
-    wheel.mode = 'idle';
-    wheel.vel = 0;
     const maxIdx = maxWheelIndex();
-    const raw = wheel.pos + deltaIndex;
-    if (raw < 0) wheel.pos = -rubberBand(-raw, 2.2);
-    else if (raw > maxIdx) wheel.pos = maxIdx + rubberBand(raw - maxIdx, 2.2);
-    else wheel.pos = raw;
-    syncDetailToWheelIndex(wheel.pos);
-    renderWheel();
+    if (wheel.mode === 'idle') wheel.rawTarget = wheel.pos;
+    wheel.rawTarget += deltaIndex;
+    const raw = wheel.rawTarget;
+    if (raw < 0) wheel.target = -rubberBand(-raw, 1.8);
+    else if (raw > maxIdx) wheel.target = maxIdx + rubberBand(raw - maxIdx, 1.8);
+    else wheel.target = raw;
+    if (reducedMotion.matches) {
+      const detent = clamp(Math.round(wheel.target), 0, maxIdx);
+      wheel.pos = wheel.target = wheel.rawTarget = detent;
+      wheel.curActiveH = wheel.activeH;
+      syncDetailToWheelIndex(detent);
+      renderWheel();
+      return;
+    }
+    wheel.syncOnSpring = true;
+    if (wheel.mode !== 'spring') {
+      wheel.mode = 'spring';
+      wheel.last = performance.now();
+    }
+    scheduleWheelFrame();
     wheel.snapTimer = setTimeout(() => {
       wheel.snapTimer = 0;
-      const detent = clamp(Math.round(wheel.pos), 0, maxWheelIndex());
-      syncDetailToWheelIndex(detent);
-      springWheelTo(detent, {animate:true, initialVel:0});
-    }, 95);
+      const detent = clamp(Math.round(wheel.target), 0, maxWheelIndex());
+      wheel.target = wheel.rawTarget = detent;
+      wheel.syncOnSpring = true;
+      if (wheel.mode !== 'spring') {
+        wheel.mode = 'spring';
+        wheel.last = performance.now();
+      }
+      scheduleWheelFrame();
+    }, 80);
   }
 
   // Direct pointer drag-scrub on the left focus wheel with inertial flick + magnetic detent.
@@ -667,17 +682,27 @@
     minimapCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     minimapCtx.clearRect(0, 0, cssW, cssH);
     const dark = theme === 'dark';
-    // Expanded branch regions footprint.
+    // Subtle expanded branch frames footprint.
     for (const rect of branchRegionRects.values()) {
-      minimapCtx.fillStyle = dark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.035)';
-      minimapCtx.strokeStyle = dark ? 'rgba(255,255,255,0.16)' : 'rgba(0,0,0,0.12)';
+      minimapCtx.fillStyle = dark ? 'rgba(255,255,255,0.035)' : 'rgba(0,0,0,0.025)';
+      minimapCtx.strokeStyle = dark ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.07)';
       minimapCtx.lineWidth = 0.75;
       minimapCtx.beginPath();
-      minimapCtx.roundRect(ox + rect.x * s, oy + rect.y * s, Math.max(4, rect.width * s), Math.max(4, rect.height * s), 2);
+      minimapCtx.roundRect(ox + rect.x * s, oy + rect.y * s, Math.max(4, rect.width * s), Math.max(4, rect.height * s), 3);
       minimapCtx.fill();
       minimapCtx.stroke();
     }
-    // Nodes footprint.
+    // Delicate flow edges footprint.
+    minimapCtx.strokeStyle = dark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.08)';
+    minimapCtx.lineWidth = 0.75;
+    minimapCtx.beginPath();
+    for (const edge of view.edges) {
+      if (!edge.points?.length) continue;
+      minimapCtx.moveTo(ox + edge.points[0][0] * s, oy + edge.points[0][1] * s);
+      for (let i = 1; i < edge.points.length; i++) minimapCtx.lineTo(ox + edge.points[i][0] * s, oy + edge.points[i][1] * s);
+    }
+    minimapCtx.stroke();
+    // Airy neutral nodes footprint.
     for (const node of view.nodes) {
       const nw = (node.width || 160) * s;
       let nh = (node.kind === 'screen' ? (node.width || 160) * 0.65 : 68) * s;
@@ -687,22 +712,22 @@
         if (v?.width && v?.height) nh = nw * (v.height / v.width);
       }
       minimapCtx.fillStyle = node.kind === 'screen'
-        ? (dark ? 'rgba(255,255,255,0.22)' : 'rgba(0,0,0,0.16)')
-        : (dark ? 'rgba(255,255,255,0.11)' : 'rgba(0,0,0,0.08)');
+        ? (dark ? 'rgba(255,255,255,0.16)' : 'rgba(0,0,0,0.11)')
+        : (dark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)');
       minimapCtx.beginPath();
-      minimapCtx.roundRect(ox + node.x * s, oy + node.y * s, Math.max(2, nw), Math.max(2, nh), 1.5);
+      minimapCtx.roundRect(ox + node.x * s, oy + node.y * s, Math.max(2, nw), Math.max(2, nh), 2);
       minimapCtx.fill();
     }
-    // Live viewport reticle.
-    const vx = (-cam.x / cam.scale) * s + ox;
-    const vy = (-cam.y / cam.scale) * s + oy;
-    const vw = (vpWidth / cam.scale) * s;
-    const vh = (vpHeight / cam.scale) * s;
-    minimapCtx.fillStyle = dark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)';
-    minimapCtx.strokeStyle = dark ? 'rgba(255,255,255,0.65)' : 'rgba(0,0,0,0.55)';
-    minimapCtx.lineWidth = 1;
+    // Crisp, low-contrast hairline viewport reticle.
+    const vx = Math.round((-cam.x / cam.scale) * s + ox) + 0.5;
+    const vy = Math.round((-cam.y / cam.scale) * s + oy) + 0.5;
+    const vw = Math.max(6, Math.round((vpWidth / cam.scale) * s));
+    const vh = Math.max(6, Math.round((vpHeight / cam.scale) * s));
+    minimapCtx.fillStyle = dark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.03)';
+    minimapCtx.strokeStyle = dark ? 'rgba(255,255,255,0.24)' : 'rgba(0,0,0,0.18)';
+    minimapCtx.lineWidth = 0.75;
     minimapCtx.beginPath();
-    minimapCtx.roundRect(vx, vy, Math.max(4, vw), Math.max(4, vh), 2);
+    minimapCtx.roundRect(vx, vy, vw, vh, 3.5);
     minimapCtx.fill();
     minimapCtx.stroke();
   }
@@ -1330,29 +1355,30 @@
     dialogActions.replaceChildren(...(data.branches || []).filter(branch => branch.from === node.id).map(branchButton));
     if (!wasOpen) {
       dialog.showModal();
-      reserveActions();
       updateDetailScale();
       imageFrame.dataset.lastRadius = getComputedStyle(imageFrame).borderTopLeftRadius;
+      const activeEntry = outlineItems.get(node.id);
+      wheel.activeH = wheel.curActiveH = activeEntry?.offsetHeight || 22;
       springWheelTo(Math.max(0, index), {animate:false});
       if (animate) animateDetailOpen(sourceRect);
       else lastDetailRect = imageFrame.getBoundingClientRect();
-      const current = outlineItems.get(node.id)?.firstChild;
+      const current = activeEntry?.firstChild;
       if (current?.offsetParent) current.focus({preventScroll:true});
     } else {
-      reserveActions();
       updateDetailScale();
-      imageFrame.dataset.lastRadius = getComputedStyle(imageFrame).borderTopLeftRadius;
+      const activeEntry = outlineItems.get(node.id);
+      wheel.activeH = activeEntry?.offsetHeight || 22;
       if (!fromWheel) springWheelTo(Math.max(0, index), {animate:true});
-      else renderWheel();
+      else if (wheel.mode === 'idle') { wheel.curActiveH = wheel.activeH; renderWheel(); }
       const now = performance.now();
       const rapidScrub = now - wheel.lastSwitchAt < 110;
       wheel.lastSwitchAt = now;
       if (!reducedMotion.matches && !rapidScrub && direction !== 0) {
         for (const anim of fullImage.getAnimations()) anim.cancel();
         fullImage.animate([
-          {transform:`translate3d(0, ${direction * 12}px, 0) scale(0.985)`, opacity:0.45, filter:'blur(1.5px)'},
-          {transform:'translate3d(0, 0, 0) scale(1)', opacity:1, filter:'blur(0px)'},
-        ], {duration:200, easing:EASE_OUT});
+          {transform:`translate3d(0, ${direction * 8}px, 0)`, opacity:0.6},
+          {transform:'translate3d(0, 0, 0)', opacity:1},
+        ], {duration:160, easing:EASE_OUT});
       }
     }
   }
@@ -1499,8 +1525,9 @@
             class:'control branch-collapse',
             type:'button',
             'aria-label':`Collapse ${branch.title}`,
+            title:`Collapse ${branch.title}`,
             onClick:() => toggleBranch(branch, false),
-          }, 'Collapse', icon('close'))));
+          }, icon('close'))));
       canvas.prepend(region);
       if (freshlyExpandedBranch === branch && !reducedMotion.matches) {
         region.animate([
