@@ -13,11 +13,11 @@
           "height": 760,
           "sha256": "2791b2d419523c5bc42d4b407cda312aab5265b7b5829f24a3a5b9920effe21b",
           "provenance": {
-            "sourceRevision": "sha256:5f60f567d407eb3d175ca125919ebdb9de6c109f6e347b37d99d964e77981707",
+            "sourceRevision": "sha256:bd981226678bf97ca0e39f7d39849c995c344a2f3d4b2cfd6ef2a5cea3ee32ca",
             "device": "Desktop browser, 1200 x 760 CSS pixels",
             "runtime": "Chrome/158.0.8127.109",
             "locale": "en",
-            "captureDate": "2026-12-12T17:10:43+08:00",
+            "captureDate": "2026-12-12T17:21:12+08:00",
             "fixture": true,
             "theme": "light",
             "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
@@ -29,11 +29,11 @@
           "height": 760,
           "sha256": "ff48fc56139ff1fe2bb7d43595465a6b1714005c38d711466da52df71a1c573d",
           "provenance": {
-            "sourceRevision": "sha256:5f60f567d407eb3d175ca125919ebdb9de6c109f6e347b37d99d964e77981707",
+            "sourceRevision": "sha256:bd981226678bf97ca0e39f7d39849c995c344a2f3d4b2cfd6ef2a5cea3ee32ca",
             "device": "Desktop browser, 1200 x 760 CSS pixels",
             "runtime": "Chrome/158.0.8127.109",
             "locale": "en",
-            "captureDate": "2026-12-12T17:10:43+08:00",
+            "captureDate": "2026-12-12T17:21:12+08:00",
             "fixture": true,
             "theme": "dark",
             "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
@@ -50,11 +50,11 @@
           "height": 760,
           "sha256": "662d4823799370d2ceafddbb6a791d0a9add62d176898edad6150b64d719401c",
           "provenance": {
-            "sourceRevision": "sha256:5f60f567d407eb3d175ca125919ebdb9de6c109f6e347b37d99d964e77981707",
+            "sourceRevision": "sha256:bd981226678bf97ca0e39f7d39849c995c344a2f3d4b2cfd6ef2a5cea3ee32ca",
             "device": "Desktop browser, 1200 x 760 CSS pixels",
             "runtime": "Chrome/158.0.8127.109",
             "locale": "en",
-            "captureDate": "2026-12-12T17:10:44+08:00",
+            "captureDate": "2026-12-12T17:21:13+08:00",
             "fixture": true,
             "theme": "light",
             "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
@@ -66,11 +66,11 @@
           "height": 760,
           "sha256": "d0645414f052bc697e47a960b311471a55f1b4823d8eeb58fcf6067157185afd",
           "provenance": {
-            "sourceRevision": "sha256:5f60f567d407eb3d175ca125919ebdb9de6c109f6e347b37d99d964e77981707",
+            "sourceRevision": "sha256:bd981226678bf97ca0e39f7d39849c995c344a2f3d4b2cfd6ef2a5cea3ee32ca",
             "device": "Desktop browser, 1200 x 760 CSS pixels",
             "runtime": "Chrome/158.0.8127.109",
             "locale": "en",
-            "captureDate": "2026-12-12T17:10:44+08:00",
+            "captureDate": "2026-12-12T17:21:13+08:00",
             "fixture": true,
             "theme": "dark",
             "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
@@ -87,11 +87,11 @@
           "height": 760,
           "sha256": "a37666d9d3ce32e49ef83556f576a05c6f472ed42a89ff8700b41a95432dc71f",
           "provenance": {
-            "sourceRevision": "sha256:5f60f567d407eb3d175ca125919ebdb9de6c109f6e347b37d99d964e77981707",
+            "sourceRevision": "sha256:bd981226678bf97ca0e39f7d39849c995c344a2f3d4b2cfd6ef2a5cea3ee32ca",
             "device": "Desktop browser, 1200 x 760 CSS pixels",
             "runtime": "Chrome/158.0.8127.109",
             "locale": "en",
-            "captureDate": "2026-12-12T17:10:45+08:00",
+            "captureDate": "2026-12-12T17:21:14+08:00",
             "fixture": true,
             "theme": "light",
             "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
@@ -103,11 +103,11 @@
           "height": 760,
           "sha256": "b3cae48f3566c5a95fc7e05335f963ccc50bb3dfab8fd48a64087203df11249e",
           "provenance": {
-            "sourceRevision": "sha256:5f60f567d407eb3d175ca125919ebdb9de6c109f6e347b37d99d964e77981707",
+            "sourceRevision": "sha256:bd981226678bf97ca0e39f7d39849c995c344a2f3d4b2cfd6ef2a5cea3ee32ca",
             "device": "Desktop browser, 1200 x 760 CSS pixels",
             "runtime": "Chrome/158.0.8127.109",
             "locale": "en",
-            "captureDate": "2026-12-12T17:10:46+08:00",
+            "captureDate": "2026-12-12T17:21:14+08:00",
             "fixture": true,
             "theme": "dark",
             "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
@@ -124,11 +124,11 @@
           "height": 760,
           "sha256": "c66073a6f86d7528b074f0d8b0323acfdd3af12ef5e3e6782174fd59647eea9e",
           "provenance": {
-            "sourceRevision": "sha256:5f60f567d407eb3d175ca125919ebdb9de6c109f6e347b37d99d964e77981707",
+            "sourceRevision": "sha256:bd981226678bf97ca0e39f7d39849c995c344a2f3d4b2cfd6ef2a5cea3ee32ca",
             "device": "Desktop browser, 1200 x 760 CSS pixels",
             "runtime": "Chrome/158.0.8127.109",
             "locale": "en",
-            "captureDate": "2026-12-12T17:10:46+08:00",
+            "captureDate": "2026-12-12T17:21:15+08:00",
             "fixture": true,
             "theme": "light",
             "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
@@ -138,13 +138,13 @@
           "src": "assets/detail-last-dark.png",
           "width": 1200,
           "height": 760,
-          "sha256": "85c52dd587b1884d20d8782e08cd7beaaf6b04b2f6a71750fbaddc4a88a041c9",
+          "sha256": "a36059a7ab3805dfbd8fa6d0545109bd8477b11d543133a778c3dad64bd2ed2b",
           "provenance": {
-            "sourceRevision": "sha256:5f60f567d407eb3d175ca125919ebdb9de6c109f6e347b37d99d964e77981707",
+            "sourceRevision": "sha256:bd981226678bf97ca0e39f7d39849c995c344a2f3d4b2cfd6ef2a5cea3ee32ca",
             "device": "Desktop browser, 1200 x 760 CSS pixels",
             "runtime": "Chrome/158.0.8127.109",
             "locale": "en",
-            "captureDate": "2026-12-12T17:10:47+08:00",
+            "captureDate": "2026-12-12T17:21:16+08:00",
             "fixture": true,
             "theme": "dark",
             "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
@@ -161,11 +161,11 @@
           "height": 1688,
           "sha256": "0463bb1dba4d19cb4666afb4c03501072921a4f9dd3adf44505d21d4e691b78c",
           "provenance": {
-            "sourceRevision": "sha256:5f60f567d407eb3d175ca125919ebdb9de6c109f6e347b37d99d964e77981707",
+            "sourceRevision": "sha256:bd981226678bf97ca0e39f7d39849c995c344a2f3d4b2cfd6ef2a5cea3ee32ca",
             "device": "Narrow browser window, 390 x 844 CSS pixels at 2x",
             "runtime": "Chrome/158.0.8127.109",
             "locale": "en",
-            "captureDate": "2026-12-12T17:10:48+08:00",
+            "captureDate": "2026-12-12T17:21:16+08:00",
             "fixture": true,
             "theme": "light",
             "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
@@ -175,13 +175,13 @@
           "src": "assets/narrow-detail-dark.png",
           "width": 780,
           "height": 1688,
-          "sha256": "5e7fe9e313a37d0ee1edf610b652a4417c6dfe6b46fdac98563870cfcc10dd57",
+          "sha256": "1446608457d0493e8ddff5e7997626d686097001d47aaa32449207b064777751",
           "provenance": {
-            "sourceRevision": "sha256:5f60f567d407eb3d175ca125919ebdb9de6c109f6e347b37d99d964e77981707",
+            "sourceRevision": "sha256:bd981226678bf97ca0e39f7d39849c995c344a2f3d4b2cfd6ef2a5cea3ee32ca",
             "device": "Narrow browser window, 390 x 844 CSS pixels at 2x",
             "runtime": "Chrome/158.0.8127.109",
             "locale": "en",
-            "captureDate": "2026-12-12T17:10:48+08:00",
+            "captureDate": "2026-12-12T17:21:17+08:00",
             "fixture": true,
             "theme": "dark",
             "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
@@ -198,11 +198,11 @@
           "height": 760,
           "sha256": "8040e75ad1ddcb3cff9e81c63c589e4721b72d4a998305793b21e66757e95c71",
           "provenance": {
-            "sourceRevision": "sha256:5f60f567d407eb3d175ca125919ebdb9de6c109f6e347b37d99d964e77981707",
+            "sourceRevision": "sha256:bd981226678bf97ca0e39f7d39849c995c344a2f3d4b2cfd6ef2a5cea3ee32ca",
             "device": "Desktop browser, 1200 x 760 CSS pixels",
             "runtime": "Chrome/158.0.8127.109",
             "locale": "en",
-            "captureDate": "2026-12-12T17:10:49+08:00",
+            "captureDate": "2026-12-12T17:21:18+08:00",
             "fixture": true,
             "theme": "light",
             "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
@@ -214,11 +214,11 @@
           "height": 760,
           "sha256": "8f122a36f56ca8dd0ed97509021b61233b0ed08de6b219664b071d74898900e0",
           "provenance": {
-            "sourceRevision": "sha256:5f60f567d407eb3d175ca125919ebdb9de6c109f6e347b37d99d964e77981707",
+            "sourceRevision": "sha256:bd981226678bf97ca0e39f7d39849c995c344a2f3d4b2cfd6ef2a5cea3ee32ca",
             "device": "Desktop browser, 1200 x 760 CSS pixels",
             "runtime": "Chrome/158.0.8127.109",
             "locale": "en",
-            "captureDate": "2026-12-12T17:10:49+08:00",
+            "captureDate": "2026-12-12T17:21:18+08:00",
             "fixture": true,
             "theme": "dark",
             "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
@@ -235,11 +235,11 @@
           "height": 760,
           "sha256": "101475208bbc4cf31ac6e1a80ea9939d529d6ded57574ac6a6feabb16a404261",
           "provenance": {
-            "sourceRevision": "sha256:5f60f567d407eb3d175ca125919ebdb9de6c109f6e347b37d99d964e77981707",
+            "sourceRevision": "sha256:bd981226678bf97ca0e39f7d39849c995c344a2f3d4b2cfd6ef2a5cea3ee32ca",
             "device": "Desktop browser, 1200 x 760 CSS pixels",
             "runtime": "Chrome/158.0.8127.109",
             "locale": "en",
-            "captureDate": "2026-12-12T17:10:50+08:00",
+            "captureDate": "2026-12-12T17:21:19+08:00",
             "fixture": true,
             "theme": "light",
             "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
@@ -251,11 +251,11 @@
           "height": 760,
           "sha256": "45b8724469860a944e91b729847f7fe6215848ab4c3f871366a38b4074eeff87",
           "provenance": {
-            "sourceRevision": "sha256:5f60f567d407eb3d175ca125919ebdb9de6c109f6e347b37d99d964e77981707",
+            "sourceRevision": "sha256:bd981226678bf97ca0e39f7d39849c995c344a2f3d4b2cfd6ef2a5cea3ee32ca",
             "device": "Desktop browser, 1200 x 760 CSS pixels",
             "runtime": "Chrome/158.0.8127.109",
             "locale": "en",
-            "captureDate": "2026-12-12T17:10:50+08:00",
+            "captureDate": "2026-12-12T17:21:19+08:00",
             "fixture": true,
             "theme": "dark",
             "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
@@ -272,11 +272,11 @@
           "height": 760,
           "sha256": "91d9e60fceaf3be102cc2a392e328311984d36ff7eb6ee5f764970ca6b219ad7",
           "provenance": {
-            "sourceRevision": "sha256:5f60f567d407eb3d175ca125919ebdb9de6c109f6e347b37d99d964e77981707",
+            "sourceRevision": "sha256:bd981226678bf97ca0e39f7d39849c995c344a2f3d4b2cfd6ef2a5cea3ee32ca",
             "device": "Desktop browser, 1200 x 760 CSS pixels",
             "runtime": "Chrome/158.0.8127.109",
             "locale": "en",
-            "captureDate": "2026-12-12T17:10:51+08:00",
+            "captureDate": "2026-12-12T17:21:20+08:00",
             "fixture": true,
             "theme": "light",
             "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
@@ -288,11 +288,11 @@
           "height": 760,
           "sha256": "3980a4a8cde281c5b1a76b4bf05f82345ac31487cc4cade1dae8bae350baf401",
           "provenance": {
-            "sourceRevision": "sha256:5f60f567d407eb3d175ca125919ebdb9de6c109f6e347b37d99d964e77981707",
+            "sourceRevision": "sha256:bd981226678bf97ca0e39f7d39849c995c344a2f3d4b2cfd6ef2a5cea3ee32ca",
             "device": "Desktop browser, 1200 x 760 CSS pixels",
             "runtime": "Chrome/158.0.8127.109",
             "locale": "en",
-            "captureDate": "2026-12-12T17:10:52+08:00",
+            "captureDate": "2026-12-12T17:21:21+08:00",
             "fixture": true,
             "theme": "dark",
             "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
@@ -309,11 +309,11 @@
           "height": 760,
           "sha256": "6fa9d55cc946be0efa61ae4eb848055e2aced2b7dd861b38d33e6cce9f601f38",
           "provenance": {
-            "sourceRevision": "sha256:5f60f567d407eb3d175ca125919ebdb9de6c109f6e347b37d99d964e77981707",
+            "sourceRevision": "sha256:bd981226678bf97ca0e39f7d39849c995c344a2f3d4b2cfd6ef2a5cea3ee32ca",
             "device": "Desktop browser, 1200 x 760 CSS pixels",
             "runtime": "Chrome/158.0.8127.109",
             "locale": "en",
-            "captureDate": "2026-12-12T17:10:52+08:00",
+            "captureDate": "2026-12-12T17:21:21+08:00",
             "fixture": true,
             "theme": "light",
             "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
@@ -325,11 +325,11 @@
           "height": 760,
           "sha256": "d3a93276891d6c2e4fc956657673c6d48bff55286d16ac783002f4f6b36ad905",
           "provenance": {
-            "sourceRevision": "sha256:5f60f567d407eb3d175ca125919ebdb9de6c109f6e347b37d99d964e77981707",
+            "sourceRevision": "sha256:bd981226678bf97ca0e39f7d39849c995c344a2f3d4b2cfd6ef2a5cea3ee32ca",
             "device": "Desktop browser, 1200 x 760 CSS pixels",
             "runtime": "Chrome/158.0.8127.109",
             "locale": "en",
-            "captureDate": "2026-12-12T17:10:53+08:00",
+            "captureDate": "2026-12-12T17:21:22+08:00",
             "fixture": true,
             "theme": "dark",
             "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
@@ -346,11 +346,11 @@
           "height": 760,
           "sha256": "e1fc665e48aacf2bac0137207c40572037c114120269d1fb142ccc2252162f60",
           "provenance": {
-            "sourceRevision": "sha256:5f60f567d407eb3d175ca125919ebdb9de6c109f6e347b37d99d964e77981707",
+            "sourceRevision": "sha256:bd981226678bf97ca0e39f7d39849c995c344a2f3d4b2cfd6ef2a5cea3ee32ca",
             "device": "Desktop browser, 1200 x 760 CSS pixels",
             "runtime": "Chrome/158.0.8127.109",
             "locale": "en",
-            "captureDate": "2026-12-12T17:10:54+08:00",
+            "captureDate": "2026-12-12T17:21:22+08:00",
             "fixture": true,
             "theme": "light",
             "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
@@ -362,11 +362,11 @@
           "height": 760,
           "sha256": "c523b1fd93d54291ea92f02e191957d3e6c49da8489667b039c4016c192b2c4b",
           "provenance": {
-            "sourceRevision": "sha256:5f60f567d407eb3d175ca125919ebdb9de6c109f6e347b37d99d964e77981707",
+            "sourceRevision": "sha256:bd981226678bf97ca0e39f7d39849c995c344a2f3d4b2cfd6ef2a5cea3ee32ca",
             "device": "Desktop browser, 1200 x 760 CSS pixels",
             "runtime": "Chrome/158.0.8127.109",
             "locale": "en",
-            "captureDate": "2026-12-12T17:10:55+08:00",
+            "captureDate": "2026-12-12T17:21:23+08:00",
             "fixture": true,
             "theme": "dark",
             "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
@@ -383,11 +383,11 @@
           "height": 760,
           "sha256": "052890f63ce878a595552803b9bc345e5994fafa8be5ef9d0a04d520ca3af09c",
           "provenance": {
-            "sourceRevision": "sha256:5f60f567d407eb3d175ca125919ebdb9de6c109f6e347b37d99d964e77981707",
+            "sourceRevision": "sha256:bd981226678bf97ca0e39f7d39849c995c344a2f3d4b2cfd6ef2a5cea3ee32ca",
             "device": "Desktop browser, 1200 x 760 CSS pixels",
             "runtime": "Chrome/158.0.8127.109",
             "locale": "en",
-            "captureDate": "2026-12-12T17:10:55+08:00",
+            "captureDate": "2026-12-12T17:21:24+08:00",
             "fixture": true,
             "theme": "light",
             "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
@@ -399,11 +399,11 @@
           "height": 760,
           "sha256": "da1decfc4235a6b737cdb840ad571da23f12abb1e47ac5442595a509f36c70cb",
           "provenance": {
-            "sourceRevision": "sha256:5f60f567d407eb3d175ca125919ebdb9de6c109f6e347b37d99d964e77981707",
+            "sourceRevision": "sha256:bd981226678bf97ca0e39f7d39849c995c344a2f3d4b2cfd6ef2a5cea3ee32ca",
             "device": "Desktop browser, 1200 x 760 CSS pixels",
             "runtime": "Chrome/158.0.8127.109",
             "locale": "en",
-            "captureDate": "2026-12-12T17:10:56+08:00",
+            "captureDate": "2026-12-12T17:21:24+08:00",
             "fixture": true,
             "theme": "dark",
             "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
@@ -420,11 +420,11 @@
           "height": 760,
           "sha256": "403eb3874516a71d989b5c8f02008458b0941a20e3342cdbf251f15417292a55",
           "provenance": {
-            "sourceRevision": "sha256:5f60f567d407eb3d175ca125919ebdb9de6c109f6e347b37d99d964e77981707",
+            "sourceRevision": "sha256:bd981226678bf97ca0e39f7d39849c995c344a2f3d4b2cfd6ef2a5cea3ee32ca",
             "device": "Desktop browser, 1200 x 760 CSS pixels",
             "runtime": "Chrome/158.0.8127.109",
             "locale": "en",
-            "captureDate": "2026-12-12T17:10:56+08:00",
+            "captureDate": "2026-12-12T17:21:25+08:00",
             "fixture": true,
             "theme": "light",
             "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
@@ -436,11 +436,11 @@
           "height": 760,
           "sha256": "0215fe620bdd0ceb0877ac706a51d564e7347c4cc6b18c7644f0f0294e9fe8e9",
           "provenance": {
-            "sourceRevision": "sha256:5f60f567d407eb3d175ca125919ebdb9de6c109f6e347b37d99d964e77981707",
+            "sourceRevision": "sha256:bd981226678bf97ca0e39f7d39849c995c344a2f3d4b2cfd6ef2a5cea3ee32ca",
             "device": "Desktop browser, 1200 x 760 CSS pixels",
             "runtime": "Chrome/158.0.8127.109",
             "locale": "en",
-            "captureDate": "2026-12-12T17:10:57+08:00",
+            "captureDate": "2026-12-12T17:21:25+08:00",
             "fixture": true,
             "theme": "dark",
             "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
@@ -455,13 +455,13 @@
           "src": "assets/narrow-more-light.png",
           "width": 780,
           "height": 1688,
-          "sha256": "9d6aea427a4f1af191e2fe840abdb7c24637cc9f088b8b3332e7991bfd371a8d",
+          "sha256": "d9dd269bbe0be4b8311e4d7732423eb7caca9c0eebd3deddd7ae9ef07ae816ab",
           "provenance": {
-            "sourceRevision": "sha256:5f60f567d407eb3d175ca125919ebdb9de6c109f6e347b37d99d964e77981707",
+            "sourceRevision": "sha256:bd981226678bf97ca0e39f7d39849c995c344a2f3d4b2cfd6ef2a5cea3ee32ca",
             "device": "Narrow browser window, 390 x 844 CSS pixels at 2x",
             "runtime": "Chrome/158.0.8127.109",
             "locale": "en",
-            "captureDate": "2026-12-12T17:10:57+08:00",
+            "captureDate": "2026-12-12T17:21:26+08:00",
             "fixture": true,
             "theme": "light",
             "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
@@ -473,11 +473,11 @@
           "height": 1688,
           "sha256": "7b204486e043be2b70de976ba7e925cd6adfd912156c3bb9b64786cc9f263f37",
           "provenance": {
-            "sourceRevision": "sha256:5f60f567d407eb3d175ca125919ebdb9de6c109f6e347b37d99d964e77981707",
+            "sourceRevision": "sha256:bd981226678bf97ca0e39f7d39849c995c344a2f3d4b2cfd6ef2a5cea3ee32ca",
             "device": "Narrow browser window, 390 x 844 CSS pixels at 2x",
             "runtime": "Chrome/158.0.8127.109",
             "locale": "en",
-            "captureDate": "2026-12-12T17:10:58+08:00",
+            "captureDate": "2026-12-12T17:21:26+08:00",
             "fixture": true,
             "theme": "dark",
             "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
@@ -492,13 +492,13 @@
           "src": "assets/narrow-node-light.png",
           "width": 780,
           "height": 1688,
-          "sha256": "c811d52ac62ad4c6b5c9255118a2ab22b3baa7d40c0ff74568d477a6cfab39dd",
+          "sha256": "680e7dcc958fdbac3bcd9bb94bf29669ffb7bf5b9f1ccc16953af3af05e9a52b",
           "provenance": {
-            "sourceRevision": "sha256:5f60f567d407eb3d175ca125919ebdb9de6c109f6e347b37d99d964e77981707",
+            "sourceRevision": "sha256:bd981226678bf97ca0e39f7d39849c995c344a2f3d4b2cfd6ef2a5cea3ee32ca",
             "device": "Narrow browser window, 390 x 844 CSS pixels at 2x",
             "runtime": "Chrome/158.0.8127.109",
             "locale": "en",
-            "captureDate": "2026-12-12T17:10:58+08:00",
+            "captureDate": "2026-12-12T17:21:27+08:00",
             "fixture": true,
             "theme": "light",
             "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
@@ -510,11 +510,11 @@
           "height": 1688,
           "sha256": "936e3cf470172263705764bb132815172d65f6a4761c02ecc2fdb2e7dd311070",
           "provenance": {
-            "sourceRevision": "sha256:5f60f567d407eb3d175ca125919ebdb9de6c109f6e347b37d99d964e77981707",
+            "sourceRevision": "sha256:bd981226678bf97ca0e39f7d39849c995c344a2f3d4b2cfd6ef2a5cea3ee32ca",
             "device": "Narrow browser window, 390 x 844 CSS pixels at 2x",
             "runtime": "Chrome/158.0.8127.109",
             "locale": "en",
-            "captureDate": "2026-12-12T17:10:59+08:00",
+            "captureDate": "2026-12-12T17:21:28+08:00",
             "fixture": true,
             "theme": "dark",
             "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
@@ -531,11 +531,11 @@
           "height": 760,
           "sha256": "1edc6ca6ad988992e6c2352515f1cfe2bf7fd6a46a57867ce811332ca6845b39",
           "provenance": {
-            "sourceRevision": "sha256:5f60f567d407eb3d175ca125919ebdb9de6c109f6e347b37d99d964e77981707",
+            "sourceRevision": "sha256:bd981226678bf97ca0e39f7d39849c995c344a2f3d4b2cfd6ef2a5cea3ee32ca",
             "device": "Desktop browser, 1200 x 760 CSS pixels",
             "runtime": "Chrome/158.0.8127.109",
             "locale": "en",
-            "captureDate": "2026-12-12T17:10:59+08:00",
+            "captureDate": "2026-12-12T17:21:28+08:00",
             "fixture": true,
             "theme": "light",
             "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
@@ -547,11 +547,11 @@
           "height": 760,
           "sha256": "1edc6ca6ad988992e6c2352515f1cfe2bf7fd6a46a57867ce811332ca6845b39",
           "provenance": {
-            "sourceRevision": "sha256:5f60f567d407eb3d175ca125919ebdb9de6c109f6e347b37d99d964e77981707",
+            "sourceRevision": "sha256:bd981226678bf97ca0e39f7d39849c995c344a2f3d4b2cfd6ef2a5cea3ee32ca",
             "device": "Desktop browser, 1200 x 760 CSS pixels",
             "runtime": "Chrome/158.0.8127.109",
             "locale": "en",
-            "captureDate": "2026-12-12T17:11:00+08:00",
+            "captureDate": "2026-12-12T17:21:29+08:00",
             "fixture": true,
             "theme": "dark",
             "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
@@ -562,7 +562,7 @@
   },
   "graph": {
     "width": 2400,
-    "height": 2187,
+    "height": 2363,
     "nodes": [
       {
         "id": "intro",
@@ -572,14 +572,13 @@
         "width": 400,
         "title": "UI Journey Review",
         "body": [
-          "Ask your coding agent to show what it built as a user flow.",
-          "Screenshots, actions, decisions, errors and retries, connected on one canvas: a familiar design-review format for interfaces an agent built.",
-          "This site is itself a journey, built with the same viewer. Drag to pan, pinch or Ctrl/⌘ + scroll to zoom, and click any screenshot to step through them all."
+          "Product reviews have long been read as a user journey: screens joined by the actions between them, with branches and errors. This library keeps that familiar form, but fills it with what was actually built: real screenshots in both themes, failures and retries, and a note of anything not verified.",
+          "This site is itself a journey. Drag to pan, pinch or Ctrl/⌘ + scroll to zoom, and click any screenshot."
         ],
         "links": [
           {
-            "label": "How it works",
-            "href": "?node=describe"
+            "label": "The skill",
+            "href": "?node=skill"
           },
           {
             "label": "How to use",
@@ -588,6 +587,10 @@
           {
             "label": "Every viewer state",
             "href": "?node=states"
+          },
+          {
+            "label": "Open a screenshot",
+            "href": "?detail=canvas"
           },
           {
             "label": "GitHub",
@@ -613,20 +616,23 @@
         "y": 120,
         "width": 440,
         "title": "Every screenshot opens full size",
-        "state": "Step through every screen; branch actions sit between Prev and Next"
+        "state": "Step through every screen with Prev and Next"
       },
       {
-        "id": "evidence",
+        "id": "skill",
         "kind": "note",
-        "x": 1720,
-        "y": 120,
+        "x": 80,
+        "y": 608,
         "width": 400,
-        "title": "Evidence, not mockups",
+        "title": "The skill",
         "body": [
-          "Each screen is a real capture with a light and dark pair, a checksum and provenance: source revision, device, runtime, locale, date and fixture status.",
-          "A schematic flow stays labelled as one. A successful build proves structure and checksums, never that the product works."
+          "An agent skill that turns a finished feature into a reviewable journey. It only reads the product; publishing the result is a separate step."
         ],
         "links": [
+          {
+            "label": "SKILL.md",
+            "href": "https://github.com/BIAsia/ui-journey-review/blob/main/skills/ui-journey-review/SKILL.md"
+          },
           {
             "label": "Capture guide",
             "href": "https://github.com/BIAsia/ui-journey-review/blob/main/skills/ui-journey-review/references/capture-and-review.md"
@@ -634,95 +640,113 @@
         ]
       },
       {
-        "id": "describe",
-        "kind": "note",
+        "id": "scope",
+        "kind": "text",
+        "x": 600,
+        "y": 638,
+        "width": 220,
+        "title": "Scope",
+        "state": "Task, entry point, revision"
+      },
+      {
+        "id": "map",
+        "kind": "text",
+        "x": 930,
+        "y": 638,
+        "width": 220,
+        "title": "Map",
+        "state": "Shortest path, then real branches"
+      },
+      {
+        "id": "capture",
+        "kind": "text",
+        "x": 1260,
+        "y": 638,
+        "width": 220,
+        "title": "Capture",
+        "state": "Real UI, both themes, provenance"
+      },
+      {
+        "id": "assemble",
+        "kind": "text",
+        "x": 1590,
+        "y": 638,
+        "width": 220,
+        "title": "Build",
+        "state": "journey.json, then build.py"
+      },
+      {
+        "id": "inspect",
+        "kind": "text",
+        "x": 1920,
+        "y": 638,
+        "width": 220,
+        "title": "Inspect",
+        "state": "Walk every path, list the gaps"
+      },
+      {
+        "id": "agent",
+        "kind": "text",
         "x": 80,
-        "y": 660,
-        "width": 440,
-        "title": "1 · Describe the journey",
-        "body": [
-          "The agent writes journey.json: screen, decision, text and note nodes at canvas positions, edges with optional labels and an error tone, optional branches, and aliases for deep links."
-        ],
-        "code": [
-          {
-            "label": "journey.json (shape)",
-            "text": "{\n  \"schemaVersion\": 2,\n  \"id\": \"checkout\", \"title\": \"Checkout\",\n  \"screens\": {\n    \"cart\": { \"variants\": { \"light\": …, \"dark\": … }}\n  },\n  \"graph\": {\n    \"width\": 1200, \"height\": 600,\n    \"nodes\": [ … ], \"edges\": [ … ]\n  },\n  \"branches\": [ … ]\n}"
-          }
-        ],
-        "links": [
-          {
-            "label": "Format guide",
-            "href": "https://github.com/BIAsia/ui-journey-review/blob/main/skills/ui-journey-review/references/journey-format.md"
-          }
-        ]
+        "y": 1078,
+        "width": 240,
+        "title": "Your agent, with the skill",
+        "state": "journey.json · captures · REVIEW.md"
       },
       {
         "id": "valid",
         "kind": "decision",
-        "x": 600,
-        "y": 830,
+        "x": 420,
+        "y": 1082,
         "width": 180,
         "title": "build.py:\nvalid journey?"
       },
       {
         "id": "exported",
         "kind": "text",
-        "x": 880,
-        "y": 806,
-        "width": 280,
+        "x": 700,
+        "y": 1068,
+        "width": 220,
         "title": "Static export",
-        "state": "index.html · journey.js · journey.css · images · build-manifest.json"
+        "state": "No backend or packages"
       },
       {
         "id": "rejected",
         "kind": "text",
-        "x": 880,
-        "y": 1018,
-        "width": 280,
+        "x": 700,
+        "y": 1270,
+        "width": 220,
         "title": "Build stops",
-        "state": "The message names the broken field, checksum or reference"
+        "state": "Says what is invalid"
       },
       {
         "id": "outline",
         "kind": "screen",
         "screen": "outline-fit",
-        "x": 1280,
-        "y": 660,
+        "x": 1020,
+        "y": 912,
         "width": 440,
-        "title": "Open it in any browser",
-        "state": "No backend, packages or API key; fonts load from Google Fonts"
+        "title": "The viewer",
+        "state": "Pan, zoom, branches and deep links in any browser"
       },
       {
-        "id": "explore",
-        "kind": "note",
-        "x": 1840,
-        "y": 660,
-        "width": 400,
-        "title": "2 · Explore it",
-        "body": [
-          "Drag from blank canvas or a screenshot to pan. Pinch, or Ctrl/⌘ + scroll, to zoom; Fit shows everything.",
-          "The URL owns the view: ?node=ID locates a node and ?detail=ID opens its screenshot. Escape, the empty overlay or browser Back close a detail and return to where you were."
-        ],
-        "links": [
-          {
-            "label": "?node=outline",
-            "href": "?node=outline"
-          },
-          {
-            "label": "?detail=detail",
-            "href": "?detail=detail"
-          }
-        ]
+        "id": "review",
+        "kind": "text",
+        "x": 1560,
+        "y": 1068,
+        "width": 220,
+        "title": "You review",
+        "state": "Every path, every state"
       },
       {
         "id": "install",
         "kind": "note",
         "x": 80,
-        "y": 1272,
+        "y": 1494,
         "width": 440,
-        "title": "Install the skill",
+        "title": "Install",
         "body": [
-          "With the Skills CLI (Node.js 22.20+), or copy skills/ui-journey-review into your agent's skill directory."
+          "Or copy skills/ui-journey-review into your agent's skill directory."
         ],
         "code": [
           {
@@ -735,12 +759,9 @@
         "id": "prompt",
         "kind": "note",
         "x": 640,
-        "y": 1272,
+        "y": 1494,
         "width": 460,
         "title": "Ask your agent",
-        "body": [
-          "The skill traces the real flow, captures both themes and records what it could not verify."
-        ],
         "code": [
           {
             "label": "Prompt",
@@ -752,12 +773,9 @@
         "id": "build",
         "kind": "note",
         "x": 1220,
-        "y": 1272,
+        "y": 1494,
         "width": 500,
         "title": "Build and preview",
-        "body": [
-          "Python 3.10+ and a modern browser. Export to a fresh folder before sharing."
-        ],
         "code": [
           {
             "label": "Terminal",
@@ -769,12 +787,9 @@
         "id": "checks",
         "kind": "note",
         "x": 1840,
-        "y": 1272,
+        "y": 1494,
         "width": 480,
         "title": "Run the checks",
-        "body": [
-          "The exporter tests need Python; the viewer suite drives real input in headless Chrome with Node.js 22+."
-        ],
         "code": [
           {
             "label": "Terminal",
@@ -787,7 +802,7 @@
         "kind": "screen",
         "screen": "canvas-fit",
         "x": 80,
-        "y": 1707,
+        "y": 1883,
         "width": 440,
         "title": "Every state the viewer can show",
         "state": "Expand a set below to see each state, captured from the bundled examples"
@@ -833,41 +848,97 @@
         ]
       },
       {
-        "from": "detail",
-        "to": "evidence",
+        "from": "skill",
+        "to": "scope",
         "points": [
           [
-            1612,
-            328
-          ],
-          [
-            1708,
-            328
-          ]
-        ],
-        "label": "Check its source",
-        "labelAt": [
-          1660,
-          306
-        ]
-      },
-      {
-        "from": "describe",
-        "to": "valid",
-        "points": [
-          [
-            532,
-            868
+            492,
+            680
           ],
           [
             588,
-            868
+            680
+          ]
+        ],
+        "label": "Five steps",
+        "labelAt": [
+          540,
+          658
+        ]
+      },
+      {
+        "from": "scope",
+        "to": "map",
+        "points": [
+          [
+            832,
+            680
+          ],
+          [
+            918,
+            680
+          ]
+        ]
+      },
+      {
+        "from": "map",
+        "to": "capture",
+        "points": [
+          [
+            1162,
+            680
+          ],
+          [
+            1248,
+            680
+          ]
+        ]
+      },
+      {
+        "from": "capture",
+        "to": "assemble",
+        "points": [
+          [
+            1492,
+            680
+          ],
+          [
+            1578,
+            680
+          ]
+        ]
+      },
+      {
+        "from": "assemble",
+        "to": "inspect",
+        "points": [
+          [
+            1822,
+            680
+          ],
+          [
+            1908,
+            680
+          ]
+        ]
+      },
+      {
+        "from": "agent",
+        "to": "valid",
+        "points": [
+          [
+            332,
+            1120
+          ],
+          [
+            408,
+            1120
           ]
         ],
         "label": "Build",
         "labelAt": [
-          560,
-          846
+          370,
+          1098
         ]
       },
       {
@@ -875,18 +946,18 @@
         "to": "exported",
         "points": [
           [
-            790,
-            868
+            612,
+            1120
           ],
           [
-            868,
-            868
+            688,
+            1120
           ]
         ],
         "label": "Yes",
         "labelAt": [
-          830,
-          846
+          650,
+          1098
         ]
       },
       {
@@ -894,22 +965,22 @@
         "to": "rejected",
         "points": [
           [
-            690,
-            916
+            510,
+            1168
           ],
           [
-            690,
-            1070
+            510,
+            1312
           ],
           [
-            868,
-            1070
+            688,
+            1312
           ]
         ],
         "label": "No",
         "labelAt": [
-          690,
-          978
+          510,
+          1230
         ],
         "tone": "error"
       },
@@ -918,37 +989,32 @@
         "to": "outline",
         "points": [
           [
-            1172,
-            868
+            932,
+            1120
           ],
           [
-            1268,
-            868
+            1008,
+            1120
           ]
         ],
-        "label": "Serve it",
+        "label": "Open",
         "labelAt": [
-          1220,
-          846
+          970,
+          1098
         ]
       },
       {
         "from": "outline",
-        "to": "explore",
+        "to": "review",
         "points": [
           [
-            1732,
-            868
+            1472,
+            1120
           ],
           [
-            1828,
-            868
+            1548,
+            1120
           ]
-        ],
-        "label": "Review it",
-        "labelAt": [
-          1780,
-          846
         ]
       },
       {
@@ -957,17 +1023,17 @@
         "points": [
           [
             532,
-            1332
+            1554
           ],
           [
             628,
-            1332
+            1554
           ]
         ],
         "label": "Then",
         "labelAt": [
           580,
-          1310
+          1532
         ]
       },
       {
@@ -976,17 +1042,17 @@
         "points": [
           [
             1112,
-            1332
+            1554
           ],
           [
             1208,
-            1332
+            1554
           ]
         ],
         "label": "It builds",
         "labelAt": [
           1160,
-          1310
+          1532
         ]
       },
       {
@@ -995,17 +1061,17 @@
         "points": [
           [
             1732,
-            1332
+            1554
           ],
           [
             1828,
-            1332
+            1554
           ]
         ],
         "label": "Changing it?",
         "labelAt": [
           1780,
-          1310
+          1532
         ]
       }
     ]
@@ -1022,7 +1088,7 @@
           "kind": "screen",
           "screen": "screen-hover",
           "x": 640,
-          "y": 1707,
+          "y": 1883,
           "width": 440,
           "title": "Pointer over a screenshot",
           "state": "Its frame darkens; a click opens the detail"
@@ -1032,7 +1098,7 @@
           "kind": "screen",
           "screen": "branch-expanded",
           "x": 1180,
-          "y": 1707,
+          "y": 1883,
           "width": 440,
           "title": "Branch expanded",
           "state": "Header adds Collapse; the first new screen takes focus"
@@ -1042,7 +1108,7 @@
           "kind": "screen",
           "screen": "zoom-min",
           "x": 1720,
-          "y": 1707,
+          "y": 1883,
           "width": 440,
           "title": "Zoomed out to 5%",
           "state": "Zoom out is disabled at the limit"
@@ -1052,7 +1118,7 @@
           "kind": "screen",
           "screen": "screen-failed",
           "x": 640,
-          "y": 2191,
+          "y": 2367,
           "width": 440,
           "title": "Screenshot failed to load",
           "state": "Click to retry in place"
@@ -1062,7 +1128,7 @@
           "kind": "screen",
           "screen": "hotspot-hover",
           "x": 1180,
-          "y": 2191,
+          "y": 2367,
           "width": 440,
           "title": "Hotspot on a screenshot",
           "state": "Outlined on hover; expands its branch"
@@ -1072,7 +1138,7 @@
           "kind": "screen",
           "screen": "zoom-max",
           "x": 1720,
-          "y": 2191,
+          "y": 2367,
           "width": 440,
           "title": "Zoomed in to 150%",
           "state": "Zoom in is disabled at the limit"
@@ -1085,23 +1151,23 @@
           "points": [
             [
               532,
-              1942
+              2118
             ],
             [
               628,
-              1942
+              2118
             ]
           ],
           "label": "Each from the fitted canvas",
           "labelAt": [
             580,
-            1920
+            2096
           ]
         }
       ],
       "bounds": {
         "x": 40,
-        "y": 1647,
+        "y": 1823,
         "width": 2220,
         "height": 1028
       }
@@ -1117,7 +1183,7 @@
           "kind": "screen",
           "screen": "detail-first",
           "x": 640,
-          "y": 2775,
+          "y": 2951,
           "width": 440,
           "title": "Detail at the first screen",
           "state": "Prev is disabled; the outline marks the open screen"
@@ -1127,7 +1193,7 @@
           "kind": "screen",
           "screen": "detail-last",
           "x": 1180,
-          "y": 2775,
+          "y": 2951,
           "width": 440,
           "title": "Detail at the last screen",
           "state": "Next is disabled; branch screens indent under their source"
@@ -1137,7 +1203,7 @@
           "kind": "screen",
           "screen": "unavailable",
           "x": 1720,
-          "y": 2775,
+          "y": 2951,
           "width": 440,
           "title": "Unreadable journey data",
           "state": "The viewer says so instead of a blank page; it stays light"
@@ -1147,17 +1213,17 @@
           "kind": "screen",
           "screen": "narrow-more",
           "x": 640,
-          "y": 3259,
+          "y": 3435,
           "width": 220,
           "title": "Narrow window",
-          "state": "Branch actions move into More"
+          "state": "Collapse controls move into More"
         },
         {
           "id": "st-narrow-node",
           "kind": "screen",
           "screen": "narrow-node",
           "x": 960,
-          "y": 3259,
+          "y": 3435,
           "width": 220,
           "title": "Deep link in a narrow window",
           "state": "?node= fits that screen"
@@ -1167,7 +1233,7 @@
           "kind": "screen",
           "screen": "narrow-detail",
           "x": 1280,
-          "y": 3259,
+          "y": 3435,
           "width": 220,
           "title": "Detail in a narrow window",
           "state": "The outline hides; Prev and Next stay"
@@ -1180,39 +1246,39 @@
           "points": [
             [
               300,
-              2119
+              2295
             ],
             [
               300,
-              2976
+              3152
             ],
             [
               316,
-              2992
+              3168
             ],
             [
               628,
-              2992
+              3168
             ]
           ],
           "label": "Each from the fitted canvas",
           "labelAt": [
             440,
-            2970
+            3146
           ]
         }
       ],
       "bounds": {
         "x": 40,
-        "y": 1647,
+        "y": 2891,
         "width": 2220,
-        "height": 2231
+        "height": 1163
       }
     }
   ],
   "nodeAliases": {
     "what": "intro",
-    "how-it-works": "describe",
+    "how-it-works": "agent",
     "use": "install"
   }
 }

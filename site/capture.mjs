@@ -5,12 +5,13 @@
 // Fixtures are the bundled examples, built with the current build.py / journey.js /
 // journey.css into a temporary folder, plus two derived from them: the walkthrough
 // with a hotspot on its branch, and the walkthrough with unreadable data. Each state
-// is reached through real input (clicks, hover, blocked image requests), not by
-// editing the DOM. Results go to site/assets/, and site/journey.json `screens` is
-// rewritten with each capture's size, checksum and provenance.
+// is reached through input the viewer handles (mouse clicks and hover sent through
+// the DevTools protocol, blocked image requests, deep links), never by editing the
+// DOM. All captures are taken first; only then are site/assets/ and
+// site/journey.json `screens` replaced together, so an interrupted run changes nothing.
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { extname, join, normalize } from 'node:path';
@@ -57,12 +58,13 @@ const STATES = [
   {key:'hotspot-hover', title:'Pointer over a screenshot hotspot', page:'/hotspot/', viewport:DESKTOP,
     run: p => p.hover('#node-zoomed .screen-hotspot')},
   {key:'zoom-min', title:'Zoomed out to the 5% limit', page:'/walk/', viewport:DESKTOP,
-    run: p => p.evaluate(`(() => { const b = document.querySelector('[aria-label="Zoom out"]'); for (let i = 0; i < 30; i++) b.click(); })()`)},
+    run: async p => { for (let i = 0; i < 30; i++) await p.clickOn('[aria-label="Zoom out"]'); }},
   {key:'zoom-max', title:'Zoomed in to the 150% limit', page:'/walk/', viewport:DESKTOP,
-    run: p => p.evaluate(`(() => { const b = document.querySelector('[aria-label="Zoom in"]'); for (let i = 0; i < 30; i++) b.click(); })()`)},
+    run: async p => { for (let i = 0; i < 30; i++) await p.clickOn('[aria-label="Zoom in"]'); }},
   {key:'narrow-more', title:'Narrow window with the More menu open', page:'/walk/', viewport:NARROW,
     run: async p => {
-      await p.evaluate(`document.querySelector('#node-zoomed .branch-trigger').click()`);
+      await p.evaluate(`document.querySelector('#node-zoomed .branch-trigger').scrollIntoView({block:'center', inline:'center'})`);
+      await p.clickOn('#node-zoomed .branch-trigger');
       await p.clickOn('.header-overflow summary');
       await p.waitFor(`document.querySelector('.header-overflow').open`);
     }},
@@ -135,7 +137,6 @@ try {
   });
   const runtime = (await cdp('Browser.getVersion')).product.replace('HeadlessChrome', 'Chrome (headless)');
 
-  // The hotspot covers the real Fit control inside the zoomed screenshot.
   async function openPage(url, viewport, theme, block = []) {
     const {targetId} = await cdp('Target.createTarget', {url:'about:blank'});
     const {sessionId} = await cdp('Target.attachToTarget', {targetId, flatten:true});
@@ -164,6 +165,7 @@ try {
   }
   const loaded = (ready = '.journey-header') => `document.readyState === 'complete' && !!document.querySelector('${ready}') && [...document.images].every(i => i.complete)`;
 
+  // The hotspot covers the real Fit control inside the zoomed screenshot.
   const probe = await openPage(`${origin}/outline/`, DESKTOP, 'light');
   await probe.waitFor(loaded()); await probe.evaluate('document.fonts.ready.then(() => true)');
   const fitBox = await probe.evaluate(`(() => { const r = document.querySelector('.fit-control').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; })()`);
@@ -177,7 +179,7 @@ try {
 
   const journeyPath = join(site, 'journey.json');
   const journey = JSON.parse(readFileSync(journeyPath, 'utf8'));
-  const screens = {};
+  const screens = {}, shots = new Map();
   for (const state of STATES) {
     screens[state.key] = {title:state.title, variants:{}};
     for (const theme of ['light', 'dark']) {
@@ -191,7 +193,7 @@ try {
       await page.close();
       const bytes = Buffer.from(data, 'base64');
       const src = `assets/${state.key}-${theme}.png`;
-      writeFileSync(join(site, src), bytes);
+      shots.set(src, bytes);
       const [width, height] = pngSize(bytes);
       screens[state.key].variants[theme] = {src, width, height, sha256:sha(bytes), provenance:{
         sourceRevision, device:state.viewport.device, runtime, locale:'en', captureDate:localISO(), fixture:true, theme,
@@ -199,6 +201,10 @@ try {
       console.log(`captured ${src} (${width}x${height})`);
     }
   }
+  // Replace the captures as one set: drop images no state produces any more.
+  mkdirSync(join(site, 'assets'), {recursive:true});
+  for (const name of readdirSync(join(site, 'assets'))) if (!shots.has(`assets/${name}`)) rmSync(join(site, 'assets', name));
+  for (const [src, bytes] of shots) writeFileSync(join(site, src), bytes);
   journey.screens = screens;
   writeFileSync(journeyPath, JSON.stringify(journey, null, 2) + '\n');
   writeFileSync(join(site, 'capture-manifest.json'), JSON.stringify({

@@ -3,15 +3,15 @@
   "inputs": [
     {
       "path": "scripts/build.py",
-      "sha256": "e0af3901d5c37dd9016346588aad4a6032685104c6e52cb1d3609bca84ee1fd6"
+      "sha256": "ed1d5673d8d53596a83832654fb61be4d73b7ca74d180e9e0a6436d5e15e3863"
     },
     {
       "path": "scripts/journey.js",
-      "sha256": "0b45d1402603ad3ac01a83462f62f3164cb6a9f2e80cba518982860151959725"
+      "sha256": "a688136090b6f64387e3b6cd3043397ae6d10993a9026efd6838689cac0cd9e6"
     },
     {
       "path": "scripts/journey.css",
-      "sha256": "776cdecf6a012970b75d84ce9bdf5c5b3c6f134251ec7d61ed9a2e9e7cec5e20"
+      "sha256": "589783ee46cd5d0ac560922ca989f19d0dbf324210f7a997333243816f37d478"
     },
     {
       "path": "assets/examples/viewer-walkthrough/journey.json",
@@ -22,7 +22,7 @@
       "sha256": "cb3079f79a43060c84422febaa6384b09fffa428ebb165ad60ad209e95b652bd"
     }
   ],
-  "sourceRevision": "sha256:5f60f567d407eb3d175ca125919ebdb9de6c109f6e347b37d99d964e77981707",
+  "sourceRevision": "sha256:bd981226678bf97ca0e39f7d39849c995c344a2f3d4b2cfd6ef2a5cea3ee32ca",
   "hotspot": [
     94.4,
     91.1,
