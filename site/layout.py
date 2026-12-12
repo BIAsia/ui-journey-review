@@ -137,6 +137,7 @@ width = max(n['x'] + n['width'] for n in nodes) + 80
 height = R4 + h('states', 400) + 80
 data = {'schemaVersion': 2, 'id': 'ui-journey-review', 'title': 'UI Journey Review',
         'subtitle': 'Show what your agent built as a user flow',
+        'platform': 'desktop-web',
         'screens': existing.get('screens', {}),
         'graph': {'width': width, 'height': height, 'nodes': nodes, 'edges': edges},
         'branches': [branchA, branchB],

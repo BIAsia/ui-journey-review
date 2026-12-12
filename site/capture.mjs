@@ -30,8 +30,9 @@ const chromePath = [
 ].find(path => path && existsSync(path));
 if (!chromePath) throw new Error('Chrome or Chromium is required; set CHROME_PATH');
 
-const DESKTOP = {width:1200, height:760, scale:1, device:'Desktop browser, 1200 x 760 CSS pixels'};
-const NARROW = {width:390, height:844, scale:2, device:'Narrow browser window, 390 x 844 CSS pixels at 2x'};
+// Each viewport declares the card shape its captures take on the canvas.
+const DESKTOP = {width:1200, height:760, scale:1, platform:'desktop-web', device:'Desktop browser, 1200 x 760 CSS pixels'};
+const NARROW = {width:390, height:844, scale:2, platform:'mobile', device:'Narrow browser window, 390 x 844 CSS pixels at 2x'};
 
 // Each state: the fixture page, the viewport, and the real input that reaches it.
 const STATES = [
@@ -167,11 +168,12 @@ try {
       async clickOn(selector) { const at = await center(selector); await mouse('mousePressed', at); await mouse('mouseReleased', at); },
       async hover(selector) { await mouse('mouseMoved', await center(selector), {button:'none', buttons:0, clickCount:0}); await sleep(250); }};
   }
+  // Page loads wait on the typefaces from Google Fonts, which can be slow; allow for it.
   const loaded = (ready = '.journey-header') => `document.readyState === 'complete' && !!document.querySelector('${ready}') && [...document.images].every(i => i.complete)`;
 
   // The hotspot covers the real Fit control inside the zoomed screenshot.
   const probe = await openPage(`${origin}/outline/`, DESKTOP, 'light');
-  await probe.waitFor(loaded()); await probe.evaluate('document.fonts.ready.then(() => true)');
+  await probe.waitFor(loaded(), 30000); await probe.evaluate('document.fonts.ready.then(() => true)');
   const fitBox = await probe.evaluate(`(() => { const r = document.querySelector('.fit-control').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; })()`);
   await probe.close();
   const pct = (value, total) => Math.round(value / total * 1000) / 10;
@@ -185,10 +187,10 @@ try {
   const journey = JSON.parse(readFileSync(journeyPath, 'utf8'));
   const screens = {}, shots = new Map();
   for (const state of STATES) {
-    screens[state.key] = {title:state.title, variants:{}};
+    screens[state.key] = {title:state.title, platform:state.viewport.platform, variants:{}};
     for (const theme of ['light', 'dark']) {
       const page = await openPage(origin + state.page, state.viewport, theme, state.block);
-      await page.waitFor(loaded(state.ready));
+      await page.waitFor(loaded(state.ready), 30000);
       await page.evaluate('document.fonts.ready.then(() => true)');
       await sleep(150);
       if (state.run) await state.run(page);

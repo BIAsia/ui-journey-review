@@ -3,26 +3,26 @@
   "inputs": [
     {
       "path": "scripts/build.py",
-      "sha256": "ed1d5673d8d53596a83832654fb61be4d73b7ca74d180e9e0a6436d5e15e3863"
+      "sha256": "927fb5ff03cca0ff458e4abe234b7810b66d2afc5c47ff3ea5b58066f9a9e0c2"
     },
     {
       "path": "scripts/journey.js",
-      "sha256": "3fbf66ca6a41848c38d48241499dc4ec0a8ea932cf81ca0991f2d550b625fa66"
+      "sha256": "2fc1ba1642c8a9c82dc738f01aee9a245688e00f14bbd6a4444572164d7735d2"
     },
     {
       "path": "scripts/journey.css",
-      "sha256": "9223bbeb97bcee5823e33ca1f0df1735ecafeb0b466cfc2a62365e9f8e5c5475"
+      "sha256": "7795478daa172b72e41020fb5a32f71b34c873915d9d88cb017b25529c5c3da6"
     },
     {
       "path": "assets/examples/viewer-walkthrough/journey.json",
-      "sha256": "c9742c7e9204f7637218a98f33f7b5eec6781df8cc7c19baa2181724f7737491"
+      "sha256": "be9e733507bceb754a8c7c3aa860e70b855010b71326b2ad6e81b5712637f824"
     },
     {
       "path": "assets/examples/flow-outline/journey.json",
       "sha256": "cb3079f79a43060c84422febaa6384b09fffa428ebb165ad60ad209e95b652bd"
     }
   ],
-  "sourceRevision": "sha256:86ad69c9a87ba7e899830e6dcaa14a5d3fb69e4641983435bc4c42f08b69b0d2",
+  "sourceRevision": "sha256:7204057fb0c39b1cefbe7190f020135c7c30a87c01ae7f26006cf8ab8a9bd459",
   "hotspot": [
     94.4,
     91.1,
