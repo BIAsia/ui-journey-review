@@ -65,11 +65,8 @@ button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible,
 .zoom-label { font:500 12px/normal var(--font-display); font-feature-settings:"ss05"; letter-spacing:.01em; color:var(--text-secondary); }
 .fit-control { justify-content:center; width:37px; padding:0; color:var(--text-secondary); }
 .fit-control:hover { color:var(--fg); }
-.journey-viewport { flex:1; min-height:0; overflow:auto; overscroll-behavior:contain; background:var(--bg); padding:0; }
-.journey-stage { position:relative; margin:0; overflow:hidden; }
-/* A fitted canvas narrower than the window is centred; the default 100% view starts at the left. */
-.journey-stage.is-fitted { margin:0 auto; }
-.journey-canvas { position:absolute; left:0; top:0; transform-origin:0 0; }
+.journey-viewport { position:relative; flex:1; min-height:0; overflow:hidden; overscroll-behavior:none; background:var(--bg); padding:0; contain:layout size style; }
+.journey-canvas { position:absolute; left:0; top:0; transform-origin:0 0; will-change:transform; }
 .connections { position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; }
 .connections { --connector-neutral:rgba(0,0,0,.3); --connector-danger:#ce2c31; --connector-error:color-mix(in oklab, var(--connector-danger) 70%, var(--bg)); }
 [data-theme="dark"] .connections { --connector-neutral:rgba(255,255,255,.3); --connector-danger:#ff9592; }
@@ -78,7 +75,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible,
 .connection.error,.arrow-head.error { stroke:var(--connector-error); }
 /* The --bg knockout only shows where a label sits on its line (e.g. "Retry"). */
 .edge-label { position:absolute; transform:translate(-50%,-50%); color:var(--muted-fg); background:var(--bg); font:400 12px/1.5 var(--font-display); font-feature-settings:"ss05"; padding:3px 7px; white-space:pre-line; text-align:center; pointer-events:none; }
-.journey-node { position:absolute; margin:0; }
+.journey-node { position:absolute; margin:0; contain:layout style; }
 .screen-title { font:500 13px/1.5 var(--font-display); font-feature-settings:"ss05"; color:var(--text-strong); margin:0 0 3.5px; }
 .screen-state { min-height:24px; margin:0 0 22px; font-size:11px; line-height:1.5; color:var(--text-tertiary); }
 .screen-button { --smooth-corner-radius:var(--radius-screen-desktop); display:block; width:100%; border:.5px solid var(--border-subtle); padding:0; background:var(--bg); overflow:hidden; box-shadow:var(--shadow-screen); }
@@ -148,9 +145,14 @@ button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible,
  .control { min-width:36px; min-height:40px; padding:6px 8px; }
 }
 
-.journey-viewport { cursor:grab; touch-action:pan-x pan-y pinch-zoom; }
+.journey-viewport { cursor:grab; touch-action:none; }
+.journey-viewport.is-space-pan { cursor:grab; }
+.journey-viewport.is-space-pan * { cursor:grab; }
 .journey-viewport.is-panning { cursor:grabbing; user-select:none; }
 .journey-viewport.is-panning * { cursor:grabbing; }
+.dialog-image.is-zoomed { cursor:grab; }
+.dialog-image.is-panning { cursor:grabbing; user-select:none; }
+.dialog-image.is-panning * { cursor:grabbing; }
 
 .screen-frame { position:relative; }
 .screen-hotspot { position:absolute; border:0; padding:0; background:transparent; border-radius:var(--radius-md); }
