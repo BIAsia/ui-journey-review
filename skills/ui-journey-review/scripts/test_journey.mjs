@@ -522,6 +522,7 @@ describe('journey viewer interactions', {skip}, () => {
   test('keeps a centred canvas centred and follows the reader across Forward', () => withPage('/', {width:1600, height:700}, async page => {
     const locate = `[...document.querySelectorAll('#node-explain .note-link')].find(a => a.textContent === 'Locate')`;
     const place = () => page.evaluate(`[document.querySelector('.journey-stage').offsetLeft, Math.round(document.querySelector('#node-overview').getBoundingClientRect().left)]`);
+    await page.click(await page.center('.fit-control'));
     const fitted = await place();
     assert.ok(fitted[0] > 0, 'the fitted canvas is centred');
     await page.evaluate(`${locate}.click()`);

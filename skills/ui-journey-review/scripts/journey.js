@@ -492,8 +492,8 @@
   // history calls) is dropped rather than thrown to the caller.
   function saveView() {
     const saved = history.state?.journeyView, left = viewport.scrollLeft, top = viewport.scrollTop;
-    if (saved && saved.scale === scale && saved.left === left && saved.top === top) return;
-    try { history.replaceState({...history.state, journeyView:{scale, left, top}}, ''); } catch {}
+    if (saved && saved.scale === scale && saved.left === left && saved.top === top && saved.fitting === fitting) return;
+    try { history.replaceState({...history.state, journeyView:{scale, left, top, fitting}}, ''); } catch {}
   }
   // An entry a link left keeps following the reader, so Back after Forward returns
   // to where they last were, not to where they first followed the link.
@@ -532,7 +532,8 @@
     if (relocate) {
       locatedID = nodeID;
       const saved = !initial && history.state?.journeyView;
-      if (saved) { fitting = false; setScale(saved.scale, false); scrollStage(saved.left, saved.top); }
+      // A fitted view comes back fitted (centred, following the window); any other view as it was.
+      if (saved) { fitting = !!saved.fitting; setScale(saved.scale, false); scrollStage(saved.left, saved.top); }
       else locateNode(nodeID ? resolveNode(nodeID) : target);
     }
     if (!target) {
