@@ -373,14 +373,24 @@ describe('journey viewer interactions', {skip}, () => {
   test('drives the floating controls, the theme switch and a branch chip', () => withPage('/', async page => {
     // The font stylesheet stays blocked, so the suite never depends on the network.
     assert.equal(await page.evaluate(`!!document.querySelector('link[href^="https://fonts.googleapis.com/"]') && [...document.fonts].some(face => face.family.includes('Mona Sans'))`), false);
-    const fitted = await page.zoom();
+    // The canvas opens at 100% from its top-left corner rather than fitted.
+    assert.equal(await page.zoom(), '100%');
+    assert.deepEqual(await page.scroll(), [0, 0]);
     await page.click(await page.center('.zoom-step[aria-label="Zoom in"]'));
-    assert.equal(await page.zoom(), `${parseInt(fitted) + 10}%`);
+    assert.equal(await page.zoom(), '110%');
     await page.click(await page.center('.zoom-step[aria-label="Zoom out"]'));
-    assert.equal(await page.zoom(), fitted);
-    await page.click(await page.center('.zoom-step[aria-label="Zoom in"]'));
+    assert.equal(await page.zoom(), '100%');
+    // Fit shows the whole 1600×1400 canvas, then follows the window until the reader zooms.
     await page.click(await page.center('.fit-control'));
-    assert.equal(await page.zoom(), fitted);
+    const fitted = await page.zoom();
+    assert.ok(parseInt(fitted) < 60, fitted);
+    await page.send('Emulation.setDeviceMetricsOverride', {width:1200, height:900, deviceScaleFactor:1, mobile:false});
+    await page.waitFor(`document.querySelector('.zoom-value').textContent !== '${fitted}'`, 'the fitted canvas to follow the window');
+    await page.click(await page.center('.zoom-step[aria-label="Zoom in"]'));
+    const zoomed = await page.zoom();
+    await page.send('Emulation.setDeviceMetricsOverride', {width:900, height:700, deviceScaleFactor:1, mobile:false});
+    await sleep(200);
+    assert.equal(await page.zoom(), zoomed);
     const pressed = () => page.evaluate(`[document.documentElement.dataset.theme, ...[...document.querySelectorAll('.theme-option')].map(button => button.getAttribute('aria-pressed'))].join(' ')`);
     assert.equal(await pressed(), 'light true false');
     await page.click(await page.center('.journey-header .theme-option:last-child'));

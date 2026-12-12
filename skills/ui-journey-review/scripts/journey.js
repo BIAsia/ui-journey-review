@@ -231,7 +231,8 @@
   function branchButton(branch) {
     return make('button', {class:'control branch-trigger', type:'button', 'aria-expanded':expanded.has(branch.id), onClick:() => toggleBranch(branch)}, branch.action, icon('chevron'));
   }
-  let scale = 1, fitting = true;
+  // The canvas opens at 100% from its top-left corner; only Fit to screen makes it follow the window.
+  let scale = 1, fitting = false;
   // The enlarged screenshot is one history entry (`?detail=<node>`). Every way
   // back — Escape, the empty overlay, a branch action, browser Back or a
   // swipe — closes the dialog and runs `finishDetail` exactly once, which
@@ -339,6 +340,7 @@
     const center = [(viewport.scrollLeft + viewport.clientWidth / 2 - stage.offsetLeft) / previous, (viewport.scrollTop + viewport.clientHeight / 2) / previous];
     scale = Math.max(.05, Math.min(1.5, next));
     canvas.style.transform = `scale(${scale})`;
+    stage.classList.toggle('is-fitted', fitting);
     stage.style.width = `${view.width * scale}px`; stage.style.height = `${view.height * scale}px`;
     zoomValue.textContent = `${Math.round(scale * 100)}%`;
     zoomOut.disabled = scale <= .05; zoomIn.disabled = scale >= 1.5;
@@ -431,9 +433,9 @@
     if (branch && !expanded.has(branch.id)) { expanded.add(branch.id); rebuildView(); render(); }
     return view.nodes.find(item => item.id === targetID) || null;
   }
-  // A linked node is fitted to the available window; without one, show everything.
+  // A linked node is fitted to the available window; without one, start at 100% from the top-left corner.
   function locateNode(node) {
-    if (!node) { fitCanvas(); return; }
+    if (!node) { fitting = false; setScale(1, false); viewport.scrollTo(0, 0); return; }
     const element = document.getElementById(`node-${node.id}`);
     focusBounds({x:node.x, y:node.y, width:element.offsetWidth, height:element.offsetHeight});
   }

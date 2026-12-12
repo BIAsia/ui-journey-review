@@ -61,7 +61,9 @@ button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible,
 .fit-control { justify-content:center; width:37px; padding:0; color:var(--text-secondary); }
 .fit-control:hover { color:var(--fg); }
 .journey-viewport { flex:1; min-height:0; overflow:auto; overscroll-behavior:contain; background:var(--bg); padding:0; }
-.journey-stage { position:relative; margin:0 auto; overflow:hidden; }
+.journey-stage { position:relative; margin:0; overflow:hidden; }
+/* A fitted canvas narrower than the window is centred; the default 100% view starts at the left. */
+.journey-stage.is-fitted { margin:0 auto; }
 .journey-canvas { position:absolute; left:0; top:0; transform-origin:0 0; }
 .connections { position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; }
 .connections { --connector-neutral:rgba(0,0,0,.3); --connector-danger:#ce2c31; --connector-error:color-mix(in oklab, var(--connector-danger) 70%, var(--bg)); }
