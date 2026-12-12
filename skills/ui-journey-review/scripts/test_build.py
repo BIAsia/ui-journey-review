@@ -70,6 +70,12 @@ class JourneyBuildTests(unittest.TestCase):
                 continue
             self.assertTrue(url.startswith(FONT_ORIGINS), url)
 
+    def test_platform_must_be_known(self):
+        validate({**self.data, 'platform': 'mobile'}, EXAMPLE.parent)
+        self.data['screens']['zoom']['platform'] = 'tablet'
+        with self.assertRaisesRegex(ValueError, 'platform'):
+            validate(self.data, EXAMPLE.parent)
+
     def test_missing_dark_capture_is_rejected(self):
         del self.data['screens']['zoom']['variants']['dark']
         with self.assertRaisesRegex(ValueError, 'light and dark'):
