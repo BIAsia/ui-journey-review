@@ -200,8 +200,11 @@
   function focusBounds(bounds) {
     fitting = false;
     setScale(Math.min(1, (viewport.clientWidth - 48) / bounds.width, (viewport.clientHeight - 48) / bounds.height), false);
-    const left = Math.max(0, (bounds.x + bounds.width / 2) * scale - viewport.clientWidth / 2);
-    const top = Math.max(0, (bounds.y + bounds.height / 2) * scale - viewport.clientHeight / 2);
+    scrollStage(Math.max(0, (bounds.x + bounds.width / 2) * scale - viewport.clientWidth / 2),
+      Math.max(0, (bounds.y + bounds.height / 2) * scale - viewport.clientHeight / 2));
+  }
+  // The stage grows past the canvas when a view sits near its right or bottom edge.
+  function scrollStage(left, top) {
     stage.style.width = `${Math.max(view.width * scale, left + viewport.clientWidth)}px`;
     stage.style.height = `${Math.max(view.height * scale, top + viewport.clientHeight)}px`;
     viewport.scrollLeft = left; viewport.scrollTop = top;
@@ -254,7 +257,7 @@
     if (!dialog.open) finishDetail();
     // A Back from the previous detail is still traversing; pushing now would
     // let that traversal land on the wrong entry.
-    if (awaitingPop) { queuedOpen = node; return; }
+    if (awaitingPop) { queuedOpen = () => openScreen(node, trigger); return; }
     showDetail(node, trigger);
     history.pushState({...history.state, journeyDetail:node.id, journeyPage:page}, '', detailURL(node.id));
   }
@@ -284,7 +287,7 @@
     awaitingPop = false; clearTimeout(settleTimer);
     const next = queuedOpen;
     queuedOpen = null;
-    if (typeof next === 'function') next(); else if (next) openScreen(next);
+    next?.();
   }
   // Browsers may deliver that event only after a quick reopen (a popstate can
   // land first); by then the open dialog belongs to the next detail.
@@ -465,11 +468,14 @@
   // A followed `?node=` link is one history entry. The entry it leaves keeps the
   // reader's view, so Back returns there instead of refitting the canvas.
   function followNode(id) {
+    if (!dialog.open) finishDetail();
     if (awaitingPop) { queuedOpen = () => followNode(id); return; }
+    const leaving = new URLSearchParams(location.search).get('node') !== id;
+    // Save the view before a branch opens for the target and re-renders the canvas.
+    if (leaving) saveView();
     const node = resolveNode(id);
     if (!node) return;
-    if (new URLSearchParams(location.search).get('node') !== id) {
-      history.replaceState({...history.state, journeyView:{scale, left:viewport.scrollLeft, top:viewport.scrollTop}}, '');
+    if (leaving) {
       const url = new URL(location.href);
       url.search = new URLSearchParams({node:id}).toString();
       history.pushState(null, '', url);
@@ -478,6 +484,16 @@
     locateNode(node);
     document.getElementById(`node-${node.id}`)?.focus({preventScroll:true});
   }
+  function saveView() {
+    history.replaceState({...history.state, journeyView:{scale, left:viewport.scrollLeft, top:viewport.scrollTop}}, '');
+  }
+  // An entry a link left keeps following the reader, so Back after Forward returns
+  // to where they last were, not to where they first followed the link.
+  let viewSaveTimer;
+  viewport.addEventListener('scroll', () => {
+    clearTimeout(viewSaveTimer);
+    viewSaveTimer = setTimeout(() => { if (!dialog.open && history.state?.journeyView) saveView(); }, 200);
+  }, {passive:true});
   // URL ids may be aliases or live in a collapsed branch, which opens on demand.
   function resolveNode(id) {
     const targetID = data.nodeAliases?.[id] || id;
@@ -502,14 +518,16 @@
     const nodeID = params.get('node');
     const detailNode = resolveNode(params.get('detail'));
     const target = detailNode?.kind === 'screen' ? detailNode : null;
-    if (initial || nodeID !== locatedID) {
+    const relocate = initial || nodeID !== locatedID;
+    // A detail left for another location must not put back the view it covered.
+    if (!target) closeDetail({restore:!relocate});
+    if (relocate) {
       locatedID = nodeID;
       const saved = !initial && history.state?.journeyView;
-      if (saved) { fitting = false; setScale(saved.scale, false); viewport.scrollTo(saved.left, saved.top); }
+      if (saved) { fitting = false; setScale(saved.scale, false); scrollStage(saved.left, saved.top); }
       else locateNode(nodeID ? resolveNode(nodeID) : target);
     }
     if (!target) {
-      closeDetail();
       // Drop an id that names no screenshot so it cannot linger in the URL.
       if (params.has('detail')) history.replaceState(history.state, '', detailURL(null));
     } else if (detail.node?.id !== target.id) showDetail(target, triggerFor(target));

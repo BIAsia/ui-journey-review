@@ -493,6 +493,32 @@ describe('journey viewer interactions', {skip}, () => {
     assert.equal(await page.evaluate('window.__fallbacks'), 0);
   }));
 
+  test('returns to the saved view past the canvas edge and across an open detail', () => withPage('/?node=overview', async page => {
+    const locate = `[...document.querySelectorAll('#node-explain .note-link')].find(a => a.textContent === 'Locate')`;
+    // A view scrolled past the canvas edge survives Back.
+    await page.evaluate(`history.replaceState(null, '', '?node=fit-result')`);
+    await page.evaluate(`dispatchEvent(new PopStateEvent('popstate'))`);
+    const edge = await page.scroll();
+    await page.evaluate(`${locate}.click()`);
+    await page.waitFor(`location.search === '?node=zoomed'`);
+    await page.evaluate('history.back()');
+    await page.waitFor(`location.search === '?node=fit-result'`);
+    await sleep(50);
+    assert.deepEqual(await page.scroll(), edge);
+    // Two entries back over an open detail land on the first entry's view.
+    await page.setScroll(30, 200);
+    await sleep(250);
+    const reading = await page.scroll();
+    await page.evaluate(`${locate}.click()`);
+    await page.waitFor(`location.search === '?node=zoomed'`);
+    await page.click(await page.center('#node-zoomed img'));
+    await page.waitFor(`document.querySelector('dialog').open`);
+    await page.evaluate('history.go(-2)');
+    await page.waitFor(`!document.querySelector('dialog').open && location.search === '?node=fit-result'`);
+    await sleep(50);
+    assert.deepEqual(await page.scroll(), reading);
+  }));
+
   test('selects text in a note instead of panning', () => withPage('/', async page => {
     await atFullSize(page);
     await page.evaluate(`document.querySelector('#node-explain').scrollIntoView({block:'center', inline:'center'})`);
