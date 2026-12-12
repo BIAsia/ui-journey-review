@@ -821,6 +821,47 @@ describe('journey viewer interactions', {skip}, () => {
     await page.waitFor(`!document.querySelector('.flip-ghost') && !document.querySelector('.flip-veil')`, 'reverse-FLIP ghost cleanup');
   }));
 
+  test('provides live minimap scrubbing, Cmd+K quick-jump palette, flow edge tracing, and detail swipe-to-dismiss', () => withPage('/', {width:1200, height:800}, async page => {
+    // Non-blocking font stylesheet and high fetchpriority on above-the-fold screen.
+    const loadHints = await page.evaluate(`({
+      fontMedia: document.querySelector('link[href^="https://fonts.googleapis.com/"]')?.media,
+      heroPriority: document.querySelector('#node-overview img')?.getAttribute('fetchpriority'),
+    })`);
+    assert.equal(loadHints.fontMedia, 'print');
+    assert.equal(loadHints.heroPriority, 'high');
+    // Minimap is visible for a 1600x1400 canvas in a 1200x800 viewport, scrubs camera, and toggles with M.
+    assert.equal(await page.evaluate(`document.querySelector('.canvas-minimap').classList.contains('is-hidden')`), false);
+    const beforeMap = await page.camera();
+    const mapRect = await page.evaluate(`(() => { const r = document.querySelector('.canvas-minimap canvas').getBoundingClientRect(); return {left:r.left, top:r.top, width:r.width, height:r.height}; })()`);
+    await page.click([mapRect.left + mapRect.width * 0.85, mapRect.top + mapRect.height * 0.85]);
+    const afterMap = await page.camera();
+    assert.ok(afterMap.x < beforeMap.x - 50 || afterMap.y < beforeMap.y - 50, 'minimap click navigated camera');
+    await page.evaluate(`document.querySelector('.journey-viewport').focus()`);
+    await page.key('m', 'KeyM', 77);
+    assert.equal(await page.evaluate(`document.querySelector('.canvas-minimap').classList.contains('is-hidden')`), true);
+    await page.key('m', 'KeyM', 77);
+    // Flow edge tracing highlights connected edges when hovering a node.
+    await page.bringIntoView('#node-overview');
+    await page.mouse('mouseMoved', await page.center('#node-overview img'), {button:'none', buttons:0});
+    assert.equal(await page.evaluate(`document.querySelector('.connections').classList.contains('has-trace') && !!document.querySelector('.connection[data-trace="out"]')`), true);
+    // Quick-Jump Command Palette opens with '/', fuzzy-finds a collapsed branch screen, and flies there.
+    await page.evaluate(`document.querySelector('.journey-viewport').focus()`);
+    await page.key('/', 'Slash', 191);
+    assert.equal(await page.evaluate(`!document.querySelector('.palette-backdrop').hidden`), true);
+    await page.evaluate(`(() => { const i = document.querySelector('.palette-input'); i.value = 'Return'; i.dispatchEvent(new Event('input', {bubbles:true})); })()`);
+    await page.key('Enter', 'Enter', 13);
+    await page.waitForSettle();
+    assert.equal(await page.evaluate(`document.querySelector('.palette-backdrop').hidden`), true);
+    assert.equal(await page.evaluate(`!!document.querySelector('#node-fit-result')`), true, 'palette auto-expanded branch and jumped to screen');
+    // Detail swipe-down-to-dismiss cleanly closes the enlarged screenshot.
+    await page.bringIntoView('#node-overview');
+    await page.click(await page.center('#node-overview img'));
+    assert.equal(await page.dialogOpen(), true);
+    await sleep(450);
+    await page.drag(await page.center('.dialog-image img'), [0, 140]);
+    await page.waitFor(`!document.querySelector('dialog').open && location.search === ''`, 'swipe-down to dismiss detail');
+  }));
+
   test('zooms around the canvas centre for gestures without a pointer position', () => withPage('/', async page => {
     const before = await page.camera();
     const vpCenter = await page.evaluate(`(() => { const v = document.querySelector('.journey-viewport'); return [v.clientWidth / 2, v.clientHeight / 2]; })()`);

@@ -65,8 +65,11 @@
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
   document.title = data.title;
-  // Typefaces from the design; inserted by script so a slow or offline network never blocks rendering.
-  document.head.append(make('link', {rel:'stylesheet', href:'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Mona+Sans:wght@400;500&display=swap'}));
+  // Load Google Fonts completely off the critical path via media="print" swap so
+  // slow/blocked networks never stall load or spin the browser loading indicator.
+  const fontLink = make('link', {rel:'stylesheet', media:'print', href:'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Mona+Sans:wght@400;500&display=swap'});
+  fontLink.addEventListener('load', () => { fontLink.media = 'all'; });
+  document.head.append(fontLink);
   // The pill shows only "Zoom"; the current scale stays available to assistive technology.
   const zoomValue = make('span', {class:'sr-only zoom-value', id:'zoom-value'}, '100%');
   const zoomOut = make('button', {class:'zoom-step', type:'button', 'aria-label':'Zoom out', title:'Zoom out', 'aria-describedby':'zoom-value'}, icon('minus'));
@@ -115,6 +118,7 @@
       fullImage.width = variant.width; fullImage.height = variant.height;
       fullImage.src = variant.src;
     }
+    drawMinimap();
   }
   function setTheme(next, {animate = false} = {}) {
     applyTheme(next);
@@ -136,7 +140,9 @@
   overflow.append(overflowToggle);
   headerActions.append(branchControls, overflow, themeSwitch());
   const header = make('header', {class:'journey-header'}, make('div', {class:'journey-title'}, make('h1', {}, data.title), data.subtitle ? make('span', {}, data.subtitle) : null), headerActions);
-  const canvasRegion = make('div', {class:'canvas-region'}, viewport,
+  const minimapCanvas = make('canvas', {'aria-hidden':'true'});
+  const minimap = make('div', {class:'canvas-minimap is-hidden', role:'region', 'aria-label':'Canvas minimap. Click or drag to navigate.'}, minimapCanvas);
+  const canvasRegion = make('div', {class:'canvas-region'}, viewport, minimap,
     make('div', {class:'canvas-controls'},
       make('div', {class:'zoom-controls', role:'group', 'aria-label':'Canvas zoom'}, zoomOut, make('span', {class:'zoom-label', 'aria-hidden':'true'}, 'Zoom'), zoomValue, zoomIn), fit));
   root.append(header, canvasRegion, announcement);
@@ -621,8 +627,258 @@
     const inDisabled = cam.scale >= MAX_SCALE - 1e-4;
     if (outDisabled !== lastZoomOutDisabled) { zoomOut.disabled = outDisabled; lastZoomOutDisabled = outDisabled; }
     if (inDisabled !== lastZoomInDisabled) { zoomIn.disabled = inDisabled; lastZoomInDisabled = inDisabled; }
+    drawMinimap();
     scheduleViewSave(snap);
   }
+
+  // ---------------------------------------------------------------------------
+  // High-DPI Interactive Spatial Minimap (Toggle with M)
+  // ---------------------------------------------------------------------------
+  const minimapCtx = minimapCanvas.getContext('2d');
+  let minimapUserHidden = false;
+  let minimapScrub = null;
+  let minimapGeom = {scale:1, ox:0, oy:0, w:160, h:100};
+
+  function updateMinimapVisibility() {
+    const fitsAll = view.width * cam.scale <= vpWidth + 4 && view.height * cam.scale <= vpHeight + 4;
+    minimap.classList.toggle('is-hidden', minimapUserHidden || fitsAll);
+  }
+
+  function drawMinimap() {
+    if (!minimapCtx || !view) return;
+    updateMinimapVisibility();
+    if (minimap.classList.contains('is-hidden')) return;
+    const cssW = minimapCanvas.clientWidth || 160;
+    const cssH = minimapCanvas.clientHeight || 100;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const pw = Math.round(cssW * dpr), ph = Math.round(cssH * dpr);
+    if (minimapCanvas.width !== pw || minimapCanvas.height !== ph) {
+      minimapCanvas.width = pw; minimapCanvas.height = ph;
+    }
+    const pad = 6;
+    const s = Math.min((cssW - pad * 2) / Math.max(1, view.width), (cssH - pad * 2) / Math.max(1, view.height));
+    const ox = (cssW - view.width * s) / 2;
+    const oy = (cssH - view.height * s) / 2;
+    minimapGeom = {scale:s, ox, oy, w:cssW, h:cssH};
+
+    minimapCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    minimapCtx.clearRect(0, 0, cssW, cssH);
+    const dark = theme === 'dark';
+    // Nodes footprint.
+    for (const node of view.nodes) {
+      const nw = (node.width || 160) * s;
+      let nh = (node.kind === 'screen' ? (node.width || 160) * 0.65 : node.kind === 'note' ? 140 : 68) * s;
+      if (node.kind === 'screen') {
+        const sc = data.screens[node.screen];
+        const v = sc && variantFor(sc);
+        if (v?.width && v?.height) nh = nw * (v.height / v.width);
+      }
+      minimapCtx.fillStyle = node.kind === 'screen'
+        ? (dark ? 'rgba(255,255,255,0.22)' : 'rgba(0,0,0,0.16)')
+        : (dark ? 'rgba(255,255,255,0.11)' : 'rgba(0,0,0,0.08)');
+      minimapCtx.beginPath();
+      minimapCtx.roundRect(ox + node.x * s, oy + node.y * s, Math.max(2, nw), Math.max(2, nh), 1.5);
+      minimapCtx.fill();
+    }
+    // Live viewport reticle.
+    const vx = (-cam.x / cam.scale) * s + ox;
+    const vy = (-cam.y / cam.scale) * s + oy;
+    const vw = (vpWidth / cam.scale) * s;
+    const vh = (vpHeight / cam.scale) * s;
+    minimapCtx.fillStyle = dark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.05)';
+    minimapCtx.strokeStyle = dark ? 'rgba(255,255,255,0.65)' : 'rgba(0,0,0,0.55)';
+    minimapCtx.lineWidth = 1;
+    minimapCtx.beginPath();
+    minimapCtx.roundRect(vx, vy, Math.max(4, vw), Math.max(4, vh), 2);
+    minimapCtx.fill();
+    minimapCtx.stroke();
+  }
+
+  function panToMinimapPoint(clientX, clientY, animate = false) {
+    const rect = minimapCanvas.getBoundingClientRect();
+    const mx = clientX - rect.left;
+    const my = clientY - rect.top;
+    const wx = (mx - minimapGeom.ox) / minimapGeom.scale;
+    const wy = (my - minimapGeom.oy) / minimapGeom.scale;
+    fitting = false;
+    const b = cameraBounds(cam.scale);
+    const tx = clamp(vpWidth / 2 - wx * cam.scale, b.minX, b.maxX);
+    const ty = clamp(vpHeight / 2 - wy * cam.scale, b.minY, b.maxY);
+    if (animate) flyTo(tx, ty, cam.scale, {animate:true});
+    else { stopMotion(); cam.x = tx; cam.y = ty; commitCamera(false); }
+  }
+
+  minimap.addEventListener('pointerdown', event => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    event.preventDefault();
+    event.stopPropagation();
+    minimapScrub = event.pointerId;
+    try { minimap.setPointerCapture(event.pointerId); } catch {}
+    panToMinimapPoint(event.clientX, event.clientY, false);
+  });
+  minimap.addEventListener('pointermove', event => {
+    if (minimapScrub !== event.pointerId) return;
+    if (event.pointerType === 'mouse' && !(event.buttons & 1)) { minimapScrub = null; return; }
+    event.preventDefault();
+    panToMinimapPoint(event.clientX, event.clientY, false);
+  });
+  const endMinimapScrub = event => {
+    if (minimapScrub !== event.pointerId) return;
+    minimapScrub = null;
+    if (minimap.hasPointerCapture(event.pointerId)) { try { minimap.releasePointerCapture(event.pointerId); } catch {} }
+    commitCamera(true);
+  };
+  minimap.addEventListener('pointerup', endMinimapScrub);
+  minimap.addEventListener('pointercancel', endMinimapScrub);
+  minimap.addEventListener('lostpointercapture', endMinimapScrub);
+
+  // ---------------------------------------------------------------------------
+  // Spatial Quick-Jump Command Palette (Cmd/Ctrl+K or /)
+  // ---------------------------------------------------------------------------
+  const paletteInput = make('input', {class:'palette-input', type:'text', placeholder:'Jump to screen, note, branch, or action…', 'aria-label':'Search journey nodes and actions', autocomplete:'off', spellcheck:'false'});
+  const paletteList = make('ul', {class:'palette-list', role:'listbox'});
+  const paletteCard = make('div', {class:'palette-card'},
+    make('div', {class:'palette-input-row'}, paletteInput, make('span', {class:'palette-hint', 'aria-hidden':'true'}, 'ESC')),
+    paletteList);
+  const paletteOverlay = make('div', {class:'palette-backdrop', role:'dialog', 'aria-modal':'true', 'aria-label':'Quick jump palette', hidden:'true'}, paletteCard);
+  document.body.append(paletteOverlay);
+
+  let paletteOpen = false, paletteMatches = [], paletteIndex = 0, paletteReturnFocus = null;
+
+  function paletteEntries() {
+    const entries = [];
+    const mainNodes = data.graph.nodes;
+    for (const node of mainNodes) {
+      entries.push({kind:node.kind, label:node.title, meta:node.kind === 'screen' ? 'Screen' : node.kind === 'note' ? 'Note' : node.kind === 'decision' ? 'Decision' : 'Step', node});
+    }
+    for (const branch of (data.branches || [])) {
+      for (const node of branch.nodes) {
+        entries.push({kind:node.kind, label:node.title, meta:branch.title, node, branch});
+      }
+    }
+    entries.push(
+      {kind:'action', label:'Fit to screen', meta:'0', run:() => fitCanvas({animate:true})},
+      {kind:'action', label:'Reset zoom to 100%', meta:'1', run:() => { syncViewportMetrics(); fitting = false; const wx = (vpWidth / 2 - cam.x) / cam.scale, wy = (vpHeight / 2 - cam.y) / cam.scale; flyTo(vpWidth / 2 - wx, vpHeight / 2 - wy, 1, {animate:true}); }},
+      {kind:'action', label:`Switch to ${theme === 'light' ? 'Dark' : 'Light'} mode`, meta:'Theme', run:() => setTheme(theme === 'light' ? 'dark' : 'light', {animate:true})},
+      {kind:'action', label:`${minimapUserHidden ? 'Show' : 'Hide'} minimap`, meta:'M', run:() => { minimapUserHidden = !minimapUserHidden; drawMinimap(); }},
+    );
+    return entries;
+  }
+
+  function fuzzyScore(query, text) {
+    if (!query) return 1;
+    const q = query.toLowerCase(), t = text.toLowerCase();
+    const idx = t.indexOf(q);
+    if (idx !== -1) return 100 - idx;
+    let qi = 0, score = 0;
+    for (let ti = 0; ti < t.length && qi < q.length; ti++) {
+      if (t[ti] === q[qi]) { qi++; score += 2; }
+    }
+    return qi === q.length ? score : 0;
+  }
+
+  function renderPalette() {
+    const q = paletteInput.value.trim();
+    paletteMatches = paletteEntries()
+      .map(item => ({item, score:Math.max(fuzzyScore(q, item.label), fuzzyScore(q, item.meta) * 0.6)}))
+      .filter(entry => entry.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 12)
+      .map(entry => entry.item);
+    paletteIndex = clamp(paletteIndex, 0, Math.max(0, paletteMatches.length - 1));
+    if (!paletteMatches.length) {
+      paletteList.replaceChildren(make('li', {class:'palette-empty'}, 'No matching nodes or actions'));
+      return;
+    }
+    paletteList.replaceChildren(...paletteMatches.map((item, i) => {
+      const btn = make('button', {class:'palette-item', type:'button', role:'option', 'aria-selected':String(i === paletteIndex), onMouseenter:() => { paletteIndex = i; updatePaletteSelection(); }, onClick:event => executePaletteItem(item, event.shiftKey)},
+        make('span', {}, item.label), make('span', {class:'palette-meta'}, item.meta));
+      return make('li', {}, btn);
+    }));
+  }
+
+  function updatePaletteSelection() {
+    const buttons = paletteList.querySelectorAll('.palette-item');
+    buttons.forEach((btn, i) => btn.setAttribute('aria-selected', String(i === paletteIndex)));
+    buttons[paletteIndex]?.scrollIntoView?.({block:'nearest'});
+  }
+
+  function openPalette() {
+    if (paletteOpen || dialog.open) return;
+    paletteReturnFocus = document.activeElement;
+    paletteOpen = true;
+    paletteInput.value = '';
+    paletteIndex = 0;
+    paletteOverlay.hidden = false;
+    renderPalette();
+    paletteInput.focus();
+    if (!reducedMotion.matches) {
+      paletteOverlay.animate([{opacity:0}, {opacity:1}], {duration:160, easing:EASE_OUT});
+      paletteCard.animate([
+        {opacity:0, transform:'translate3d(0, -8px, 0) scale(0.97)'},
+        {opacity:1, transform:'translate3d(0, 0, 0) scale(1)'},
+      ], {duration:220, easing:SPRING_SNAPPY});
+    }
+  }
+
+  function closePalette({restoreFocus = true} = {}) {
+    if (!paletteOpen) return;
+    paletteOpen = false;
+    paletteOverlay.hidden = true;
+    if (restoreFocus && paletteReturnFocus?.isConnected) paletteReturnFocus.focus({preventScroll:true});
+    paletteReturnFocus = null;
+  }
+
+  function executePaletteItem(item, openDetailDirect = false) {
+    closePalette({restoreFocus:false});
+    if (item.run) { item.run(); viewport.focus({preventScroll:true}); return; }
+    const target = resolveNode(item.node.id);
+    if (!target) return;
+    if (openDetailDirect && target.kind === 'screen') { openScreen(target); return; }
+    locateNode(target, {animate:true});
+    document.getElementById(`node-${target.id}`)?.focus({preventScroll:true});
+  }
+
+  paletteOverlay.addEventListener('click', event => { if (event.target === paletteOverlay) closePalette(); });
+  paletteInput.addEventListener('input', () => { paletteIndex = 0; renderPalette(); });
+  paletteInput.addEventListener('keydown', event => {
+    if (event.key === 'Escape') { event.preventDefault(); closePalette(); return; }
+    if (event.key === 'ArrowDown') { event.preventDefault(); if (paletteMatches.length) { paletteIndex = (paletteIndex + 1) % paletteMatches.length; updatePaletteSelection(); } return; }
+    if (event.key === 'ArrowUp') { event.preventDefault(); if (paletteMatches.length) { paletteIndex = (paletteIndex - 1 + paletteMatches.length) % paletteMatches.length; updatePaletteSelection(); } return; }
+    if (event.key === 'Enter' && paletteMatches[paletteIndex]) { event.preventDefault(); executePaletteItem(paletteMatches[paletteIndex], event.shiftKey); }
+  });
+
+  // ---------------------------------------------------------------------------
+  // Predictive Image Prefetching & Idle Opposite-Theme Warming
+  // ---------------------------------------------------------------------------
+  const prefetchedUrls = new Set();
+  function prefetchUrl(url) {
+    if (!url || prefetchedUrls.has(url)) return;
+    prefetchedUrls.add(url);
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = url;
+    img.decode?.().catch(() => {});
+  }
+  function prefetchDetailNeighbors(index) {
+    for (const offset of [1, -1, 2]) {
+      const entry = sequence[index + offset];
+      if (!entry) continue;
+      const screen = data.screens[entry.node.screen];
+      if (screen) prefetchUrl(variantFor(screen).src);
+    }
+  }
+  function warmOppositeTheme() {
+    const alt = theme === 'light' ? 'dark' : 'light';
+    let warmed = 0;
+    for (const node of data.graph.nodes) {
+      if (node.kind !== 'screen' || warmed >= 6) continue;
+      const src = data.screens[node.screen]?.variants?.[alt]?.src;
+      if (src) { prefetchUrl(src); warmed++; }
+    }
+  }
+  const idleWarm = window.requestIdleCallback || (fn => setTimeout(fn, 600));
+  idleWarm(() => warmOppositeTheme());
 
   let motion = null;
   let rafId = 0;
@@ -1042,6 +1298,7 @@
     outlineItems.get(node.id)?.append(dialogStatus);
     caption.replaceChildren(make('strong', {}, node.title), dialogStatus.textContent ? make('span', {}, dialogStatus.textContent) : null);
     const index = sequence.findIndex(entry => entry.node.id === node.id);
+    prefetchDetailNeighbors(index);
     // A step button that disables itself while focused hands focus to its partner.
     const stepped = document.activeElement;
     previous.disabled = index <= 0; next.disabled = index < 0 || index === sequence.length - 1;
@@ -1127,7 +1384,7 @@
     const animateEdgeEls = [];
     for (const edge of view.edges) {
       const tone = edge.tone === 'error' ? 'error' : 'neutral';
-      const pathEl = svg('path', {class:`connection ${tone}`, d:connectorPath(edge.points), 'marker-end':`url(#arrow-${tone})`});
+      const pathEl = svg('path', {class:`connection ${tone}`, 'data-from':edge.from, 'data-to':edge.to, d:connectorPath(edge.points), 'marker-end':`url(#arrow-${tone})`});
       edges.append(pathEl);
       if (newEdges?.has(edge)) animateEdgeEls.push(pathEl);
       if (edge.label) labels.push(make('span', {class:'edge-label', style:`left:${edge.labelAt[0]}px;top:${edge.labelAt[1]}px;`}, edge.label));
@@ -1139,7 +1396,14 @@
       if (node.kind === 'screen') {
         const screen = data.screens[node.screen];
         const variant = variantFor(screen);
-        const image = make('img', {src:variant.src, alt:node.title, width:variant.width, height:variant.height, decoding:'async', draggable:'false'});
+        const priority = node.x < 1400 && node.y < 900 ? 'high' : 'low';
+        const image = make('img', {src:variant.src, alt:node.title, width:variant.width, height:variant.height, decoding:'async', fetchpriority:priority, draggable:'false'});
+        if (!image.complete) {
+          image.dataset.loading = 'true';
+          const reveal = () => delete image.dataset.loading;
+          image.addEventListener('load', reveal, {once:true});
+          image.addEventListener('error', reveal, {once:true});
+        }
         const button = make('button', {class:'screen-button smooth-corners', type:'button', 'data-platform':platformFor(screen), 'aria-label':`Enlarge: ${node.title}`, onClick:() => {
           if (button.hasAttribute('data-failed')) {
             button.removeAttribute('data-failed'); button.replaceChildren(image);
@@ -1553,6 +1817,29 @@
     }
   });
 
+  // Delegated flow-edge hover tracing & hover pre-decode (zero per-node listeners).
+  let tracedNodeId = null;
+  function setTracedNode(id) {
+    if (id === tracedNodeId) return;
+    tracedNodeId = id;
+    const svgEl = canvas.querySelector('.connections');
+    if (!svgEl) return;
+    svgEl.classList.toggle('has-trace', Boolean(id));
+    for (const path of svgEl.querySelectorAll('.connection')) {
+      if (id && path.dataset.from === id) path.dataset.trace = 'out';
+      else if (id && path.dataset.to === id) path.dataset.trace = 'in';
+      else delete path.dataset.trace;
+    }
+  }
+  canvas.addEventListener('pointerover', event => {
+    if (event.pointerType !== 'mouse' || pointers.size > 0) return;
+    const nodeEl = event.target.closest('.journey-node');
+    setTracedNode(nodeEl?.dataset.node || null);
+    const img = event.target.closest('.screen-button')?.querySelector('img');
+    if (img) img.decode?.().catch(() => {});
+  });
+  canvas.addEventListener('pointerleave', () => setTracedNode(null));
+
   // ---------------------------------------------------------------------------
   // Keyboard Spatial Navigation, Detail Wheel Stepping & Spacebar Hand Tool
   // ---------------------------------------------------------------------------
@@ -1560,7 +1847,27 @@
   const isActivatableControl = target => Boolean(target?.closest?.('button, a, summary, input, textarea, select'));
 
   window.addEventListener('keydown', event => {
-    if (isEditableTarget(event.target)) return;
+    const mod = event.ctrlKey || event.metaKey;
+    // Cmd/Ctrl+K toggles the spatial quick-jump command palette anywhere outside detail.
+    if (mod && event.key.toLowerCase() === 'k' && !dialog.open) {
+      event.preventDefault();
+      if (paletteOpen) closePalette(); else openPalette();
+      return;
+    }
+    if (paletteOpen || isEditableTarget(event.target)) return;
+    // '/' opens quick-jump palette when canvas is focused.
+    if (event.key === '/' && !mod && !event.altKey && !dialog.open && !isActivatableControl(event.target)) {
+      event.preventDefault();
+      openPalette();
+      return;
+    }
+    // 'M' toggles the spatial minimap.
+    if (event.key.toLowerCase() === 'm' && !mod && !event.altKey && !dialog.open && !isActivatableControl(event.target)) {
+      event.preventDefault();
+      minimapUserHidden = !minimapUserHidden;
+      drawMinimap();
+      return;
+    }
     // Arrow keys spin smoothly through the focus wheel while the detail is open.
     if (dialog.open) {
       if (event.ctrlKey || event.metaKey || event.altKey) return;
@@ -1574,7 +1881,7 @@
       }
       return;
     }
-    if (event.code === 'Space' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    if (event.code === 'Space' && !mod && !event.altKey) {
       if (isActivatableControl(event.target)) return;
       event.preventDefault();
       if (!spaceHeld) {
@@ -1583,7 +1890,6 @@
       }
       return;
     }
-    const mod = event.ctrlKey || event.metaKey;
     if (event.key === '+' || event.key === '=') {
       if (mod || !isActivatableControl(event.target)) {
         event.preventDefault();
@@ -1678,25 +1984,78 @@
     if (!dialog.open) return;
     zoomDetail(detailZoom > 1.05 ? 1 : 2, event.clientX, event.clientY);
   });
+  // Detail card pointer gesture: pan when zoomed (>1x), or swipe-down-to-dismiss at 1x.
+  let detailSwipe = null;
   imageFrame.addEventListener('pointerdown', event => {
-    if (!dialog.open || detailZoom <= 1 || (event.pointerType === 'mouse' && event.button !== 0)) return;
+    if (!dialog.open || (event.pointerType === 'mouse' && event.button !== 0)) return;
     cancelDetailPan();
-    detailPan = {id:event.pointerId, x:event.clientX, y:event.clientY, left:imageFrame.scrollLeft, top:imageFrame.scrollTop, active:false};
+    detailSwipe = null;
+    if (detailZoom > 1) {
+      detailPan = {id:event.pointerId, x:event.clientX, y:event.clientY, left:imageFrame.scrollLeft, top:imageFrame.scrollTop, active:false};
+    } else {
+      detailSwipe = {id:event.pointerId, startX:event.clientX, startY:event.clientY, dy:0, t0:performance.now(), lastY:event.clientY, lastT:performance.now(), velY:0, active:false};
+    }
   });
   imageFrame.addEventListener('pointermove', event => {
-    if (!detailPan || detailPan.id !== event.pointerId) return;
-    if (event.pointerType === 'mouse' && !(event.buttons & 1)) { cancelDetailPan(); return; }
-    if (!detailPan.active && Math.hypot(event.clientX - detailPan.x, event.clientY - detailPan.y) < 3) return;
-    detailPan.active = true;
-    event.preventDefault();
-    try { imageFrame.setPointerCapture(event.pointerId); } catch {}
-    imageFrame.classList.add('is-panning');
-    imageFrame.scrollLeft = detailPan.left - (event.clientX - detailPan.x);
-    imageFrame.scrollTop = detailPan.top - (event.clientY - detailPan.y);
+    if (detailPan && detailPan.id === event.pointerId) {
+      if (event.pointerType === 'mouse' && !(event.buttons & 1)) { cancelDetailPan(); return; }
+      if (!detailPan.active && Math.hypot(event.clientX - detailPan.x, event.clientY - detailPan.y) < 3) return;
+      detailPan.active = true;
+      event.preventDefault();
+      try { imageFrame.setPointerCapture(event.pointerId); } catch {}
+      imageFrame.classList.add('is-panning');
+      imageFrame.scrollLeft = detailPan.left - (event.clientX - detailPan.x);
+      imageFrame.scrollTop = detailPan.top - (event.clientY - detailPan.y);
+      return;
+    }
+    if (detailSwipe && detailSwipe.id === event.pointerId) {
+      if (event.pointerType === 'mouse' && !(event.buttons & 1)) { detailSwipe = null; imageFrame.style.transform = ''; detailVeil.style.opacity = ''; return; }
+      const dy = event.clientY - detailSwipe.startY;
+      const dx = event.clientX - detailSwipe.startX;
+      if (!detailSwipe.active) {
+        if (dy < 8 || Math.abs(dx) > dy) return;
+        detailSwipe.active = true;
+        try { imageFrame.setPointerCapture(event.pointerId); } catch {}
+      }
+      event.preventDefault();
+      const now = event.timeStamp || performance.now();
+      const dt = Math.max(1, now - detailSwipe.lastT);
+      detailSwipe.velY = 0.5 * ((event.clientY - detailSwipe.lastY) / dt) + 0.5 * detailSwipe.velY;
+      detailSwipe.lastY = event.clientY; detailSwipe.lastT = now;
+      detailSwipe.dy = Math.max(0, dy);
+      const progress = clamp(detailSwipe.dy / 260, 0, 1);
+      const sc = 1 - progress * 0.12;
+      imageFrame.style.transform = `translate3d(0, ${detailSwipe.dy}px, 0) scale(${sc})`;
+      detailVeil.style.opacity = String(1 - progress * 0.65);
+    }
   });
-  imageFrame.addEventListener('pointerup', cancelDetailPan);
-  imageFrame.addEventListener('pointercancel', cancelDetailPan);
-  imageFrame.addEventListener('lostpointercapture', cancelDetailPan);
+  const endDetailPointer = event => {
+    if (detailPan && detailPan.id === event.pointerId) { cancelDetailPan(); return; }
+    if (!detailSwipe || detailSwipe.id !== event.pointerId) return;
+    const s = detailSwipe;
+    detailSwipe = null;
+    if (imageFrame.hasPointerCapture(event.pointerId)) { try { imageFrame.releasePointerCapture(event.pointerId); } catch {} }
+    if (!s.active) return;
+    // Momentum-based dismissal: drag > 90px OR quick downward flick > 0.25 px/ms.
+    if (s.dy > 90 || (s.dy > 24 && s.velY > 0.25)) {
+      lastDetailRect = imageFrame.getBoundingClientRect();
+      imageFrame.style.transform = '';
+      detailVeil.style.opacity = '';
+      closeDetail();
+      return;
+    }
+    const fromTransform = imageFrame.style.transform || 'translate3d(0, 0, 0) scale(1)';
+    const fromOpacity = detailVeil.style.opacity || '1';
+    imageFrame.style.transform = '';
+    detailVeil.style.opacity = '';
+    if (!reducedMotion.matches) {
+      imageFrame.animate([{transform:fromTransform}, {transform:'translate3d(0, 0, 0) scale(1)'}], {duration:240, easing:SPRING_SNAPPY});
+      detailVeil.animate([{opacity:fromOpacity}, {opacity:'1'}], {duration:180, easing:EASE_OUT});
+    }
+  };
+  imageFrame.addEventListener('pointerup', endDetailPointer);
+  imageFrame.addEventListener('pointercancel', endDetailPointer);
+  imageFrame.addEventListener('lostpointercapture', endDetailPointer);
 
   // ---------------------------------------------------------------------------
   // Intelligent Wheel, Trackpad Pan, Detail Rotary Scrub & Pinch-Zoom Engine

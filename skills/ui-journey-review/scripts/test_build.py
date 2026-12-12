@@ -152,6 +152,21 @@ class JourneyBuildTests(unittest.TestCase):
             build(SITE, Path(directory))
             self.assertTrue((Path(directory) / 'index.html').is_file())
 
+    def test_build_optimizes_loading_waterfall_and_strips_runtime_provenance(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory)
+            build(EXAMPLE, output)
+            data_js = (output / 'journey-data.js').read_text()
+            self.assertNotIn('"provenance"', data_js)
+            self.assertNotIn('"sha256"', data_js)
+            document = ExportParser((output / 'index.html').read_text())
+            preloads = [attrs for tag, attrs in document.elements if tag == 'link' and attrs.get('rel') == 'preload']
+            image_preloads = [a for a in preloads if a.get('as') == 'image']
+            self.assertTrue(image_preloads, 'opening screenshots are preloaded')
+            self.assertEqual(image_preloads[0].get('fetchpriority'), 'high')
+            scripts = [attrs for tag, attrs in document.elements if tag == 'script']
+            self.assertTrue(all('defer' in s for s in scripts), 'scripts defer execution')
+
     def test_title_is_serialized_as_text(self):
         with tempfile.TemporaryDirectory() as directory:
             source = Path(directory) / 'source'
