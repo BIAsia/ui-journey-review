@@ -728,10 +728,12 @@ describe('journey viewer interactions', {skip}, () => {
         const s = getComputedStyle(document.querySelector(sel));
         return {family: s.fontFamily, features: s.fontFeatureSettings};
       });
+      const neutralTokens = ['--bg', '--surface', '--ink'].map(tok => htmlStyle.getPropertyValue(tok).trim());
       return {
         fontMedia: link?.media,
         fontHref: link?.href,
         opticalSizing: htmlStyle.fontOpticalSizing,
+        neutralTokens,
         styles,
         zoomHeight: Math.round(document.querySelector('.zoom-controls').getBoundingClientRect().height),
         fitHeight: Math.round(document.querySelector('.fit-control').getBoundingClientRect().height),
@@ -742,7 +744,8 @@ describe('journey viewer interactions', {skip}, () => {
     assert.match(loadHints.fontHref, /Mona\+Sans:wght@400\.\.600/);
     assert.doesNotMatch(loadHints.fontHref, /Inter/);
     assert.equal(loadHints.opticalSizing, 'auto');
-    assert.ok(loadHints.styles.every(s => s.family.includes('Mona Sans') && s.features.includes('ss05')), `uniform Mona Sans + ss05: ${JSON.stringify(loadHints.styles)}`);
+    assert.ok(loadHints.neutralTokens.every(v => /^oklch\([\d.]+\s+0\s+0\)$/.test(v)), `pure achromatic grays: ${loadHints.neutralTokens}`);
+    assert.ok(loadHints.styles.every(s => s.family.includes('Mona Sans') && !s.features.includes('ss05')), `native Mona Sans without ss05: ${JSON.stringify(loadHints.styles)}`);
     assert.equal(loadHints.zoomHeight, 36);
     assert.equal(loadHints.fitHeight, 36);
     assert.equal(loadHints.heroPriority, 'high');
