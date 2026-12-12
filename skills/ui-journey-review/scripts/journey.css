@@ -198,6 +198,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible,
 /* Hover effects gated to fine pointer devices to avoid sticky tap hovers on touchscreens. */
 @media (hover: hover) and (pointer: fine) {
  .control:hover:not(:disabled) { background:var(--chip-bg-hover); }
+ .theme-option:hover:not(:disabled) { background:none; opacity:.8; }
  .detail-step:hover:not(:disabled) { color:var(--fg); }
  .detail-step:hover:not(:disabled) .detail-step-icon { opacity:1; }
  .detail-bar > .detail-step:first-child:hover:not(:disabled) .detail-step-icon { transform:translateX(-2px); }
