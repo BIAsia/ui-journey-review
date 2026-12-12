@@ -148,6 +148,8 @@ before(async () => {
   journey.graph.nodes.push({id:'explain', kind:'note', title:'How it works', x:60, y:620, width:420,
     body:['Notes explain the flow.'], code:[{label:'Terminal', text:'python3 build.py journey.json'}],
     links:[{label:'Locate', href:'?node=zoomed'}, {label:'Detail', href:'?detail=overview'}, {label:'Source', href:'https://example.com/repo'}]});
+  // One capture declared mobile, to cover both card shapes.
+  journey.screens.zoom.platform = 'mobile';
   writeFileSync(join(source, 'journey.json'), JSON.stringify(journey));
   const site = join(work, 'site');
   const built = spawnSync('python3', [join(scripts, 'build.py'), join(source, 'journey.json'), '--output', site], {encoding:'utf8'});
@@ -566,6 +568,22 @@ describe('journey viewer interactions', {skip}, () => {
     await page.drag([x, y], [100, 0]);
     assert.deepEqual(await page.scroll(), start);
     assert.notEqual(await page.evaluate('getSelection().toString()'), '');
+  }));
+
+  test('shapes screenshot cards by platform with smooth corners where supported', () => withPage('/', async page => {
+    const shape = selector => page.evaluate(`(() => { const style = getComputedStyle(document.querySelector('${selector}')); const corner = style.cornerTopLeftShape || style.cornerShape || 'round'; return [style.borderTopLeftRadius, corner === 'superellipse(1)' ? 'round' : corner]; })()`);
+    const smooth = await page.evaluate(`CSS.supports('corner-shape: superellipse(1.5)')`);
+    // Desktop web captures: 16px; mobile: 32px; native superellipse compensates both by 1.25×.
+    assert.deepEqual(await shape('#node-overview .screen-button'), smooth ? ['20px', 'superellipse(1.5)'] : ['16px', 'round']);
+    assert.deepEqual(await shape('#node-zoomed .screen-button'), smooth ? ['40px', 'superellipse(1.5)'] : ['32px', 'round']);
+    // Pills stay round.
+    assert.equal((await shape('.zoom-controls'))[1], 'round');
+    // In the detail a desktop card keeps its radius; a mobile card scales it with the image.
+    await page.click(await page.center('#node-overview img'));
+    assert.equal((await shape('.dialog-image'))[0], smooth ? '20px' : '16px');
+    await page.click(await page.center('.detail-step:last-child'));
+    const scale = await page.evaluate(`Number(getComputedStyle(document.querySelector('dialog')).getPropertyValue('--detail-scale'))`);
+    assert.equal(parseFloat((await shape('.dialog-image'))[0]).toFixed(1), (32 * scale * (smooth ? 1.25 : 1)).toFixed(1));
   }));
 
   test('zooms around the canvas centre for gestures without a pointer position', () => withPage('/', async page => {

@@ -60,6 +60,8 @@ def validate(data, base):
     for key in ('id', 'title'):
         require(isinstance(data.get(key), str) and data[key].strip(), f'{key} is required')
     require(isinstance(data.get('subtitle', ''), str), 'subtitle must be text')
+    platforms = ('desktop-web', 'mobile')
+    require(data.get('platform', 'desktop-web') in platforms, 'platform must be desktop-web or mobile')
     graph = data['graph']
     require(all(number(graph.get(k)) and graph[k] > 0 for k in ('width', 'height')), 'Invalid canvas size')
     require(isinstance(graph['nodes'], list) and graph['nodes'], 'A journey needs nodes')
@@ -100,6 +102,7 @@ def validate(data, base):
     files = {}
     for key, screen in data['screens'].items():
         require(set(screen.get('variants', {})) == {'light', 'dark'}, f'{key}: light and dark captures are required')
+        require(screen.get('platform', 'desktop-web') in platforms, f'{key}: platform must be desktop-web or mobile')
         for theme, v in screen['variants'].items():
             src = Path(v['src'])
             require(not src.is_absolute() and src.parts and src.parts[0] == 'assets' and '..' not in src.parts, f'{key}: capture path must be inside assets/')

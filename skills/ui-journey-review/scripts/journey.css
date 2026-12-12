@@ -6,7 +6,12 @@
  --text-strong:rgba(0,0,0,.9); --text-secondary:rgba(0,0,0,.6); --text-tertiary:rgba(0,0,0,.4); --text-faint:rgba(0,0,0,.1);
  --button-bg-secondary:rgba(0,0,0,.05); --chip-bg:rgba(0,0,0,.04); --chip-bg-hover:rgba(0,0,0,.08);
  --icon-sun:#ffbb00; --focus:#6b97ff;
- --radius-xs:.375rem; --radius-sm:.5rem; --radius-md:.75rem; --radius-lg:1rem; --radius-screen:2rem;
+ --radius-xs:.375rem; --radius-sm:.5rem; --radius-md:.75rem; --radius-lg:1rem;
+ /* Screenshot cards: desktop web captures get the panel radius; mobile captures keep the device-like 32px. */
+ --radius-screen-desktop:var(--radius-lg); --radius-screen-mobile:2rem;
+ /* Smooth corners (Offloop contract): round at the token radius as the fallback; with native
+    corner-shape support, superellipse(1.5) at 1.25× the same token. */
+ --smooth-corner-radius-scale:1; --smooth-corner-shape:round;
  --shadow-float:0 2px 4px rgb(0 0 0 / .02),0 4px 16px rgb(0 0 0 / .04);
  --shadow-screen:0 4px 4px rgb(0 0 0 / .01),0 4px 12px rgb(0 0 0 / .02);
  --font-sans:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
@@ -38,7 +43,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible,
 .header-overflow { display:none; position:relative; }
 .header-overflow summary { list-style:none; display:flex; align-items:center; }
 .header-overflow summary::-webkit-details-marker { display:none; }
-.header-overflow[open] .branch-controls { position:absolute; right:0; top:calc(100% + 8px); z-index:5; padding:4px; background:var(--overlay); border:.5px solid var(--border-subtle); border-radius:var(--radius-lg); box-shadow:var(--shadow-float); }
+.header-overflow[open] .branch-controls { position:absolute; right:0; top:calc(100% + 8px); z-index:5; padding:4px; background:var(--overlay); border:.5px solid var(--border-subtle); box-shadow:var(--shadow-float); }
 .canvas-region { position:relative; display:flex; flex:1; min-height:0; }
 .control { display:inline-flex; align-items:center; justify-content:center; gap:4px; min-width:36px; min-height:36px; padding:6px 10px; color:var(--fg); background:none; border:0; border-radius:var(--radius-xs); font:500 12px/normal var(--font-display); font-feature-settings:"ss05"; letter-spacing:.01em; white-space:nowrap; }
 .control:hover { background:var(--button-bg-secondary); }
@@ -76,10 +81,11 @@ button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible,
 .journey-node { position:absolute; margin:0; }
 .screen-title { font:500 13px/1.5 var(--font-display); font-feature-settings:"ss05"; color:var(--text-strong); margin:0 0 3.5px; }
 .screen-state { min-height:24px; margin:0 0 22px; font-size:11px; line-height:1.5; color:var(--text-tertiary); }
-.screen-button { display:block; width:100%; border:.5px solid var(--border-subtle); padding:0; background:var(--bg); border-radius:var(--radius-screen); overflow:hidden; box-shadow:var(--shadow-screen); }
+.screen-button { --smooth-corner-radius:var(--radius-screen-desktop); display:block; width:100%; border:.5px solid var(--border-subtle); padding:0; background:var(--bg); overflow:hidden; box-shadow:var(--shadow-screen); }
+.screen-button[data-platform="mobile"] { --smooth-corner-radius:var(--radius-screen-mobile); }
 .screen-button:hover { border-color:var(--muted-fg); }
 .screen-button img { width:100%; height:auto; display:block; }
-.screen-button[data-failed] { height:348px; border-radius:var(--radius-md); display:grid; place-items:center; padding:16px; font-size:13px; }
+.screen-button[data-failed] { --smooth-corner-radius:var(--radius-md); height:348px; display:grid; place-items:center; padding:16px; font-size:13px; }
 .decision { display:flex; align-items:center; justify-content:center; text-align:center; min-height:76px; padding:12px 18px; font-size:14px; font-weight:500; line-height:1.6; }
 .decision-outline { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
 .decision-outline polygon { fill:var(--bg); stroke:var(--border); stroke-width:1.25; }
@@ -106,7 +112,9 @@ button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible,
 .dialog-status:empty { display:none; }
 .detail-stage { position:absolute; inset:0; display:grid; place-items:center; padding:44px 264px 96px; }
 /* The card scales with the screenshot: --detail-scale = shown width / canvas node width. */
-.dialog-image { --s:var(--detail-scale, 1); box-sizing:content-box; max-width:100%; overflow:auto; overscroll-behavior:contain; background:var(--bg); border:calc(.5px * var(--s)) solid var(--border-subtle); border-radius:calc(var(--radius-screen) * var(--s)); box-shadow:0 calc(4px * var(--s)) calc(4px * var(--s)) rgb(0 0 0 / .01),0 calc(4px * var(--s)) calc(12px * var(--s)) rgb(0 0 0 / .02); }
+.dialog-image { --s:var(--detail-scale, 1); box-sizing:content-box; max-width:100%; overflow:auto; overscroll-behavior:contain; background:var(--bg); border:calc(.5px * var(--s)) solid var(--border-subtle); --smooth-corner-radius:var(--radius-screen-desktop); box-shadow:0 calc(4px * var(--s)) calc(4px * var(--s)) rgb(0 0 0 / .01),0 calc(4px * var(--s)) calc(12px * var(--s)) rgb(0 0 0 / .02); }
+/* A mobile card scales its radius with the screenshot, like a device frame; desktop cards keep 16px. */
+.dialog-image[data-platform="mobile"] { --smooth-corner-radius:calc(var(--radius-screen-mobile) * var(--s)); }
 .image-dialog img { display:block; width:auto; height:auto; max-width:calc(100vw - 528px); max-height:calc(100dvh - 140px); }
 /* Prev and Next keep their places: the middle column is as wide as the widest set of branch actions. */
 .detail-bar { position:absolute; left:50%; bottom:24px; transform:translateX(-50%); display:grid; grid-template-columns:auto var(--actions-width, 0px) auto; grid-template-rows:36px; height:36px; align-items:center; justify-content:space-between; column-gap:24px; min-width:200px; }
@@ -171,6 +179,14 @@ button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible,
 .note-link:hover { background:var(--chip-bg-hover); color:var(--fg); }
 
 /* Preserve base behavior previously inherited from the atlas. */
+/* Large surfaces only: screenshot cards, the enlarged card and the compact branch menu.
+   Pills (zoom, fit, branch chips) and small controls stay round, as in Offloop. */
+.smooth-corners { border-radius:var(--smooth-corner-radius, var(--radius-lg)); }
+@supports (corner-shape: superellipse(1.5)) {
+ :root { --smooth-corner-radius-scale:1.25; --smooth-corner-shape:superellipse(1.5); }
+ .smooth-corners { border-radius:calc(var(--smooth-corner-radius, var(--radius-lg)) * var(--smooth-corner-radius-scale)); corner-shape:var(--smooth-corner-shape); }
+}
+
 [hidden] { display:none!important; }
 button,a { touch-action:manipulation; }
 @media(prefers-reduced-motion:reduce) { * { transition:none!important; scroll-behavior:auto!important; } }

@@ -3,6 +3,7 @@
   "id": "viewer-walkthrough",
   "title": "Review a journey",
   "subtitle": "Viewer walkthrough · Fixture",
+  "platform": "desktop-web",
   "screens": {
     "outline": {
       "title": "Flow overview",

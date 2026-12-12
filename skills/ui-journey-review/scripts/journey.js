@@ -74,6 +74,8 @@
   const themeButtons = [];
   const imageBindings = [];
   const variantFor = screen => screen.variants?.[theme] || screen;
+  // Card shape follows the capture's platform: the screen's own, else the journey's, else a portrait capture is mobile.
+  const platformFor = screen => screen.platform || data.platform || (screen.variants?.light?.height > screen.variants?.light?.width ? 'mobile' : 'desktop-web');
   // Light / Dark as two pressed-state buttons in the header.
   function themeSwitch() {
     const option = (value, label, iconName) => {
@@ -104,7 +106,7 @@
   const headerActions = make('div', {class:'header-actions'});
   const overflow = make('details', {class:'header-overflow'});
   const overflowToggle = make('summary', {class:'control', 'aria-label':'More actions'}, 'More');
-  const branchControls = make('div', {class:'branch-controls'});
+  const branchControls = make('div', {class:'branch-controls smooth-corners'});
   overflow.append(overflowToggle);
   headerActions.append(branchControls, overflow, themeSwitch());
   const header = make('header', {class:'journey-header'}, make('div', {class:'journey-title'}, make('h1', {}, data.title), data.subtitle ? make('span', {}, data.subtitle) : null), headerActions);
@@ -133,7 +135,7 @@
   // Narrow windows hide the outline; this caption repeats the open screen's title and state there.
   const caption = make('p', {class:'detail-caption', 'aria-hidden':'true'});
   const fullImage = make('img', {});
-  const imageFrame = make('div', {class:'dialog-image'}, fullImage);
+  const imageFrame = make('div', {class:'dialog-image smooth-corners'}, fullImage);
   const dialogActions = make('div', {class:'dialog-actions'});
   // Main-path screens in graph order, each followed by the screens of the branches it opens.
   const sequence = [];
@@ -317,6 +319,7 @@
       const partner = stepped === previous ? next : previous;
       (partner.disabled ? outlineItems.get(node.id)?.firstChild : partner)?.focus();
     }
+    imageFrame.dataset.platform = platformFor(screen);
     fullImage.src = variantFor(screen).src; fullImage.alt = `${node.title} · ${node.state || screen.title}`;
     dialogActions.replaceChildren(...(data.branches || []).filter(branch => branch.from === node.id).map(branchButton));
     if (!dialog.open) {
@@ -397,7 +400,7 @@
         const screen = data.screens[node.screen];
         const variant = variantFor(screen);
         const image = make('img', {src:variant.src, alt:node.title, width:variant.width, height:variant.height, decoding:'async', draggable:'false'});
-        const button = make('button', {class:'screen-button', type:'button', 'aria-label':`Enlarge: ${node.title}`, onClick:() => {
+        const button = make('button', {class:'screen-button smooth-corners', type:'button', 'data-platform':platformFor(screen), 'aria-label':`Enlarge: ${node.title}`, onClick:() => {
           if (button.hasAttribute('data-failed')) {
             button.removeAttribute('data-failed'); button.replaceChildren(image);
             button.setAttribute('aria-label', `Enlarge: ${node.title}`); image.src = variantFor(screen).src;

@@ -4,7 +4,7 @@ The builder's `validate` function is the authoritative executable contract. This
 
 ## Root and graph
 
-Use `schemaVersion: 2`, nonempty `id` and `title`, optional `subtitle`, a `screens` object, and a `graph` with positive `width`/`height`, nonempty `nodes`, and `edges`.
+Use `schemaVersion: 2`, nonempty `id` and `title`, optional `subtitle`, optional `platform` (`desktop-web` or `mobile`, the default for every screen), a `screens` object, and a `graph` with positive `width`/`height`, nonempty `nodes`, and `edges`.
 
 Nodes have a unique CSS-safe `id` (start with a letter; then letters, digits, `_`, or `-`), `kind` (`screen`, `decision`, `text`, or `note`), `title`, nonnegative `x`/`y`, optional positive `width`, and optional `state`. A screen node also references a key in `screens` via `screen`.
 
@@ -26,7 +26,7 @@ Text is always rendered as text, never as HTML.
 
 ## Screens and provenance
 
-Each screen uses a `title` and exactly two `variants`: `light` and `dark`. Optional `historical: true` and `versionLabel` identify old captures. Each variant has:
+Each screen uses a `title` and exactly two `variants`: `light` and `dark`. Optional `historical: true` and `versionLabel` identify old captures. Optional `platform` (`desktop-web` or `mobile`) overrides the journey's; with neither, a portrait light capture (taller than wide) is `mobile` and anything else is `desktop-web`. The platform sets the card shape: desktop web captures get 16px corners, mobile captures 32px, and in the screenshot detail only a mobile card scales its corners with the enlarged image. Both use smooth corners where the browser supports `corner-shape`. Each variant has:
 
 | Field | Meaning |
 | --- | --- |
