@@ -1395,17 +1395,20 @@
     const newNodeIDs = freshlyExpandedBranch ? new Set(freshlyExpandedBranch.nodes.map(n => n.id)) : null;
     const newEdges = freshlyExpandedBranch ? new Set(freshlyExpandedBranch.edges) : null;
     const edges = svg('svg', {class:'connections', viewBox:`0 0 ${view.width} ${view.height}`, 'aria-hidden':'true'},
-      svg('defs', {}, ...['neutral', 'error'].map(tone =>
+      svg('defs', {}, ...['neutral', 'error'].flatMap(tone => [
         svg('marker', {id:`arrow-${tone}`, viewBox:'0 0 8 8', refX:6, refY:4, markerWidth:8.8, markerHeight:8.8, markerUnits:'userSpaceOnUse', orient:'auto'},
-          svg('path', {class:`arrow-head ${tone}`, d:'M 2 0 L 6 4 L 2 8'})))));
+          svg('path', {class:`arrow-head ${tone}`, d:'M 2 0 L 6 4 L 2 8'})),
+        svg('marker', {id:`arrow-${tone}-trace`, viewBox:'0 0 8 8', refX:6, refY:4, markerWidth:8.8, markerHeight:8.8, markerUnits:'userSpaceOnUse', orient:'auto'},
+          svg('path', {class:`arrow-head ${tone} trace`, d:'M 2 0 L 6 4 L 2 8'})),
+      ])));
     const labels = [];
     const animateEdgeEls = [];
     for (const edge of view.edges) {
       const tone = edge.tone === 'error' ? 'error' : 'neutral';
-      const pathEl = svg('path', {class:`connection ${tone}`, 'data-from':edge.from, 'data-to':edge.to, d:connectorPath(edge.points), 'marker-end':`url(#arrow-${tone})`});
+      const pathEl = svg('path', {class:`connection ${tone}`, 'data-tone':tone, 'data-from':edge.from, 'data-to':edge.to, d:connectorPath(edge.points), 'marker-end':`url(#arrow-${tone})`});
       edges.append(pathEl);
       if (newEdges?.has(edge)) animateEdgeEls.push(pathEl);
-      if (edge.label) labels.push(make('span', {class:'edge-label', style:`left:${edge.labelAt[0]}px;top:${edge.labelAt[1]}px;`}, edge.label));
+      if (edge.label) labels.push(make('span', {class:'edge-label', 'data-from':edge.from, 'data-to':edge.to, style:`left:${edge.labelAt[0]}px;top:${edge.labelAt[1]}px;`}, edge.label));
     }
     canvas.append(edges);
     let staggerIndex = 0;
@@ -1819,11 +1822,25 @@
     tracedNodeId = id;
     const svgEl = canvas.querySelector('.connections');
     if (!svgEl) return;
-    svgEl.classList.toggle('has-trace', Boolean(id));
+    const active = Boolean(id);
+    canvas.classList.toggle('has-trace', active);
+    svgEl.classList.toggle('has-trace', active);
     for (const path of svgEl.querySelectorAll('.connection')) {
-      if (id && path.dataset.from === id) path.dataset.trace = 'out';
-      else if (id && path.dataset.to === id) path.dataset.trace = 'in';
-      else delete path.dataset.trace;
+      const tone = path.dataset.tone || 'neutral';
+      if (id && path.dataset.from === id) {
+        path.dataset.trace = 'out';
+        path.setAttribute('marker-end', `url(#arrow-${tone}-trace)`);
+      } else if (id && path.dataset.to === id) {
+        path.dataset.trace = 'in';
+        path.setAttribute('marker-end', `url(#arrow-${tone}-trace)`);
+      } else {
+        delete path.dataset.trace;
+        path.setAttribute('marker-end', `url(#arrow-${tone})`);
+      }
+    }
+    for (const label of canvas.querySelectorAll('.edge-label')) {
+      if (id && (label.dataset.from === id || label.dataset.to === id)) label.dataset.trace = '1';
+      else delete label.dataset.trace;
     }
   }
   canvas.addEventListener('pointerover', event => {

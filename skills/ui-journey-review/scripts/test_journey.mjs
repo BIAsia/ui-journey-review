@@ -760,10 +760,15 @@ describe('journey viewer interactions', {skip}, () => {
     await page.key('m', 'KeyM', 77);
     assert.equal(await page.evaluate(`document.querySelector('.canvas-minimap').classList.contains('is-hidden')`), true);
     await page.key('m', 'KeyM', 77);
-    // Flow edge tracing highlights connected edges when hovering a node.
+    // Flow edge tracing highlights connected edges, matching arrowheads, and edge labels on hover.
     await page.bringIntoView('#node-overview');
     await page.mouse('mouseMoved', await page.center('#node-overview img'), {button:'none', buttons:0});
-    assert.equal(await page.evaluate(`document.querySelector('.connections').classList.contains('has-trace') && !!document.querySelector('.connection[data-trace="out"]')`), true);
+    assert.equal(await page.evaluate(`(() => {
+      const path = document.querySelector('.connection[data-trace="out"]');
+      const label = document.querySelector('.edge-label[data-trace="1"]');
+      return document.querySelector('.connections').classList.contains('has-trace') &&
+        Boolean(path) && path.getAttribute('marker-end') === 'url(#arrow-neutral-trace)' && Boolean(label);
+    })()`), true);
     // Quick-Jump Command Palette opens with '/', fuzzy-finds a collapsed branch screen, and flies there.
     await page.evaluate(`document.querySelector('.journey-viewport').focus()`);
     await page.key('/', 'Slash', 191);
