@@ -18,6 +18,22 @@
     element.append(...children);
     return element;
   };
+  // Oreo icons from the design, drawn in currentColor.
+  const line = {fill:'none', stroke:'currentColor', 'stroke-linecap':'round', 'stroke-linejoin':'round'};
+  const ICONS = {
+    minus: [14, [['path', {...line, d:'M3.79167 7H10.2083'}]]],
+    plus: [14, [['path', {...line, d:'M3.79167 7H10.2083M7 3.79167V10.2083'}]]],
+    expand: [14, [['path', {...line, d:'M8.60417 8.60417L11.8125 11.8125M8.60417 5.39583L11.8125 2.1875M11.8125 9.13894V11.8125H9.1389M11.8125 4.86111V2.1875H9.1389M2.1875 9.13894V11.8125H4.86111M2.1875 11.8125L5.39583 8.60417M2.1875 4.86111V2.1875H4.86111M5.39583 5.39583L2.1875 2.1875'}]]],
+    chevron: [12, [['path', {...line, 'stroke-width':.75, d:'M3.375 4.6875L6 7.3125L8.625 4.6875'}]]],
+    sun: [14, [['path', {fill:'currentColor', d:'M7 9.625C8.44975 9.625 9.625 8.44975 9.625 7C9.625 5.55025 8.44975 4.375 7 4.375C5.55025 4.375 4.375 5.55025 4.375 7C4.375 8.44975 5.55025 9.625 7 9.625Z'}],
+      ['path', {...line, 'stroke-width':1.2, d:'M7 1.12306V2.29845M7 11.7015V12.8769M2.84591 2.84496L3.67456 3.67361M10.3266 10.3263L11.1552 11.1549M1.12308 7H2.29846M11.7018 7H12.8772M3.67456 10.3263L2.84591 11.1549M11.1552 2.84496L10.3266 3.67361'}]]],
+    moon: [14, [['path', {fill:'currentColor', opacity:.3, d:'M12.1037 7.27177C12.0505 8.25706 11.7131 9.20586 11.1322 10.0035C10.5513 10.8011 9.75175 11.4133 8.83029 11.7662C7.90883 12.1192 6.90488 12.1976 5.93979 11.9921C4.97469 11.7866 4.08978 11.306 3.39202 10.6083C2.69426 9.91061 2.21353 9.02575 2.00794 8.06068C1.80234 7.09561 1.88069 6.09164 2.2335 5.17015C2.58632 4.24865 3.1985 3.44908 3.99604 2.86808C4.79358 2.28709 5.74234 1.94954 6.72763 1.89625C6.95747 1.88376 7.07779 2.1573 6.95577 2.35196C5.99802 3.88433 5.59498 5.59893 6.998 7.00196C8.40103 8.40499 10.1156 8.00194 11.648 7.04419C11.8432 6.92218 12.1162 7.04192 12.1037 7.27177Z'}]]],
+  };
+  const icon = name => {
+    const [size, shapes] = ICONS[name];
+    return svg('svg', {class:`icon icon-${name}`, width:size, height:size, viewBox:`0 0 ${size} ${size}`, 'aria-hidden':'true'},
+      ...shapes.map(([tag, props]) => svg(tag, props)));
+  };
   try {
     if (!data || data.schemaVersion !== 2 || !data.graph?.nodes?.length) throw new Error('Invalid journey');
     const branches = data.branches || [];
@@ -38,10 +54,13 @@
     return;
   }
   document.title = data.title;
-  const zoomOut = make('button', {class:'control', type:'button', 'aria-label':'Zoom out'}, '−');
-  const zoomIn = make('button', {class:'control', type:'button', 'aria-label':'Zoom in'}, '+');
-  const zoomValue = make('button', {class:'control zoom-value', type:'button', 'aria-label':'Reset zoom to 100%'}, '100%');
-  const fit = make('button', {class:'control', type:'button'}, 'Fit to screen');
+  // Typefaces from the design; inserted by script so a slow or offline network never blocks rendering.
+  document.head.append(make('link', {rel:'stylesheet', href:'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Mona+Sans:wght@400;500&display=swap'}));
+  const zoomOut = make('button', {class:'zoom-step', type:'button', 'aria-label':'Zoom out'}, icon('minus'));
+  const zoomIn = make('button', {class:'zoom-step', type:'button', 'aria-label':'Zoom in'}, icon('plus'));
+  // The pill shows only "Zoom"; the current scale stays available to assistive technology.
+  const zoomValue = make('span', {class:'sr-only zoom-value'}, '100%');
+  const fit = make('button', {class:'fit-control', type:'button', 'aria-label':'Fit to screen', title:'Fit to screen'}, icon('expand'));
   const viewport = make('section', {class:'journey-viewport', tabindex:'0', 'aria-label':'User journey canvas. Drag or scroll to explore.'});
   const stage = make('div', {class:'journey-stage'});
   const canvas = make('div', {class:'journey-canvas'});
@@ -53,10 +72,15 @@
   const themeButtons = [];
   const imageBindings = [];
   const variantFor = screen => screen.variants?.[theme] || screen;
-  function themeButton() {
-    const button = make('button', {class:'control theme-toggle', type:'button', role:'switch', 'aria-label':'Dark mode', onClick:() => setTheme(theme === 'light' ? 'dark' : 'light')});
-    themeButtons.push(button);
-    return button;
+  // Light / Dark as two pressed-state buttons; the header and the detail each get one.
+  function themeSwitch() {
+    const option = (value, label, iconName) => {
+      const button = make('button', {class:'control theme-option', type:'button', 'aria-pressed':String(theme === value), onClick:() => setTheme(value)}, icon(iconName), label);
+      themeButtons.push({button, value});
+      return button;
+    };
+    return make('div', {class:'theme-switch', role:'group', 'aria-label':'Theme'},
+      option('light', 'Light', 'sun'), make('span', {class:'theme-separator', 'aria-hidden':'true'}, '/'), option('dark', 'Dark', 'moon'));
   }
   function updateImage(binding) {
     const variant = variantFor(binding.screen);
@@ -72,10 +96,7 @@
     theme = next;
     document.documentElement.dataset.theme = theme;
     try { localStorage.setItem('journey-theme', theme); } catch {}
-    for (const button of themeButtons) {
-      button.textContent = theme === 'light' ? 'Light' : 'Dark';
-      button.setAttribute('aria-checked', String(theme === 'dark'));
-    }
+    for (const {button, value} of themeButtons) button.setAttribute('aria-pressed', String(theme === value));
     for (const binding of imageBindings) updateImage(binding);
     if (detail.node) fullImage.src = variantFor(data.screens[detail.node.screen]).src;
   }
@@ -84,10 +105,11 @@
   const overflowToggle = make('summary', {class:'control', 'aria-label':'More actions'}, 'More');
   const branchControls = make('div', {class:'branch-controls'});
   overflow.append(overflowToggle);
-  headerActions.append(branchControls, overflow, themeButton());
+  headerActions.append(branchControls, overflow, themeSwitch());
   const header = make('header', {class:'journey-header'}, make('div', {class:'journey-title'}, make('h1', {}, data.title), data.subtitle ? make('span', {}, data.subtitle) : null), headerActions);
   const canvasRegion = make('div', {class:'canvas-region'}, viewport,
-    make('div', {class:'zoom-controls', role:'group', 'aria-label':'Canvas zoom'}, zoomOut, zoomValue, zoomIn, fit));
+    make('div', {class:'canvas-controls'},
+      make('div', {class:'zoom-controls', role:'group', 'aria-label':'Canvas zoom'}, zoomOut, make('span', {class:'zoom-label', 'aria-hidden':'true'}, 'Zoom'), zoomValue, zoomIn), fit));
   root.append(header, canvasRegion, announcement);
   // Move the same actions into a native disclosure on compact screens.
   const compact = matchMedia('(max-width: 600px)');
@@ -108,7 +130,7 @@
   const imageFrame = make('div', {class:'dialog-image'}, fullImage);
   const dialogActions = make('div', {class:'dialog-actions'});
   const close = make('button', {class:'control', type:'button', 'aria-label':'Close screenshot'}, 'Close ×');
-  const dialog = make('dialog', {class:'image-dialog', 'aria-labelledby':'screen-dialog-title'}, make('header', {}, dialogTitle, make('div', {class:'dialog-controls'}, themeButton(), close)), dialogStatus, imageFrame, dialogActions);
+  const dialog = make('dialog', {class:'image-dialog', 'aria-labelledby':'screen-dialog-title'}, make('header', {}, dialogTitle, make('div', {class:'dialog-controls'}, themeSwitch(), close)), dialogStatus, imageFrame, dialogActions);
   document.body.append(dialog);
   close.addEventListener('click', () => closeDetail());
   dialog.addEventListener('click', event => {
@@ -161,7 +183,7 @@
     }
   }
   function branchButton(branch) {
-    return make('button', {class:'control branch-trigger', type:'button', 'aria-expanded':expanded.has(branch.id), onClick:() => toggleBranch(branch)}, `${branch.action} ${expanded.has(branch.id) ? '−' : '+'}`);
+    return make('button', {class:'control branch-trigger', type:'button', 'aria-expanded':expanded.has(branch.id), onClick:() => toggleBranch(branch)}, branch.action, icon('chevron'));
   }
   let scale = 1, fitting = true;
   // The enlarged screenshot is one history entry (`?detail=<node>`). Every way
@@ -271,8 +293,8 @@
     canvas.style.width = `${view.width}px`; canvas.style.height = `${view.height}px`;
     const edges = svg('svg', {class:'connections', viewBox:`0 0 ${view.width} ${view.height}`, 'aria-hidden':'true'},
       svg('defs', {}, ...['neutral', 'error'].map(tone =>
-        svg('marker', {id:`arrow-${tone}`, viewBox:'0 0 8 8', refX:6, refY:4, markerWidth:6, markerHeight:6, markerUnits:'userSpaceOnUse', orient:'auto'},
-          svg('path', {class:`arrow-head ${tone}`, d:'M 2 1 L 6 4 L 2 7'})))));
+        svg('marker', {id:`arrow-${tone}`, viewBox:'0 0 8 8', refX:6, refY:4, markerWidth:8.8, markerHeight:8.8, markerUnits:'userSpaceOnUse', orient:'auto'},
+          svg('path', {class:`arrow-head ${tone}`, d:'M 2 0 L 6 4 L 2 8'})))));
     const labels = [];
     for (const edge of view.edges) {
       const tone = edge.tone === 'error' ? 'error' : 'neutral';
@@ -357,7 +379,6 @@
   }
   zoomOut.addEventListener('click', () => { fitting = false; setScale(scale - .1); });
   zoomIn.addEventListener('click', () => { fitting = false; setScale(scale + .1); });
-  zoomValue.addEventListener('click', () => { fitting = false; setScale(1); });
   fit.addEventListener('click', fitCanvas);
   new ResizeObserver(() => { if (fitting) fitCanvas(); }).observe(viewport);
   // One pan gesture at a time, from blank canvas or a screenshot. Screenshots

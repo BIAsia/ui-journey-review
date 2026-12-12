@@ -113,6 +113,9 @@ async function openPage(path = '/', {width = 900, height = 700} = {}) {
     close: () => cdp.send('Target.closeTarget', {targetId}),
   };
   await send('Page.enable');
+  // The viewer's only remote requests are web fonts; keep the suite offline and deterministic.
+  await send('Network.enable');
+  await send('Network.setBlockedURLs', {urls:['*://fonts.googleapis.com/*', '*://fonts.gstatic.com/*']});
   await send('Emulation.setDeviceMetricsOverride', {width, height, deviceScaleFactor:1, mobile:false});
   await send('Page.addScriptToEvaluateOnNewDocument', {source:INSTRUMENT});
   await page.load(path);
@@ -125,8 +128,10 @@ async function withPage(path, options, run) {
   const page = await openPage(path, options);
   try { await run(page); } finally { await page.close(); }
 }
+// The zoom pill has no reset control, so pinch by exactly the factor back to 100%.
 async function atFullSize(page) {
-  await page.click(await page.center('.zoom-value'));
+  const scale = await page.evaluate(`Number(/scale\\(([^)]+)\\)/.exec(document.querySelector('.journey-canvas').style.transform)[1])`);
+  await page.pinch(await page.center('.journey-viewport'), Math.log(scale) / .008);
   assert.equal(await page.zoom(), '100%');
 }
 

@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from html.parser import HTMLParser
 
-from build import build, validate
+from build import FONT_ORIGINS, build, validate
 
 EXAMPLE = Path(__file__).parent.parent / 'assets/examples/viewer-walkthrough/journey.json'
 
@@ -52,6 +52,8 @@ class JourneyBuildTests(unittest.TestCase):
                     if element_tag != tag:
                         continue
                     name = attributes[attribute].split('?')[0]
+                    if name.startswith(FONT_ORIGINS):
+                        continue
                     if not name.startswith('data:'):
                         self.assertTrue((output / name).is_file())
             self.assertNotIn('@import', (output / 'journey.css').read_text())
