@@ -10,6 +10,8 @@ from html.parser import HTMLParser
 from build import FONT_ORIGINS, build, validate
 
 EXAMPLE = Path(__file__).parent.parent / 'assets/examples/viewer-walkthrough/journey.json'
+# The project's intro site is built with this viewer; it is absent from an installed skill.
+SITE = Path(__file__).resolve().parents[3] / 'site/journey.json'
 
 
 class ExportParser(HTMLParser):
@@ -110,6 +112,39 @@ class JourneyBuildTests(unittest.TestCase):
         del self.data['graph']['edges'][0]['labelAt']
         with self.assertRaisesRegex(ValueError, 'labelAt'):
             validate(self.data, EXAMPLE.parent)
+
+    def test_optional_header_install_and_repo_are_validated(self):
+        validate({**self.data, 'install': 'npx skills add BIAsia/ui-journey-review', 'repo': 'https://github.com/BIAsia/ui-journey-review'}, EXAMPLE.parent)
+        with self.assertRaisesRegex(ValueError, 'install'):
+            validate({**self.data, 'install': '   '}, EXAMPLE.parent)
+        with self.assertRaisesRegex(ValueError, 'repo'):
+            validate({**self.data, 'repo': 'javascript:alert(1)'}, EXAMPLE.parent)
+
+    def test_note_kind_is_rejected(self):
+        self.data['graph']['nodes'].append({'id': 'explain', 'kind': 'note', 'title': 'Note', 'x': 0, 'y': 0, 'width': 400})
+        with self.assertRaisesRegex(ValueError, 'invalid kind'):
+            validate(self.data, EXAMPLE.parent)
+
+    @unittest.skipUnless(SITE.is_file(), 'intro site not present')
+    def test_intro_site_builds(self):
+        with tempfile.TemporaryDirectory() as directory:
+            build(SITE, Path(directory))
+            self.assertTrue((Path(directory) / 'index.html').is_file())
+
+    def test_build_optimizes_loading_waterfall_and_strips_runtime_provenance(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory)
+            build(EXAMPLE, output)
+            data_js = (output / 'journey-data.js').read_text()
+            self.assertNotIn('"provenance"', data_js)
+            self.assertNotIn('"sha256"', data_js)
+            document = ExportParser((output / 'index.html').read_text())
+            preloads = [attrs for tag, attrs in document.elements if tag == 'link' and attrs.get('rel') == 'preload']
+            image_preloads = [a for a in preloads if a.get('as') == 'image']
+            self.assertTrue(image_preloads, 'opening screenshots are preloaded')
+            self.assertEqual(image_preloads[0].get('fetchpriority'), 'high')
+            scripts = [attrs for tag, attrs in document.elements if tag == 'script']
+            self.assertTrue(all('defer' in s for s in scripts), 'scripts defer execution')
 
     def test_title_is_serialized_as_text(self):
         with tempfile.TemporaryDirectory() as directory:

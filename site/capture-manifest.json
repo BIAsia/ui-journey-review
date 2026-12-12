@@ -1,0 +1,33 @@
+{
+  "description": "Source fingerprint for the intro site captures: SHA-256 over the raw bytes of the inputs in order, without separators. Paths are relative to skills/ui-journey-review.",
+  "inputs": [
+    {
+      "path": "scripts/build.py",
+      "sha256": "920eea571eb258cb94e4b54de5e087dc2f6576c67ac5f8842effab8328a1206a"
+    },
+    {
+      "path": "scripts/journey.js",
+      "sha256": "8cefb69fc9e42f649608020abaf06824d82e2c9dc3825e3314b145bfb5ff9c12"
+    },
+    {
+      "path": "scripts/journey.css",
+      "sha256": "c7c0b76a1dc3cd6c03760ef04dc684de217fc622e3b59cd6434690207e442664"
+    },
+    {
+      "path": "assets/examples/viewer-walkthrough/journey.json",
+      "sha256": "be9e733507bceb754a8c7c3aa860e70b855010b71326b2ad6e81b5712637f824"
+    },
+    {
+      "path": "assets/examples/flow-outline/journey.json",
+      "sha256": "cb3079f79a43060c84422febaa6384b09fffa428ebb165ad60ad209e95b652bd"
+    }
+  ],
+  "sourceRevision": "sha256:53cf0842f1f90943d7916ea03a8b2afe01ce89633535ba638dd256e000d70fd6",
+  "hotspot": [
+    94.4,
+    91.2,
+    4.1,
+    6.4
+  ],
+  "scope": "Viewer rendering of the bundled example fixtures only."
+}

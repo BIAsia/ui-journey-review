@@ -28,12 +28,20 @@ def point(value):
     return isinstance(value, list) and len(value) == 2 and all(number(n) for n in value)
 
 
+def text(value):
+    return isinstance(value, str) and value.strip() != ''
+
+
 def validate(data, base):
     """The single build-time contract; runtime guards only protect opening broken exports."""
     require(data.get('schemaVersion') == 2, 'schemaVersion must be 2')
     for key in ('id', 'title'):
         require(isinstance(data.get(key), str) and data[key].strip(), f'{key} is required')
     require(isinstance(data.get('subtitle', ''), str), 'subtitle must be text')
+    if 'install' in data:
+        require(text(data['install']), 'install must be nonempty text')
+    if 'repo' in data:
+        require(isinstance(data['repo'], str) and re.fullmatch(r'https://[^\s]+', data['repo']) is not None, 'repo must be an https:// URL')
     platforms = ('desktop-web', 'mobile')
     require(data.get('platform', 'desktop-web') in platforms, 'platform must be desktop-web or mobile')
     graph = data['graph']
@@ -90,6 +98,117 @@ def validate(data, base):
     return files
 
 
+def minify_css(source):
+    """Strip comments and excess whitespace without breaking calc() or string tokens."""
+    out = re.sub(r'/\*.*?\*/', '', source, flags=re.S)
+    lines = [line.strip() for line in out.splitlines() if line.strip()]
+    return '\n'.join(lines) + '\n'
+
+
+def minify_js(source):
+    """Strip comments and blank lines safely while preserving strings, templates, and regexes."""
+    out = []
+    i, n = 0, len(source)
+    prev_sig = ''
+    regex_prev = set('(,=:[!&|?{};+-*/%^~<>')
+    while i < n:
+        ch = source[i]
+        nxt = source[i + 1] if i + 1 < n else ''
+        # String or template literal.
+        if ch in ('"', "'", '`'):
+            quote = ch
+            out.append(ch)
+            i += 1
+            while i < n:
+                c = source[i]
+                out.append(c)
+                if c == '\\' and i + 1 < n:
+                    i += 1
+                    out.append(source[i])
+                elif c == quote:
+                    i += 1
+                    break
+                i += 1
+            prev_sig = quote
+            continue
+        # Line comment.
+        if ch == '/' and nxt == '/':
+            i += 2
+            while i < n and source[i] != '\n':
+                i += 1
+            continue
+        # Block comment.
+        if ch == '/' and nxt == '*':
+            i += 2
+            while i + 1 < n and not (source[i] == '*' and source[i + 1] == '/'):
+                i += 1
+            i += 2
+            continue
+        # Regex literal heuristic (after operator/delimiter or return/case).
+        if ch == '/' and (not prev_sig or prev_sig in regex_prev):
+            out.append(ch)
+            i += 1
+            in_class = False
+            while i < n:
+                c = source[i]
+                out.append(c)
+                if c == '\\' and i + 1 < n:
+                    i += 1
+                    out.append(source[i])
+                elif c == '[':
+                    in_class = True
+                elif c == ']':
+                    in_class = False
+                elif c == '/' and not in_class:
+                    i += 1
+                    break
+                elif c == '\n':
+                    i += 1
+                    break
+                i += 1
+            prev_sig = '/'
+            continue
+        out.append(ch)
+        if not ch.isspace():
+            prev_sig = ch
+        i += 1
+    lines = [line.strip() for line in ''.join(out).splitlines() if line.strip()]
+    return '\n'.join(lines) + '\n'
+
+
+def runtime_data(data):
+    """Return a lean copy of validated journey data: strip build-only provenance/sha and version image URLs."""
+    screens = {}
+    for key, screen in data['screens'].items():
+        variants = {}
+        for theme, v in screen['variants'].items():
+            version = v['sha256'][:10]
+            variants[theme] = {'src': f"{v['src']}?v={version}", 'width': v['width'], 'height': v['height']}
+        entry = {k: v for k, v in screen.items() if k != 'variants'}
+        entry['variants'] = variants
+        screens[key] = entry
+    return {**data, 'screens': screens}
+
+
+def opening_preloads(data, limit=3):
+    """Select above-the-fold light-theme screenshots for Round-Trip-1 <link rel=preload>."""
+    candidates = []
+    for node in data['graph']['nodes']:
+        if node['kind'] != 'screen':
+            continue
+        if node['x'] < 1400 and node['y'] < 900:
+            candidates.append((node['x'] + node['y'], data['screens'][node['screen']]['variants']['light']['src']))
+    candidates.sort(key=lambda item: item[0])
+    seen, urls = set(), []
+    for _, src in candidates:
+        if src not in seen:
+            seen.add(src)
+            urls.append(src)
+        if len(urls) >= limit:
+            break
+    return urls
+
+
 def build(source, output):
     source, output = source.resolve(), output.resolve()
     data = json.loads(source.read_text(encoding='utf-8'))
@@ -102,11 +221,12 @@ def build(source, output):
         target.parent.mkdir(parents=True, exist_ok=True)
         if image != target.resolve():
             shutil.copyfile(image, target)
-    for name in ('journey.js', 'journey.css'):
-        shutil.copyfile(RUNTIME / name, output / name)
+    (output / 'journey.css').write_text(minify_css((RUNTIME / 'journey.css').read_text(encoding='utf-8')), encoding='utf-8')
+    (output / 'journey.js').write_text(minify_js((RUNTIME / 'journey.js').read_text(encoding='utf-8')), encoding='utf-8')
+    lean = runtime_data(data)
     # External scripts and DOM serialization keep content out of inline HTML parsing.
     script = 'journey-data.js'
-    (output / script).write_text('window.JOURNEY = ' + json.dumps(data, ensure_ascii=False, separators=(',', ':'), allow_nan=False) + ';\n', encoding='utf-8')
+    (output / script).write_text('window.JOURNEY = ' + json.dumps(lean, ensure_ascii=False, separators=(',', ':'), allow_nan=False) + ';\n', encoding='utf-8')
     root = ET.Element('html', {'lang': 'en'})
     head = ET.SubElement(root, 'head')
     ET.SubElement(head, 'meta', {'charset': 'utf-8'})
@@ -117,14 +237,21 @@ def build(source, output):
     def versioned(name):
         return name + '?v=' + hashlib.sha256((output / name).read_bytes()).hexdigest()[:12]
 
+    css_href = versioned('journey.css')
+    data_href = versioned(script)
+    js_href = versioned('journey.js')
     for origin in FONT_ORIGINS:
-        ET.SubElement(head, 'link', {'rel': 'preconnect', 'href': origin, **({'crossorigin': ''} if 'gstatic' in origin else {})})
-    ET.SubElement(head, 'link', {'rel': 'stylesheet', 'href': versioned('journey.css')})
+        ET.SubElement(head, 'link', {'rel': 'dns-prefetch', 'href': origin})
+    ET.SubElement(head, 'link', {'rel': 'stylesheet', 'href': css_href})
+    ET.SubElement(head, 'link', {'rel': 'preload', 'href': data_href, 'as': 'script'})
+    ET.SubElement(head, 'link', {'rel': 'preload', 'href': js_href, 'as': 'script'})
+    for image_href in opening_preloads(lean):
+        ET.SubElement(head, 'link', {'rel': 'preload', 'href': image_href, 'as': 'image', 'fetchpriority': 'high'})
     body = ET.SubElement(root, 'body')
     ET.SubElement(body, 'main', {'id': 'journey'})
     ET.SubElement(body, 'noscript').text = 'Enable JavaScript to view this journey'
-    for name in (script, 'journey.js'):
-        ET.SubElement(body, 'script', {'src': versioned(name)})
+    for href in (data_href, js_href):
+        ET.SubElement(body, 'script', {'src': href, 'defer': ''})
     document = minidom.parseString(ET.tostring(root, encoding='utf-8'))
     document.insertBefore(document.implementation.createDocumentType('html', '', ''), document.documentElement)
     # HTML script elements need explicit closing tags even when empty.
