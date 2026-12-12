@@ -337,7 +337,7 @@ describe('journey viewer interactions', {skip}, () => {
     await page.click(await page.center('.dialog-actions button'));
     await page.waitFor(`!document.querySelector('dialog').open && location.search === ''`);
     await sleep(50);
-    assert.equal(await page.evaluate('document.activeElement.id'), 'node-reset-result');
+    assert.equal(await page.evaluate('document.activeElement.id'), 'node-fit-result');
     await sleep(1100);
     assert.equal(await page.evaluate('window.__fallbacks'), 0);
   }));
