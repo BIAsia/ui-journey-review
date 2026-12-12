@@ -12,7 +12,7 @@ H = json.loads(Path(sys.argv[2]).read_text()) if len(sys.argv) > 2 else {
     "outline": 348, "exported": 104, "st-hover": 364, "st-branch": 364,
     "st-hotspot": 364, "st-failed": 364, "st-zoom-min": 364, "st-zoom-max": 364,
     "st-detail-first": 364, "st-detail-last": 364, "st-unavailable": 364,
-    "st-narrow-detail": 559, "st-narrow-node": 559, "st-narrow-more": 559,
+    "st-narrow-detail": 559, "st-narrow-node": 559, "st-narrow-branch": 559,
 }
 
 def h(node_id, default):
@@ -76,10 +76,10 @@ hline('outline', 'exported', 2300, 2420, MID, 'build.py')
 # Branch 1 — canvas & failure states, hanging directly below `canvas`.
 G = 520
 SH = h('st-branch', 364)
-A_X, A_Y = 740, 680
+A_X, A_Y = 740, 710
 rowA = [
     ('st-hover', 'screen-hover', 'Pointer over a screenshot', 'Frame lifts subtly; click morphs into detail'),
-    ('st-branch', 'branch-expanded', 'Branch expanded', 'Header adds Collapse; camera flies to the branch'),
+    ('st-branch', 'branch-expanded', 'Branch expanded', 'Opens in a canvas frame with inline Collapse'),
     ('st-hotspot', 'hotspot-hover', 'Hotspot on a screenshot', 'Outlined on hover; expands its branch in place'),
     ('st-failed', 'screen-failed', 'Screenshot failed to load', 'Click to retry in place without reloading'),
     ('st-zoom-min', 'zoom-min', 'Zoomed out to 5%', 'Zoom out disables cleanly at the floor'),
@@ -94,19 +94,19 @@ for i, (nid, scr, title, state) in enumerate(rowA):
         'width': 440, 'title': title, 'state': state,
     })
 edge('canvas', 'st-hover', [[960, Y_SCREEN + h('canvas', 348) + 56], [960, A_Y - 12]],
-     'Canvas states', [960, round((Y_SCREEN + h('canvas', 348) + 56 + A_Y) / 2)], into=branchA['edges'])
-branchA['bounds'] = {'x': A_X - 40, 'y': A_Y - 50, 'width': 2 * G + 440 + 80, 'height': 2 * SH + 110 + 90}
+     'Canvas states', [960, round((Y_SCREEN + h('canvas', 348) + 56 + A_Y - 64) / 2)], into=branchA['edges'])
+branchA['bounds'] = {'x': A_X - 40, 'y': A_Y - 76, 'width': 2 * G + 440 + 80, 'height': 2 * SH + 110 + 116}
 
 # Branch 2 — detail & narrow-window states, placed below Branch 1 so both can stay open without overlap.
 B_X = 1300
-B_Y = A_Y + 2 * SH + 230
+B_Y = A_Y + 2 * SH + 250
 rowB = [
     ('st-detail-first', 'detail-first', 'Detail at the first screen', 'Prev disables; the rotary wheel centres the active node', 440),
     ('st-detail-last', 'detail-last', 'Detail at the last screen', 'Next disables; branch screens indent under their source', 440),
     ('st-unavailable', 'unavailable', 'Unreadable journey data', 'Fails clearly instead of rendering a blank page', 440),
     ('st-narrow-detail', 'narrow-detail', 'Detail on mobile', 'Wheel hides; Prev, Next, and swipe-down stay live', 220),
     ('st-narrow-node', 'narrow-node', 'Deep link on mobile', '?node= fits the linked screen cleanly', 220),
-    ('st-narrow-more', 'narrow-more', 'Narrow header menu', 'Branch collapse controls tuck into More', 220),
+    ('st-narrow-branch', 'narrow-branch', 'Branch on mobile', 'Branch frame and inline Collapse stay on the canvas', 220),
 ]
 branchB = {'id': 'layout-states', 'from': 'detail', 'title': 'Detail & mobile states',
            'action': 'Explore detail & mobile', 'nodes': [], 'edges': []}
@@ -118,9 +118,9 @@ for i, (nid, scr, title, state, w) in enumerate(rowB):
         'x': x, 'y': y, 'width': w, 'title': title, 'state': state,
     })
 edge('detail', 'st-detail-first', [[1520, Y_SCREEN + h('detail', 348) + 56], [1520, B_Y - 12]],
-     'Detail & mobile', [1520, round((Y_SCREEN + h('detail', 348) + 56 + B_Y) / 2)], into=branchB['edges'])
-branchB['bounds'] = {'x': B_X - 40, 'y': B_Y - 50, 'width': 2 * G + 440 + 80,
-                     'height': SH + 110 + h('st-narrow-more', 559) + 90}
+     'Detail & mobile', [1520, round((Y_SCREEN + h('detail', 348) + 56 + B_Y - 64) / 2)], into=branchB['edges'])
+branchB['bounds'] = {'x': B_X - 40, 'y': B_Y - 76, 'width': 2 * G + 440 + 80,
+                     'height': SH + 110 + h('st-narrow-branch', 559) + 116}
 
 width = max(n['x'] + n['width'] for n in nodes) + 80
 height = max(n['y'] + h(n['id'], 120) for n in nodes) + 80

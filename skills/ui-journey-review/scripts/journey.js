@@ -26,6 +26,7 @@
     expand: [14, [['path', {...line, d:'M8.60417 8.60417L11.8125 11.8125M8.60417 5.39583L11.8125 2.1875M11.8125 9.13894V11.8125H9.1389M11.8125 4.86111V2.1875H9.1389M2.1875 9.13894V11.8125H4.86111M2.1875 11.8125L5.39583 8.60417M2.1875 4.86111V2.1875H4.86111M5.39583 5.39583L2.1875 2.1875'}]]],
     arrowLeft: [14, [['path', {...line, d:'M7 11.5208L2.47917 7L7 2.47917M11.5208 7H2.47917'}]]],
     arrowRight: [14, [['path', {...line, d:'M2.47917 7H11.5208M7 2.47917L11.5208 7L7 11.5208'}]]],
+    close: [12, [['path', {...line, 'stroke-width':1.2, d:'M3 3L9 9M9 3L3 9'}]]],
     chevron: [12, [['path', {...line, 'stroke-width':.75, d:'M3.375 4.6875L6 7.3125L8.625 4.6875'}]]],
     sun: [14, [['path', {fill:'currentColor', d:'M7 9.625C8.44975 9.625 9.625 8.44975 9.625 7C9.625 5.55025 8.44975 4.375 7 4.375C5.55025 4.375 4.375 5.55025 4.375 7C4.375 8.44975 5.55025 9.625 7 9.625Z'}],
       ['path', {...line, 'stroke-width':1.2, d:'M7 1.12306V2.29845M7 11.7015V12.8769M2.84591 2.84496L3.67456 3.67361M10.3266 10.3263L11.1552 11.1549M1.12308 7H2.29846M11.7018 7H12.8772M3.67456 10.3263L2.84591 11.1549M11.1552 2.84496L10.3266 3.67361'}]]],
@@ -134,10 +135,6 @@
     }
   }
   const headerActions = make('div', {class:'header-actions'});
-  const overflow = make('details', {class:'header-overflow'});
-  const overflowToggle = make('summary', {class:'control', 'aria-label':'More actions'}, 'More');
-  const branchControls = make('div', {class:'branch-controls smooth-corners'});
-  overflow.append(overflowToggle);
   const installButton = data.install ? (() => {
     const status = make('span', {class:'header-install-status'}, 'Copy');
     const swapLabel = text => {
@@ -160,7 +157,7 @@
   const repoLink = data.repo && /^https:\/\/\S+$/.test(data.repo)
     ? make('a', {class:'control header-repo', href:data.repo, target:'_blank', rel:'noopener noreferrer'}, 'GitHub ↗')
     : null;
-  headerActions.append(branchControls, overflow, installButton, repoLink, themeSwitch());
+  headerActions.append(...[installButton, repoLink, themeSwitch()].filter(Boolean));
   const header = make('header', {class:'journey-header'}, make('div', {class:'journey-title'}, make('h1', {}, data.title), data.subtitle ? make('span', {}, data.subtitle) : null), headerActions);
   const minimapCanvas = make('canvas', {'aria-hidden':'true'});
   const minimap = make('div', {class:'canvas-minimap is-hidden', role:'region', 'aria-label':'Canvas minimap. Click or drag to navigate.'}, minimapCanvas);
@@ -168,19 +165,6 @@
     make('div', {class:'canvas-controls'},
       make('div', {class:'zoom-controls', role:'group', 'aria-label':'Canvas zoom'}, zoomOut, make('span', {class:'zoom-label', 'aria-hidden':'true'}, 'Zoom'), zoomValue, zoomIn), fit));
   root.append(header, canvasRegion, announcement);
-  // Move the same actions into a native disclosure on compact screens.
-  const compact = matchMedia('(max-width: 600px)');
-  function placeActions() {
-    overflow.open = false;
-    if (compact.matches) overflow.append(branchControls);
-    else headerActions.prepend(branchControls);
-  }
-  compact.addEventListener('change', placeActions);
-  placeActions();
-  document.addEventListener('click', event => { if (!overflow.contains(event.target)) overflow.open = false; });
-  overflow.addEventListener('keydown', event => {
-    if (event.key === 'Escape') { overflow.open = false; overflowToggle.focus(); }
-  });
 
   // ---------------------------------------------------------------------------
   // Full-Window Detail Viewer & Tactile 3D Focus Wheel
@@ -272,7 +256,8 @@
   const cam = {x:0, y:0, scale:1};
   let fitting = false;
   let vpWidth = 0, vpHeight = 0, vpLeft = 0, vpTop = 0;
-  let lastZoomText = '', lastZoomOutDisabled = null, lastZoomInDisabled = null;
+  let lastZoomText = '', lastZoomOutDisabled = null, lastZoomInDisabled = null, lastUiScale = 0;
+  const branchRegionRects = new Map();
 
   function syncViewportMetrics() {
     const rect = viewport.getBoundingClientRect();
@@ -635,6 +620,11 @@
       y = Math.round(y * dpr) / dpr;
     }
     canvas.style.transform = `matrix(${cam.scale},0,0,${cam.scale},${x},${y})`;
+    const uiScale = +(1 / clamp(cam.scale, 0.45, 1)).toFixed(3);
+    if (uiScale !== lastUiScale) {
+      canvas.style.setProperty('--branch-ui-scale', String(uiScale));
+      lastUiScale = uiScale;
+    }
     const pct = `${Math.round(cam.scale * 100)}%`;
     if (pct !== lastZoomText) { zoomValue.textContent = pct; lastZoomText = pct; }
     const outDisabled = cam.scale <= MIN_SCALE + 1e-4;
@@ -677,6 +667,16 @@
     minimapCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     minimapCtx.clearRect(0, 0, cssW, cssH);
     const dark = theme === 'dark';
+    // Expanded branch regions footprint.
+    for (const rect of branchRegionRects.values()) {
+      minimapCtx.fillStyle = dark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.035)';
+      minimapCtx.strokeStyle = dark ? 'rgba(255,255,255,0.16)' : 'rgba(0,0,0,0.12)';
+      minimapCtx.lineWidth = 0.75;
+      minimapCtx.beginPath();
+      minimapCtx.roundRect(ox + rect.x * s, oy + rect.y * s, Math.max(4, rect.width * s), Math.max(4, rect.height * s), 2);
+      minimapCtx.fill();
+      minimapCtx.stroke();
+    }
     // Nodes footprint.
     for (const node of view.nodes) {
       const nw = (node.width || 160) * s;
@@ -1199,11 +1199,8 @@
       height: Math.max(data.graph.height, ...branches.map(branch => branch.bounds.y + branch.bounds.height)),
       nodes: [...data.graph.nodes, ...branches.flatMap(branch => branch.nodes)],
       edges: [...data.graph.edges, ...branches.flatMap(branch => branch.edges)]};
-    overflow.hidden = branches.length === 0;
-    branchControls.replaceChildren(...branches.map(branch => make('button', {class:'control', type:'button', onClick:() => toggleBranch(branch, false)}, `Collapse ${branch.title} ×`)));
   }
   function toggleBranch(branch, show = !expanded.has(branch.id)) {
-    overflow.open = false;
     // The branch takes over the view and focus, so the detail must not restore them.
     closeDetail({restore:false, animate:false});
     if (show) {
@@ -1214,7 +1211,14 @@
     rebuildView(); render();
     freshlyExpandedBranch = null;
     if (show) {
-      focusBounds(branch.bounds, {animate:true});
+      const region = branchRegionRects.get(branch.id);
+      const box = region ? {
+        x: Math.min(branch.bounds.x, region.x),
+        y: Math.min(branch.bounds.y, region.y),
+        width: Math.max(branch.bounds.x + branch.bounds.width, region.x + region.width) - Math.min(branch.bounds.x, region.x),
+        height: Math.max(branch.bounds.y + branch.bounds.height, region.y + region.height) - Math.min(branch.bounds.y, region.y),
+      } : branch.bounds;
+      focusBounds(box, {animate:true});
       document.getElementById(`node-${branch.nodes[0].id}`).focus({preventScroll:true});
     } else {
       const origin = view.nodes.find(node => node.id === branch.from);
@@ -1310,7 +1314,7 @@
       if (id === node.id) entry.firstChild.setAttribute('aria-current', 'step'); else entry.firstChild.removeAttribute('aria-current');
     }
     outlineItems.get(node.id)?.append(dialogStatus);
-    caption.replaceChildren(make('strong', {}, node.title), dialogStatus.textContent ? make('span', {}, dialogStatus.textContent) : null);
+    caption.replaceChildren(...[make('strong', {}, node.title), dialogStatus.textContent ? make('span', {}, dialogStatus.textContent) : null].filter(Boolean));
     const index = sequence.findIndex(entry => entry.node.id === node.id);
     prefetchDetailNeighbors(index);
     // A step button that disables itself while focused hands focus to its partner.
@@ -1457,6 +1461,51 @@
       }
     }
     canvas.append(...labels);
+    // Spatial in-canvas frames for expanded branches with zoom-compensated Collapse controls.
+    branchRegionRects.clear();
+    for (const branch of (data.branches || []).filter(b => expanded.has(b.id))) {
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      for (const node of branch.nodes) {
+        const el = document.getElementById(`node-${node.id}`);
+        const w = el?.offsetWidth || node.width || 160;
+        const h = el?.offsetHeight || 200;
+        minX = Math.min(minX, node.x);
+        minY = Math.min(minY, node.y);
+        maxX = Math.max(maxX, node.x + w);
+        maxY = Math.max(maxY, node.y + h);
+      }
+      if (!Number.isFinite(minX)) continue;
+      const padX = 28, padTop = 64, padBottom = 28;
+      const rx = minX - padX, ry = minY - padTop;
+      const rw = (maxX - minX) + padX * 2, rh = (maxY - minY) + padTop + padBottom;
+      branchRegionRects.set(branch.id, {x:rx, y:ry, width:rw, height:rh});
+      const screenCount = branch.nodes.filter(n => n.kind === 'screen').length;
+      const countText = screenCount ? `${screenCount} ${screenCount === 1 ? 'screen' : 'screens'}` : `${branch.nodes.length} items`;
+      const maxScale = clamp((rw - 48) / 280, 1, 2).toFixed(3);
+      const region = make('section', {
+        class:'branch-region smooth-corners',
+        'data-branch':branch.id,
+        'aria-label':branch.title,
+        style:`left:${rx}px;top:${ry}px;width:${rw}px;height:${rh}px;--branch-max-scale:${maxScale};`,
+      },
+        make('div', {class:'branch-region-bar'},
+          make('span', {class:'branch-region-title'},
+            make('strong', {}, branch.title),
+            make('span', {class:'branch-region-count'}, countText)),
+          make('button', {
+            class:'control branch-collapse',
+            type:'button',
+            'aria-label':`Collapse ${branch.title}`,
+            onClick:() => toggleBranch(branch, false),
+          }, 'Collapse', icon('close'))));
+      canvas.prepend(region);
+      if (freshlyExpandedBranch === branch && !reducedMotion.matches) {
+        region.animate([
+          {opacity:0, transform:'scale(0.985)'},
+          {opacity:1, transform:'scale(1)'},
+        ], {duration:280, easing:SPRING_SNAPPY});
+      }
+    }
     if (animateEdgeEls.length && !reducedMotion.matches) {
       for (const pathEl of animateEdgeEls) {
         const len = pathEl.getTotalLength?.() || 0;

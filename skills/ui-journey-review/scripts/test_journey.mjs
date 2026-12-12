@@ -594,7 +594,23 @@ describe('journey viewer interactions', {skip}, () => {
     const chip = '#node-zoomed .branch-trigger';
     await page.bringIntoView(chip);
     await page.click(await page.center(chip));
+    await page.waitForSettle();
     assert.equal(await page.evaluate(`document.querySelector('${chip}').getAttribute('aria-expanded')`), 'true');
+    // Expanded branch renders an in-canvas spatial frame with an inline Collapse control (never polluting the header).
+    const branchUI = await page.evaluate(`(() => ({
+      headerCollapse: document.querySelectorAll('.journey-header .branch-collapse, .header-overflow').length,
+      inCanvasFrame: !!document.querySelector('.journey-canvas .branch-region[data-branch="fit"]'),
+      collapseLabel: document.querySelector('.branch-region .branch-collapse')?.getAttribute('aria-label'),
+      framePointerEvents: getComputedStyle(document.querySelector('.branch-region')).pointerEvents,
+    }))()`);
+    assert.equal(branchUI.headerCollapse, 0, 'header stays clean when branch expands');
+    assert.equal(branchUI.inCanvasFrame, true, 'expanded branch renders inside the canvas');
+    assert.equal(branchUI.collapseLabel, 'Collapse Fit to screen');
+    assert.equal(branchUI.framePointerEvents, 'none', 'empty frame background allows canvas panning');
+    await page.click(await page.center('.branch-region .branch-collapse'));
+    await page.waitForSettle();
+    assert.equal(await page.evaluate(`!!document.querySelector('.branch-region')`), false, 'inline Collapse closes the branch frame');
+    assert.equal(await page.evaluate(`document.querySelector('${chip}').getAttribute('aria-expanded')`), 'false');
     await page.evaluate(`localStorage.removeItem('journey-theme')`);
   }));
 

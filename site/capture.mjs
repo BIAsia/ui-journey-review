@@ -38,24 +38,24 @@ const NARROW = {width:390, height:844, scale:2, platform:'mobile', device:'Narro
 const STATES = [
   {key:'canvas-fit', title:'Walkthrough at its opening view (100%, top-left)', page:'/walk/', viewport:DESKTOP},
   {key:'detail-actions', title:'Screenshot detail with a branch action', page:'/walk/', viewport:DESKTOP,
-    run: async p => { await p.clickOn('#node-zoomed .screen-button'); await p.waitFor(`document.querySelector('dialog').open`); }},
+    run: async p => { await p.clickOn('#node-zoomed .screen-button'); await p.waitFor(`document.querySelector('dialog').open`); await sleep(450); }},
   {key:'detail-first', title:'Screenshot detail at the first screen', page:'/walk/', viewport:DESKTOP,
-    run: async p => { await p.clickOn('#node-overview .screen-button'); await p.waitFor(`document.querySelector('dialog').open`); }},
+    run: async p => { await p.clickOn('#node-overview .screen-button'); await p.waitFor(`document.querySelector('dialog').open`); await sleep(450); }},
   {key:'detail-last', title:'Screenshot detail at the last screen', page:'/walk/', viewport:DESKTOP,
     run: async p => {
       await p.clickOn('#node-zoomed .screen-button'); await p.waitFor(`document.querySelector('dialog').open`);
+      await sleep(450);
       await p.clickOn('.detail-step:last-child'); await p.waitFor(`location.search === '?detail=fit-result'`);
       await p.hover('.detail-stage');
+      await sleep(300);
     }},
-  {key:'narrow-detail', title:'Screenshot detail in a narrow window', page:'/walk/', viewport:NARROW,
+  {key:'narrow-detail', title:'Screenshot detail in a narrow window', page:'/walk/?node=zoomed', viewport:NARROW,
     run: async p => {
-      // The canvas opens at its top-left; bring the screenshot into the window as a reader would.
-      await p.evaluate(`document.querySelector('#node-zoomed .screen-button').scrollIntoView({block:'center', inline:'center'})`);
-      await p.clickOn('#node-zoomed .screen-button'); await p.waitFor(`document.querySelector('dialog').open`);
+      await p.clickOn('#node-zoomed .screen-button'); await p.waitFor(`document.querySelector('dialog').open`); await sleep(450);
     }},
   {key:'outline-fit', title:'Illustrative outline: decision, text nodes and a failure edge', page:'/outline/', viewport:DESKTOP},
-  {key:'branch-expanded', title:'Optional branch expanded', page:'/walk/', viewport:DESKTOP,
-    run: async p => { await p.clickOn('#node-zoomed .branch-trigger'); await p.waitFor(`document.activeElement?.id === 'node-fit-result'`); }},
+  {key:'branch-expanded', title:'Optional branch expanded in a canvas frame', page:'/walk/', viewport:DESKTOP,
+    run: async p => { await p.clickOn('#node-zoomed .branch-trigger'); await p.waitFor(`!!document.querySelector('.branch-region')`); await sleep(550); }},
   {key:'screen-hover', title:'Pointer over a screenshot', page:'/walk/', viewport:DESKTOP,
     run: p => p.hover('#node-overview .screen-button')},
   {key:'screen-failed', title:'Screenshot that failed to load', page:'/walk/', viewport:DESKTOP, block:['*/assets/zoom-*'],
@@ -63,15 +63,14 @@ const STATES = [
   {key:'hotspot-hover', title:'Pointer over a screenshot hotspot', page:'/hotspot/', viewport:DESKTOP,
     run: p => p.hover('#node-zoomed .screen-hotspot')},
   {key:'zoom-min', title:'Zoomed out to the 5% limit', page:'/walk/', viewport:DESKTOP,
-    run: async p => { for (let i = 0; i < 30; i++) await p.clickOn('[aria-label="Zoom out"]'); }},
-  {key:'zoom-max', title:'Zoomed in to the 150% limit', page:'/walk/', viewport:DESKTOP,
-    run: async p => { for (let i = 0; i < 30; i++) await p.clickOn('[aria-label="Zoom in"]'); }},
-  {key:'narrow-more', title:'Narrow window with the More menu open', page:'/walk/', viewport:NARROW,
+    run: async p => { for (let i = 0; i < 20; i++) await p.clickOn('[aria-label="Zoom out"]'); await sleep(500); }},
+  {key:'zoom-max', title:'Zoomed in to the 400% limit', page:'/walk/', viewport:DESKTOP,
+    run: async p => { for (let i = 0; i < 12; i++) await p.clickOn('[aria-label="Zoom in"]'); await sleep(500); }},
+  {key:'narrow-branch', title:'Expanded branch frame in a narrow window', page:'/walk/?node=zoomed', viewport:NARROW,
     run: async p => {
-      await p.evaluate(`document.querySelector('#node-zoomed .branch-trigger').scrollIntoView({block:'center', inline:'center'})`);
       await p.clickOn('#node-zoomed .branch-trigger');
-      await p.clickOn('.header-overflow summary');
-      await p.waitFor(`document.querySelector('.header-overflow').open`);
+      await p.waitFor(`!!document.querySelector('.branch-region')`);
+      await sleep(550);
     }},
   {key:'narrow-node', title:'Deep link ?node= in a narrow window', page:'/walk/?node=zoomed', viewport:NARROW},
   {key:'unavailable', title:'Journey data that cannot be read', page:'/broken/', viewport:DESKTOP, ready:'.journey-failure'},

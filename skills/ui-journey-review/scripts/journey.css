@@ -45,20 +45,12 @@ button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible,
 .journey-title { display:flex; align-items:baseline; gap:20px; min-width:0; white-space:nowrap; }
 .journey-title h1 { font:500 12px/20px var(--font-display); font-feature-settings:"ss05"; letter-spacing:.02em; color:var(--text-strong); margin:0; }
 .journey-title span { font:400 12px/20px var(--font-sans); letter-spacing:.01em; color:var(--text-tertiary); }
-.header-actions,.branch-controls { display:flex; align-items:center; gap:4px; }
-.header-actions { flex-shrink:0; }
+.header-actions { display:flex; align-items:center; gap:4px; flex-shrink:0; }
 .header-install { font:400 11.5px/normal ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; color:var(--text-secondary); background:var(--chip-bg); padding:6px 12px; gap:8px; }
 .header-install-status { font:500 11px/normal var(--font-display); color:var(--text-tertiary); transition:opacity 160ms var(--ease-out), filter 160ms var(--ease-out), transform 160ms var(--ease-out); }
 .header-install-status.is-swapping { opacity:.4; filter:blur(1.5px); transform:scale(.94); }
 .header-repo { color:var(--text-secondary); text-decoration:none; }
 @media(max-width:768px) { .header-install-cmd { display:none; } }
-.header-overflow { display:none; position:relative; }
-.header-overflow summary { list-style:none; display:flex; align-items:center; }
-.header-overflow summary::-webkit-details-marker { display:none; }
-.header-overflow[open] .branch-controls { position:absolute; right:0; top:calc(100% + 8px); z-index:5; padding:4px; background:var(--overlay); border:.5px solid var(--border-subtle); box-shadow:var(--shadow-float); transform-origin:top right; opacity:1; transform:scale(1) translateY(0); transition:opacity 180ms var(--ease-out), transform 220ms var(--ease-spring-snappy); }
-@starting-style {
- .header-overflow[open] .branch-controls { opacity:0; transform:scale(.96) translateY(-4px); }
-}
 .canvas-region { position:relative; display:flex; flex:1; min-height:0; }
 /* Unified ghost & pill button language: every button shares the same 16px pill radius, height, and press feel. */
 .control { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-width:36px; min-height:36px; padding:6px 14px; color:var(--fg); background:none; border:0; border-radius:var(--radius-lg); font:500 12px/normal var(--font-display); font-feature-settings:"ss05"; letter-spacing:.01em; white-space:nowrap; transition:background-color 160ms ease, color 160ms ease, opacity 160ms ease, transform 160ms var(--ease-out); }
@@ -168,7 +160,6 @@ button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible,
  .journey-title { gap:8px; overflow:hidden; }
  .journey-title span { overflow:hidden; text-overflow:ellipsis; }
  .journey-title h1 { flex-shrink:0; }
- .header-overflow:not([hidden]) { display:block; }
  .canvas-controls { right:12px; bottom:12px; }
  .zoom-step { height:32px; }
  .control { min-width:36px; min-height:40px; padding:6px 12px; }
@@ -194,6 +185,15 @@ button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible,
 .dialog-actions .branch-trigger { margin-top:0; }
 
 .branch-node .screen-state { min-height:40px; }
+/* Spatial in-canvas section frame for expanded branches with zoom-compensated inline Collapse control. */
+.branch-region { position:absolute; pointer-events:none; --smooth-corner-radius:24px; background:color-mix(in srgb, var(--chip-bg) 72%, transparent); border:1px solid var(--border); transition:background-color 220ms var(--ease-out), border-color 220ms var(--ease-out); }
+.branch-region-bar { position:absolute; left:16px; right:16px; top:12px; z-index:2; display:flex; align-items:center; justify-content:space-between; gap:12px; pointer-events:none; }
+.branch-region-title { display:inline-flex; align-items:baseline; gap:8px; padding:5px 4px; color:var(--text-secondary); font:500 12px/1.4 var(--font-display); font-feature-settings:"ss05"; letter-spacing:.01em; white-space:nowrap; transform-origin:left top; transform:scale(min(var(--branch-ui-scale, 1), var(--branch-max-scale, 2))); }
+.branch-region-title strong { font-weight:500; color:var(--text-strong); }
+.branch-region-count { font:400 11px/1.4 var(--font-sans); color:var(--text-tertiary); }
+.branch-collapse { pointer-events:auto; min-height:30px; height:30px; padding:4px 10px 4px 12px; gap:5px; background:var(--overlay); border:.5px solid var(--border-subtle); box-shadow:var(--shadow-float); color:var(--text-secondary); transform-origin:right top; transform:scale(min(var(--branch-ui-scale, 1), var(--branch-max-scale, 2))); transition:background-color 160ms ease, border-color 160ms ease, color 160ms ease, transform 160ms var(--ease-out); }
+.branch-collapse .icon { opacity:.65; transition:opacity 160ms ease; }
+.branch-collapse:active:not(:disabled) { transform:scale(calc(min(var(--branch-ui-scale, 1), var(--branch-max-scale, 2)) * .96)); }
 
 /* Hover effects gated to fine pointer devices to avoid sticky tap hovers on touchscreens. */
 @media (hover: hover) and (pointer: fine) {
@@ -203,6 +203,8 @@ button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible,
  .detail-bar > .detail-step:first-child:hover:not(:disabled) .detail-step-icon { transform:translateX(-2px); }
  .detail-bar > .detail-step:last-child:hover:not(:disabled) .detail-step-icon { transform:translateX(2px); }
  .branch-trigger:hover { background:var(--chip-bg-hover); color:var(--fg); }
+ .branch-collapse:hover { background:var(--overlay); border-color:var(--muted-fg); color:var(--fg); }
+ .branch-collapse:hover .icon { opacity:1; }
  .header-install:hover { background:var(--chip-bg-hover); color:var(--fg); }
  .header-repo:hover { color:var(--fg); }
  .zoom-step:hover:not(:disabled) { opacity:.85; background:var(--chip-bg); }
@@ -233,7 +235,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible,
 /* Smooth surface theme transitions without blocking pointer input. */
 .edge-label, .zoom-controls, .fit-control { transition:background-color 220ms var(--ease-out), border-color 220ms var(--ease-out), color 180ms ease; }
 
-/* Large surfaces only: screenshot cards, the enlarged card and the compact branch menu.
+/* Large surfaces only: screenshot cards, the enlarged card and expanded branch frames.
    Pills (zoom, fit, branch chips, ghost buttons) stay round, as in Offloop. */
 .smooth-corners { border-radius:var(--smooth-corner-radius, var(--radius-lg)); }
 @supports (corner-shape: superellipse(1.5)) {
