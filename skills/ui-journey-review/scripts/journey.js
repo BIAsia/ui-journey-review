@@ -55,6 +55,15 @@
     root.append(make('p', {class:'journey-failure'}, 'Journey unavailable'));
     return;
   }
+
+  // Motion primitives: strong ease-out and physically-sampled linear() spring.
+  const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)';
+  const SPRING_SNAPPY = CSS.supports('animation-timing-function', 'linear(0, 1)')
+    ? 'linear(0, 0.012, 0.047 2.2%, 0.184 5%, 0.562 11.4%, 0.818 16.6%, 0.961 21.8%, 1.022 26.7%, 1.036 31.3%, 1.026 38.2%, 1.005 49.4%, 0.998 62.6%, 1)'
+    : EASE_OUT;
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+
   document.title = data.title;
   // Typefaces from the design; inserted by script so a slow or offline network never blocks rendering.
   document.head.append(make('link', {rel:'stylesheet', href:'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Mona+Sans:wght@400;500&display=swap'}));
@@ -78,7 +87,7 @@
   // Light / Dark as two pressed-state buttons in the header.
   function themeSwitch() {
     const option = (value, label, iconName) => {
-      const button = make('button', {class:'control theme-option', type:'button', 'aria-pressed':String(theme === value), onClick:() => { if (theme !== value) setTheme(value); }}, icon(iconName), label);
+      const button = make('button', {class:'control theme-option', type:'button', 'aria-pressed':String(theme === value), onClick:() => { if (theme !== value) setTheme(value, {animate:true}); }}, icon(iconName), label);
       themeButtons.push({button, value});
       return button;
     };
@@ -95,13 +104,30 @@
     binding.image.width = variant.width; binding.image.height = variant.height;
     binding.image.src = variant.src;
   }
-  function setTheme(next) {
+  function applyTheme(next) {
     theme = next;
     document.documentElement.dataset.theme = theme;
     try { localStorage.setItem('journey-theme', theme); } catch {}
     for (const {button, value} of themeButtons) button.setAttribute('aria-pressed', String(theme === value));
     for (const binding of imageBindings) updateImage(binding);
-    if (detail.node) fullImage.src = variantFor(data.screens[detail.node.screen]).src;
+    if (detail.node) {
+      const variant = variantFor(data.screens[detail.node.screen]);
+      fullImage.width = variant.width; fullImage.height = variant.height;
+      fullImage.src = variant.src;
+    }
+  }
+  function setTheme(next, {animate = false} = {}) {
+    applyTheme(next);
+    if (animate && !reducedMotion.matches) {
+      for (const {button, value} of themeButtons) {
+        if (value === next) {
+          button.querySelector('.icon')?.animate([
+            {transform:'scale(0.75) rotate(-18deg)'},
+            {transform:'scale(1) rotate(0deg)'},
+          ], {duration:320, easing:SPRING_SNAPPY});
+        }
+      }
+    }
   }
   const headerActions = make('div', {class:'header-actions'});
   const overflow = make('details', {class:'header-overflow'});
@@ -127,11 +153,16 @@
   overflow.addEventListener('keydown', event => {
     if (event.key === 'Escape') { overflow.open = false; overflowToggle.focus(); }
   });
-  // The detail is a full-window viewer: an outline of every screen, the
-  // enlarged screenshot, and Prev / branch actions / Next below it. Its title
-  // stays for assistive technology; Escape, the empty overlay and Back close it.
+
+  // ---------------------------------------------------------------------------
+  // Full-Window Detail Viewer & Tactile 3D Focus Wheel
+  // ---------------------------------------------------------------------------
+  // The detail is a full-window viewer: a rotary focus wheel of every screen,
+  // the enlarged screenshot (morphed via Shared-Element Spring FLIP), and
+  // Prev / branch actions / Next below it.
   const dialogTitle = make('h2', {id:'screen-dialog-title', class:'sr-only'});
   const dialogStatus = make('p', {class:'dialog-status', id:'detail-status'});
+  const detailVeil = make('div', {class:'detail-veil', 'aria-hidden':'true'});
   // Narrow windows hide the outline; this caption repeats the open screen's title and state there.
   const caption = make('p', {class:'detail-caption', 'aria-hidden':'true'});
   const fullImage = make('img', {draggable:'false'});
@@ -144,9 +175,13 @@
     for (const branch of (data.branches || []).filter(branch => branch.from === node.id))
       for (const item of branch.nodes) if (item.kind === 'screen') sequence.push({node:item, depth:1});
   }
-  const outlineItems = new Map(sequence.map(({node, depth}) => [node.id, make('li', {class:`outline-entry depth-${depth}`},
-    make('button', {class:'outline-item', type:'button', onClick:() => switchDetail(node)}, node.title))]));
-  const outline = make('nav', {class:'detail-outline', 'aria-label':'Screens'}, make('ol', {}, ...outlineItems.values()));
+  const outlineItems = new Map(sequence.map(({node, depth}, index) => [node.id, make('li', {class:`outline-entry depth-${depth}`, 'data-index':index},
+    make('button', {class:'outline-item', type:'button', onClick:() => {
+      if (wheel.suppressClick) { wheel.suppressClick = false; return; }
+      switchDetail(node);
+    }}, node.title))]));
+  const outlineList = make('ol', {}, ...outlineItems.values());
+  const outline = make('nav', {class:'detail-outline', 'aria-label':'Screens'}, outlineList);
   const step = (label, iconName, offset) => {
     const parts = [make('span', {class:'detail-step-icon'}, icon(iconName)), make('span', {}, label)];
     return make('button', {class:'control detail-step', type:'button', onClick:() => {
@@ -157,13 +192,12 @@
   const previous = step('Prev', 'arrowLeft', -1), next = step('Next', 'arrowRight', 1);
   const detailStage = make('div', {class:'detail-stage'}, imageFrame);
   const bar = make('div', {class:'detail-bar'}, previous, dialogActions, next);
-  const dialog = make('dialog', {class:'image-dialog', 'aria-labelledby':'screen-dialog-title', 'aria-describedby':'detail-status'}, dialogTitle, outline, detailStage, caption, bar);
+  const dialog = make('dialog', {class:'image-dialog', 'aria-labelledby':'screen-dialog-title', 'aria-describedby':'detail-status'}, detailVeil, dialogTitle, outline, detailStage, caption, bar);
   document.body.append(dialog);
   dialog.addEventListener('click', event => {
     // The second click of a double-click that opened the detail is not a dismissal.
     if (event.detail < 2 && [dialog, detailStage].includes(event.target)) closeDetail();
   });
-  // The enlarged card keeps the canvas card's proportions: radius, hairline and shadow scale with it.
   // Reserve the widest set of branch actions so Prev and Next never move under the pointer.
   let actionsWidth = 0;
   function reserveActions() {
@@ -174,15 +208,12 @@
     actionsWidth = Math.max(actionsWidth, dialogActions.scrollWidth);
     bar.style.setProperty('--actions-width', `${Math.ceil(actionsWidth)}px`);
   }
-  // Keep the open screen visible inside a long outline.
-  function revealCurrent(entry) {
-    if (!entry || !outline.clientHeight) return;
-    const top = entry.offsetTop, bottom = top + entry.offsetHeight;
-    if (top < outline.scrollTop) outline.scrollTop = top;
-    else if (bottom > outline.scrollTop + outline.clientHeight) outline.scrollTop = bottom - outline.clientHeight;
-  }
+  let lastDetailRect = null;
   const updateDetailScale = () => {
-    if (detail.node && imageFrame.offsetWidth) dialog.style.setProperty('--detail-scale', String(imageFrame.offsetWidth / (detail.node.width || 160)));
+    if (detail.node && imageFrame.offsetWidth) {
+      dialog.style.setProperty('--detail-scale', String(imageFrame.offsetWidth / (detail.node.width || 160)));
+      if (dialog.open && !detailFlipActive) lastDetailRect = imageFrame.getBoundingClientRect();
+    }
   };
   new ResizeObserver(updateDetailScale).observe(imageFrame);
   fullImage.addEventListener('load', updateDetailScale);
@@ -190,10 +221,6 @@
   // ---------------------------------------------------------------------------
   // Virtual Camera & Physics Engine
   // ---------------------------------------------------------------------------
-  // Screen point S = world * cam.scale + (cam.x, cam.y).
-  // Rendered via a single GPU-composited 2D affine matrix() on .journey-canvas:
-  // zero scrollbars, zero layout thrash during gestures, subpixel-smooth at
-  // 120Hz+ with device-pixel snapping at rest for crisp text & 1px strokes.
   const MIN_SCALE = 0.05;
   const MAX_SCALE = 4;
   const ZOOM_STEP = 1.25;
@@ -203,12 +230,12 @@
   const BOUND_OMEGA = 0.015;        // Critically damped boundary spring (rad/ms)
   const ZOOM_OMEGA = 0.022;         // Snappy focal-locked log-zoom spring
   const PAN_OMEGA = 0.018;          // Keyboard/impulse pan spring
+  const WHEEL_OMEGA = 0.022;        // Rotary focus wheel spring (rad/ms)
+  const WHEEL_DECEL = 0.994;        // Rotary wheel inertia decay
+  const LN_WHEEL_DECEL = Math.log(WHEEL_DECEL);
   const FLING_MIN_SPEED = 0.08;     // px/ms threshold to launch inertial glide
   const MAX_FLING_SPEED = 4.5;      // px/ms ceiling
   const FLY_RHO = 1.42;             // van Wijk & Nuij (2003) optimal rho
-
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
   let view = data.graph;
   const expanded = new Set();
@@ -228,9 +255,6 @@
   }
   syncViewportMetrics();
 
-  // Generous soft world bounds: any node (even at the graph's edge) can be
-  // freely dragged to the center of the viewport, while keeping a slice of the
-  // journey reachable so a fling can never lose the graph into empty space.
   function cameraBounds(scale = cam.scale) {
     const contentW = view.width * scale;
     const contentH = view.height * scale;
@@ -273,6 +297,307 @@
     return [target + (dx + a * dt) * exp, (v - a * omega * dt) * exp];
   }
 
+  // ---------------------------------------------------------------------------
+  // Tactile 3D Focus Wheel Physics (Left Detail Scrubber)
+  // ---------------------------------------------------------------------------
+  const wheelEntries = [...outlineItems.values()];
+  const WHEEL_PITCH = 34;
+  const wheel = {
+    pos: 0,
+    vel: 0,
+    target: 0,
+    mode: 'idle',
+    raf: 0,
+    last: 0,
+    snapTimer: 0,
+    scrub: null,
+    samples: [],
+    lastSwitchAt: 0,
+    suppressClick: false,
+  };
+
+  function maxWheelIndex() { return Math.max(0, sequence.length - 1); }
+
+  function renderWheel() {
+    if (!sequence.length) return;
+    const statusExtra = dialogStatus.textContent ? Math.min(44, (dialogStatus.offsetHeight || 18) + 6) : 0;
+    for (let i = 0; i < wheelEntries.length; i++) {
+      const entry = wheelEntries[i];
+      const d = i - wheel.pos;
+      const absD = Math.abs(d);
+      const groupGap = d > 0 ? statusExtra * Math.min(d, 1) : 0;
+      // Cylindrical vertical arc + gentle 3D drum perspective + focal opacity falloff.
+      const y = d * WHEEL_PITCH + groupGap - Math.sign(d) * Math.min(absD, 6) * absD * 0.65;
+      const angle = clamp(-d * 9.5, -46, 46);
+      const sc = Math.max(0.84, 1 - absD * 0.032);
+      const op = absD > 6.5 ? 0 : Math.max(0.16, 1 - absD * 0.165);
+      entry.style.transform = `translate3d(0, calc(-50% + ${y.toFixed(2)}px), 0) rotateX(${angle.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
+      entry.style.opacity = op.toFixed(3);
+      entry.style.pointerEvents = op < 0.12 ? 'none' : '';
+    }
+  }
+
+  function stopWheelMotion() {
+    wheel.mode = 'idle';
+    wheel.vel = 0;
+    clearTimeout(wheel.snapTimer);
+    wheel.snapTimer = 0;
+    if (wheel.raf) { cancelAnimationFrame(wheel.raf); wheel.raf = 0; }
+  }
+
+  function scheduleWheelFrame() {
+    if (wheel.raf) return;
+    wheel.raf = requestAnimationFrame(stepWheel);
+  }
+
+  function syncDetailToWheelIndex(index) {
+    const clamped = clamp(Math.round(index), 0, maxWheelIndex());
+    const entry = sequence[clamped];
+    if (entry && dialog.open && detail.node?.id !== entry.node.id) {
+      switchDetail(entry.node, {fromWheel:true});
+    }
+  }
+
+  function springWheelTo(targetIndex, {animate = true, initialVel = wheel.vel} = {}) {
+    const target = clamp(targetIndex, 0, maxWheelIndex());
+    wheel.target = target;
+    clearTimeout(wheel.snapTimer);
+    wheel.snapTimer = 0;
+    if (!animate || reducedMotion.matches || Math.abs(wheel.pos - target) < 0.002 && Math.abs(initialVel) < 0.0005) {
+      stopWheelMotion();
+      wheel.pos = target;
+      renderWheel();
+      return;
+    }
+    wheel.mode = 'spring';
+    wheel.vel = initialVel;
+    wheel.last = performance.now();
+    scheduleWheelFrame();
+  }
+
+  function stepWheel(now) {
+    wheel.raf = 0;
+    if (wheel.mode === 'idle') return;
+    const dt = clamp(now - wheel.last, 1, 32);
+    wheel.last = now;
+    const maxIdx = maxWheelIndex();
+
+    if (wheel.mode === 'inertia') {
+      const out = wheel.pos < 0 || wheel.pos > maxIdx;
+      if (out) {
+        const edge = clamp(wheel.pos, 0, maxIdx);
+        [wheel.pos, wheel.vel] = stepSpring(wheel.pos, wheel.vel, edge, WHEEL_OMEGA, dt);
+        if (Math.abs(wheel.pos - edge) < 0.004 && Math.abs(wheel.vel) < 0.0004) {
+          wheel.pos = edge; wheel.vel = 0; wheel.mode = 'idle';
+        }
+      } else {
+        const decay = Math.pow(WHEEL_DECEL, dt);
+        wheel.pos += wheel.vel * (decay - 1) / LN_WHEEL_DECEL;
+        wheel.vel *= decay;
+        syncDetailToWheelIndex(wheel.pos);
+        // Once velocity drops below detent-capture speed, hand off to magnetic spring snap.
+        if (Math.abs(wheel.vel) < 0.0028) {
+          const target = clamp(Math.round(wheel.pos), 0, maxIdx);
+          syncDetailToWheelIndex(target);
+          wheel.mode = 'spring';
+          wheel.target = target;
+        }
+      }
+      renderWheel();
+      if (wheel.mode !== 'idle') scheduleWheelFrame();
+      return;
+    }
+
+    if (wheel.mode === 'spring') {
+      [wheel.pos, wheel.vel] = stepSpring(wheel.pos, wheel.vel, wheel.target, WHEEL_OMEGA, dt);
+      if (Math.abs(wheel.pos - wheel.target) < 0.002 && Math.abs(wheel.vel) < 0.0003) {
+        wheel.pos = wheel.target;
+        wheel.vel = 0;
+        wheel.mode = 'idle';
+      }
+      renderWheel();
+      if (wheel.mode !== 'idle') scheduleWheelFrame();
+    }
+  }
+
+  function scrubWheelBy(deltaIndex) {
+    clearTimeout(wheel.snapTimer);
+    wheel.mode = 'idle';
+    wheel.vel = 0;
+    const maxIdx = maxWheelIndex();
+    const raw = wheel.pos + deltaIndex;
+    if (raw < 0) wheel.pos = -rubberBand(-raw, 2.2);
+    else if (raw > maxIdx) wheel.pos = maxIdx + rubberBand(raw - maxIdx, 2.2);
+    else wheel.pos = raw;
+    syncDetailToWheelIndex(wheel.pos);
+    renderWheel();
+    wheel.snapTimer = setTimeout(() => {
+      wheel.snapTimer = 0;
+      const detent = clamp(Math.round(wheel.pos), 0, maxWheelIndex());
+      syncDetailToWheelIndex(detent);
+      springWheelTo(detent, {animate:true, initialVel:0});
+    }, 95);
+  }
+
+  // Direct pointer drag-scrub on the left focus wheel with inertial flick + magnetic detent.
+  outline.addEventListener('pointerdown', event => {
+    if (!dialog.open || (event.pointerType === 'mouse' && event.button !== 0)) return;
+    stopWheelMotion();
+    wheel.suppressClick = false;
+    const maxIdx = maxWheelIndex();
+    const rawPos = wheel.pos < 0 ? -unrubberBand(-wheel.pos, 2.2) : wheel.pos > maxIdx ? maxIdx + unrubberBand(wheel.pos - maxIdx, 2.2) : wheel.pos;
+    wheel.scrub = {id:event.pointerId, startY:event.clientY, lastY:event.clientY, rawPos, active:false};
+    wheel.samples = [{y:event.clientY, t:performance.now()}];
+  });
+  outline.addEventListener('pointermove', event => {
+    const s = wheel.scrub;
+    if (!s || s.id !== event.pointerId) return;
+    if (event.pointerType === 'mouse' && !(event.buttons & 1)) { wheel.scrub = null; outline.classList.remove('is-scrubbing'); return; }
+    if (!s.active) {
+      if (Math.abs(event.clientY - s.startY) < 4) return;
+      s.active = true;
+      try { outline.setPointerCapture(event.pointerId); } catch {}
+      outline.classList.add('is-scrubbing');
+    }
+    event.preventDefault();
+    const dy = event.clientY - s.lastY;
+    s.lastY = event.clientY;
+    // Dragging down pulls earlier items down toward center; dragging up spins forward.
+    s.rawPos -= dy / 36;
+    const maxIdx = maxWheelIndex();
+    if (s.rawPos < 0) wheel.pos = -rubberBand(-s.rawPos, 2.2);
+    else if (s.rawPos > maxIdx) wheel.pos = maxIdx + rubberBand(s.rawPos - maxIdx, 2.2);
+    else wheel.pos = s.rawPos;
+    const now = event.timeStamp || performance.now();
+    wheel.samples.push({y:event.clientY, t:now});
+    while (wheel.samples.length > 2 && wheel.samples[0].t < now - 90) wheel.samples.shift();
+    syncDetailToWheelIndex(wheel.pos);
+    renderWheel();
+  });
+  const endWheelScrub = event => {
+    const s = wheel.scrub;
+    if (!s || s.id !== event.pointerId) return;
+    if (outline.hasPointerCapture(event.pointerId)) {
+      try { outline.releasePointerCapture(event.pointerId); } catch {}
+    }
+    wheel.scrub = null;
+    outline.classList.remove('is-scrubbing');
+    if (!s.active) return;
+    wheel.suppressClick = true;
+    const now = event.timeStamp || performance.now();
+    let vel = 0;
+    if (wheel.samples.length >= 3 && now - wheel.samples.at(-1).t < 85) {
+      const dt = wheel.samples.at(-1).t - wheel.samples[0].t;
+      if (dt >= 16) vel = clamp(-((wheel.samples.at(-1).y - wheel.samples[0].y) / 36) / dt, -0.045, 0.045);
+    }
+    wheel.samples.length = 0;
+    if (!reducedMotion.matches && Math.abs(vel) > 0.003) {
+      wheel.mode = 'inertia';
+      wheel.vel = vel;
+      wheel.last = performance.now();
+      scheduleWheelFrame();
+    } else {
+      const detent = clamp(Math.round(wheel.pos), 0, maxWheelIndex());
+      syncDetailToWheelIndex(detent);
+      springWheelTo(detent, {animate:true, initialVel:0});
+    }
+  };
+  outline.addEventListener('pointerup', endWheelScrub);
+  outline.addEventListener('pointercancel', endWheelScrub);
+  outline.addEventListener('lostpointercapture', endWheelScrub);
+
+  // ---------------------------------------------------------------------------
+  // Shared-Element Spring FLIP Morph (Open & Reverse-Close)
+  // ---------------------------------------------------------------------------
+  let detailFlipActive = false;
+  let activeGhost = null;
+
+  function clearFlipGhost() {
+    if (!activeGhost) return;
+    for (const el of activeGhost) el.remove();
+    activeGhost = null;
+  }
+
+  function animateDetailOpen(sourceRect) {
+    clearFlipGhost();
+    if (reducedMotion.matches) { lastDetailRect = imageFrame.getBoundingClientRect(); return; }
+    for (const anim of imageFrame.getAnimations()) anim.cancel();
+    for (const anim of detailVeil.getAnimations()) anim.cancel();
+    for (const anim of outline.getAnimations()) anim.cancel();
+    for (const anim of bar.getAnimations()) anim.cancel();
+    const targetRect = imageFrame.getBoundingClientRect();
+    lastDetailRect = targetRect;
+    detailVeil.animate([{opacity:0}, {opacity:1}], {duration:220, easing:EASE_OUT});
+    outline.animate([
+      {opacity:0, transform:'translate3d(-14px, 0, 0)'},
+      {opacity:1, transform:'translate3d(0, 0, 0)'},
+    ], {duration:280, easing:EASE_OUT});
+    bar.animate([{opacity:0}, {opacity:1}], {duration:220, easing:EASE_OUT});
+    if (sourceRect && sourceRect.width > 0 && sourceRect.height > 0 && targetRect.width > 0 && targetRect.height > 0) {
+      const dx = (sourceRect.left + sourceRect.width / 2) - (targetRect.left + targetRect.width / 2);
+      const dy = (sourceRect.top + sourceRect.height / 2) - (targetRect.top + targetRect.height / 2);
+      const sx = clamp(sourceRect.width / targetRect.width, 0.12, 2);
+      const sy = clamp(sourceRect.height / targetRect.height, 0.12, 2);
+      detailFlipActive = true;
+      const anim = imageFrame.animate([
+        {transform:`translate3d(${dx}px, ${dy}px, 0) scale(${sx}, ${sy})`, opacity:0.94},
+        {transform:'translate3d(0, 0, 0) scale(1, 1)', opacity:1},
+      ], {duration:420, easing:SPRING_SNAPPY});
+      const done = () => { detailFlipActive = false; updateDetailScale(); };
+      anim.onfinish = done;
+      anim.oncancel = done;
+    } else {
+      imageFrame.animate([
+        {transform:'scale(0.94)', opacity:0},
+        {transform:'scale(1)', opacity:1},
+      ], {duration:280, easing:SPRING_SNAPPY});
+    }
+  }
+
+  function animateDetailClose(node, fromRect, imgSrc, platform, borderRadius) {
+    clearFlipGhost();
+    if (reducedMotion.matches || !fromRect || !fromRect.width || !fromRect.height || !imgSrc) return;
+    const dest = node ? triggerFor(node) : null;
+    const destRect = dest?.isConnected ? dest.getBoundingClientRect() : null;
+    const visibleOnCanvas = Boolean(destRect && destRect.width > 0 && destRect.height > 0 &&
+      destRect.right > vpLeft && destRect.left < vpLeft + vpWidth && destRect.bottom > vpTop && destRect.top < vpTop + vpHeight);
+    const veil = make('div', {class:'flip-veil', 'aria-hidden':'true'});
+    const ghost = make('div', {class:'flip-ghost smooth-corners', 'data-platform':platform || 'desktop-web', 'aria-hidden':'true'}, make('img', {src:imgSrc, alt:''}));
+    Object.assign(ghost.style, {
+      left:`${fromRect.left}px`, top:`${fromRect.top}px`, width:`${fromRect.width}px`, height:`${fromRect.height}px`,
+      borderRadius:borderRadius || '',
+    });
+    document.body.append(veil, ghost);
+    activeGhost = [veil, ghost];
+    veil.animate([{opacity:1}, {opacity:0}], {duration:200, easing:EASE_OUT, fill:'forwards'});
+    let keyframes;
+    if (visibleOnCanvas) {
+      const dx = (destRect.left + destRect.width / 2) - (fromRect.left + fromRect.width / 2);
+      const dy = (destRect.top + destRect.height / 2) - (fromRect.top + fromRect.height / 2);
+      const sx = clamp(destRect.width / fromRect.width, 0.12, 2);
+      const sy = clamp(destRect.height / fromRect.height, 0.12, 2);
+      keyframes = [
+        {transform:'translate3d(0, 0, 0) scale(1, 1)', opacity:1},
+        {transform:`translate3d(${dx}px, ${dy}px, 0) scale(${sx}, ${sy})`, opacity:0.08},
+      ];
+    } else {
+      keyframes = [
+        {transform:'scale(1)', opacity:1},
+        {transform:'scale(0.94)', opacity:0},
+      ];
+    }
+    const anim = ghost.animate(keyframes, {duration:250, easing:EASE_OUT, fill:'forwards'});
+    const cleanup = () => {
+      if (activeGhost?.[1] === ghost) activeGhost = null;
+      veil.remove(); ghost.remove();
+    };
+    anim.onfinish = cleanup;
+    anim.oncancel = cleanup;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Camera Commit, Physics Step & Geodesic Flight
+  // ---------------------------------------------------------------------------
   let viewSaveTimer;
   function scheduleViewSave(immediate = false) {
     if (dialog.open || !history.state?.journeyView) return;
@@ -596,6 +921,7 @@
   // ---------------------------------------------------------------------------
   // Graph & Branch State
   // ---------------------------------------------------------------------------
+  let freshlyExpandedBranch = null;
   function rebuildView() {
     const branches = (data.branches || []).filter(branch => expanded.has(branch.id));
     view = {...data.graph,
@@ -609,12 +935,14 @@
   function toggleBranch(branch, show = !expanded.has(branch.id)) {
     overflow.open = false;
     // The branch takes over the view and focus, so the detail must not restore them.
-    closeDetail({restore:false});
+    closeDetail({restore:false, animate:false});
     if (show) {
       returnViews.set(branch.id, {scale:cam.scale, x:cam.x, y:cam.y, fitting});
       expanded.add(branch.id);
+      freshlyExpandedBranch = branch;
     } else expanded.delete(branch.id);
     rebuildView(); render();
+    freshlyExpandedBranch = null;
     if (show) {
       focusBounds(branch.bounds, {animate:true});
       document.getElementById(`node-${branch.nodes[0].id}`).focus({preventScroll:true});
@@ -637,15 +965,7 @@
   // ---------------------------------------------------------------------------
   // Screenshot Detail Dialog & History Ownership
   // ---------------------------------------------------------------------------
-  // The enlarged screenshot is one history entry (`?detail=<node>`). Every way
-  // back — Escape, the empty overlay, a branch action, browser Back or a
-  // swipe — closes the dialog and runs `finishDetail` exactly once, which
-  // restores the canvas view it covered, returns focus without scrolling and
-  // removes the entry. Native closes (Escape, close watchers) reach it through
-  // the queued `close` event, so the next open settles one still pending.
   const detail = {node:null, trigger:null, view:null};
-  // Entries pushed by this document. After a reload the entry before a
-  // restored detail belongs to the discarded document, so Back would reload.
   const page = Math.random().toString(36).slice(2);
   let awaitingPop = false, queuedOpen = null, settleTimer;
   const detailURL = id => {
@@ -655,22 +975,26 @@
   };
   const triggerFor = node => document.querySelector(`#node-${node.id} .screen-button`);
   function openScreen(node, trigger = triggerFor(node)) {
-    if (!dialog.open) finishDetail();
-    // A Back from the previous detail is still traversing; pushing now would
-    // let that traversal land on the wrong entry.
+    if (!dialog.open) finishDetail({animate:false});
     if (awaitingPop) { queuedOpen = () => openScreen(node, trigger); return; }
     showDetail(node, trigger);
     history.pushState({...history.state, journeyDetail:node.id, journeyPage:page}, '', detailURL(node.id));
   }
-  function closeDetail({restore = true} = {}) {
+  function closeDetail({restore = true, animate = true} = {}) {
     if (!dialog.open) return;
+    if (imageFrame.offsetWidth) lastDetailRect = imageFrame.getBoundingClientRect();
     dialog.close();
-    finishDetail(restore);
+    finishDetail({restore, animate});
   }
-  function finishDetail(restore = true) {
+  function finishDetail({restore = true, animate = true} = {}) {
     const {node, trigger, view:covered} = detail;
     if (!node) return;
+    const fromRect = lastDetailRect;
+    const imgSrc = fullImage.currentSrc || fullImage.src;
+    const platform = imageFrame.dataset.platform;
+    const borderRadius = dialog.open ? getComputedStyle(imageFrame).borderTopLeftRadius : imageFrame.dataset.lastRadius;
     Object.assign(detail, {node:null, trigger:null, view:null});
+    stopWheelMotion();
     resetDetailZoom();
     if (restore) {
       syncViewportMetrics();
@@ -681,11 +1005,11 @@
       }
       if (trigger?.isConnected) trigger.focus({preventScroll:true});
     }
+    if (animate && restore) animateDetailClose(node, fromRect, imgSrc, platform, borderRadius);
     if (!new URLSearchParams(location.search).has('detail')) return;
     if (history.state?.journeyDetail === node.id && history.state.journeyPage === page) {
       awaitingPop = true;
       history.back();
-      // Never leave opening blocked if the traversal is dropped.
       settleTimer = setTimeout(settleHistory, 1000);
     } else history.replaceState(history.state, '', detailURL(null));
   }
@@ -695,14 +1019,16 @@
     queuedOpen = null;
     next?.();
   }
-  // Browsers may deliver that event only after a quick reopen (a popstate can
-  // land first); by then the open dialog belongs to the next detail.
   dialog.addEventListener('close', () => { if (!dialog.open) finishDetail(); });
-  function showDetail(node, trigger) {
+  function showDetail(node, trigger, {fromWheel = false, direction = 0, animate = true} = {}) {
     const screen = data.screens[node.screen];
+    const variant = variantFor(screen);
+    const wasOpen = dialog.open;
+    const sourceRect = !wasOpen && trigger?.isConnected ? trigger.getBoundingClientRect() : null;
     cancelGesture();
     stopMotion();
-    if (!dialog.open) {
+    clearFlipGhost();
+    if (!wasOpen) {
       syncViewportMetrics();
       Object.assign(detail, {trigger, origin:node.id, view:{scale:cam.scale, x:cam.x, y:cam.y, width:vpWidth, height:vpHeight}});
     }
@@ -724,28 +1050,48 @@
       (partner.disabled ? outlineItems.get(node.id)?.firstChild : partner)?.focus();
     }
     imageFrame.dataset.platform = platformFor(screen);
-    fullImage.src = variantFor(screen).src; fullImage.alt = `${node.title} · ${node.state || screen.title}`;
+    fullImage.width = variant.width; fullImage.height = variant.height;
+    fullImage.src = variant.src; fullImage.alt = `${node.title} · ${node.state || screen.title}`;
     dialogActions.replaceChildren(...(data.branches || []).filter(branch => branch.from === node.id).map(branchButton));
-    if (!dialog.open) {
+    if (!wasOpen) {
       dialog.showModal();
       reserveActions();
-      // Start keyboard navigation at the open screen rather than the first entry.
+      updateDetailScale();
+      imageFrame.dataset.lastRadius = getComputedStyle(imageFrame).borderTopLeftRadius;
+      springWheelTo(Math.max(0, index), {animate:false});
+      if (animate) animateDetailOpen(sourceRect);
+      else lastDetailRect = imageFrame.getBoundingClientRect();
       const current = outlineItems.get(node.id)?.firstChild;
       if (current?.offsetParent) current.focus({preventScroll:true});
-    } else reserveActions();
-    revealCurrent(outlineItems.get(node.id));
+    } else {
+      reserveActions();
+      updateDetailScale();
+      imageFrame.dataset.lastRadius = getComputedStyle(imageFrame).borderTopLeftRadius;
+      if (!fromWheel) springWheelTo(Math.max(0, index), {animate:true});
+      else renderWheel();
+      const now = performance.now();
+      const rapidScrub = now - wheel.lastSwitchAt < 110;
+      wheel.lastSwitchAt = now;
+      if (!reducedMotion.matches && !rapidScrub && direction !== 0) {
+        for (const anim of fullImage.getAnimations()) anim.cancel();
+        fullImage.animate([
+          {transform:`translate3d(0, ${direction * 12}px, 0) scale(0.985)`, opacity:0.45, filter:'blur(1.5px)'},
+          {transform:'translate3d(0, 0, 0) scale(1)', opacity:1, filter:'blur(0px)'},
+        ], {duration:200, easing:EASE_OUT});
+      }
+    }
   }
-  // Prev, Next and the outline move within the one detail history entry, so
-  // Back still closes the detail. A branch screen expands its branch first.
-  function switchDetail(node) {
+  // Prev, Next and the rotary wheel move within the one detail history entry.
+  function switchDetail(node, {fromWheel = false} = {}) {
     if (!dialog.open || detail.node?.id === node.id) return;
-    // A branch opened from the detail collapses back to the view the detail covered.
+    const prevIdx = sequence.findIndex(entry => entry.node.id === detail.node?.id);
+    const nextIdx = sequence.findIndex(entry => entry.node.id === node.id);
+    const direction = nextIdx > prevIdx ? 1 : nextIdx < prevIdx ? -1 : 0;
     const branch = (data.branches || []).find(branch => !expanded.has(branch.id) && branch.nodes.some(item => item.id === node.id));
     if (branch) returnViews.set(branch.id, {...detail.view, fitting});
     const target = resolveNode(node.id);
-    // Closing still returns focus to the screenshot that opened the detail.
     detail.trigger = triggerFor({id:detail.origin});
-    showDetail(target, detail.trigger);
+    showDetail(target, detail.trigger, {fromWheel, direction});
     const state = history.state?.journeyPage === page ? {...history.state, journeyDetail:target.id} : history.state;
     history.replaceState(state, '', detailURL(target.id));
   }
@@ -753,7 +1099,6 @@
   // ---------------------------------------------------------------------------
   // Graph Rendering, Notes & History-Owned Links
   // ---------------------------------------------------------------------------
-  // Round the authored route without moving its ports or introducing an auto-router.
   function connectorPath(points) {
     let path = `M ${points[0].join(' ')}`;
     for (let i = 1; i < points.length - 1; i++) {
@@ -772,17 +1117,23 @@
     imageBindings.length = 0;
     canvas.replaceChildren();
     canvas.style.width = `${view.width}px`; canvas.style.height = `${view.height}px`;
+    const newNodeIDs = freshlyExpandedBranch ? new Set(freshlyExpandedBranch.nodes.map(n => n.id)) : null;
+    const newEdges = freshlyExpandedBranch ? new Set(freshlyExpandedBranch.edges) : null;
     const edges = svg('svg', {class:'connections', viewBox:`0 0 ${view.width} ${view.height}`, 'aria-hidden':'true'},
       svg('defs', {}, ...['neutral', 'error'].map(tone =>
         svg('marker', {id:`arrow-${tone}`, viewBox:'0 0 8 8', refX:6, refY:4, markerWidth:8.8, markerHeight:8.8, markerUnits:'userSpaceOnUse', orient:'auto'},
           svg('path', {class:`arrow-head ${tone}`, d:'M 2 0 L 6 4 L 2 8'})))));
     const labels = [];
+    const animateEdgeEls = [];
     for (const edge of view.edges) {
       const tone = edge.tone === 'error' ? 'error' : 'neutral';
-      edges.append(svg('path', {class:`connection ${tone}`, d:connectorPath(edge.points), 'marker-end':`url(#arrow-${tone})`}));
+      const pathEl = svg('path', {class:`connection ${tone}`, d:connectorPath(edge.points), 'marker-end':`url(#arrow-${tone})`});
+      edges.append(pathEl);
+      if (newEdges?.has(edge)) animateEdgeEls.push(pathEl);
       if (edge.label) labels.push(make('span', {class:'edge-label', style:`left:${edge.labelAt[0]}px;top:${edge.labelAt[1]}px;`}, edge.label));
     }
     canvas.append(edges);
+    let staggerIndex = 0;
     for (const node of view.nodes) {
       const wrapper = make('article', {class:`journey-node${data.graph.nodes.includes(node) ? '' : ' branch-node'}`, id:`node-${node.id}`, 'data-node':node.id, tabindex:'-1', style:`left:${node.x}px;top:${node.y}px;width:${node.width || 160}px;`});
       if (node.kind === 'screen') {
@@ -824,28 +1175,50 @@
       const outgoing = view.edges.filter(edge => edge.from === node.id);
       if (outgoing.length) wrapper.append(make('p', {class:'sr-only'}, outgoing.map(edge => `${edge.label || 'Continue'} → ${view.nodes.find(target => target.id === edge.to).title}`).join('; ')));
       canvas.append(wrapper);
+      // Staggered spring reveal for newly expanded branch cards.
+      if (newNodeIDs?.has(node.id) && !reducedMotion.matches) {
+        wrapper.animate([
+          {opacity:0, transform:'translate3d(0, 12px, 0) scale(0.97)'},
+          {opacity:1, transform:'translate3d(0, 0, 0) scale(1)'},
+        ], {duration:320, delay:Math.min(staggerIndex++ * 36, 220), easing:SPRING_SNAPPY, fill:'backwards'});
+      }
     }
     canvas.append(...labels);
+    if (animateEdgeEls.length && !reducedMotion.matches) {
+      for (const pathEl of animateEdgeEls) {
+        const len = pathEl.getTotalLength?.() || 0;
+        if (len > 0) {
+          pathEl.animate([
+            {strokeDasharray:`${len}`, strokeDashoffset:`${len}`, opacity:0.35},
+            {strokeDasharray:`${len}`, strokeDashoffset:'0', opacity:1},
+          ], {duration:360, easing:EASE_OUT});
+        }
+      }
+    }
     commitCamera(true);
     announcement.textContent = `${data.title}, complete user journey, ${view.nodes.filter(node => node.kind === 'screen').length} screen states`;
   }
-  // A note's command copies in one click; where the clipboard is unavailable the
-  // text is selected instead so the reader can copy it themselves.
+  // A note's command copies in one click with a subtle blur-masked label swap.
   function noteSnippet(block) {
     const code = make('code', {}, block.text);
     const status = make('span', {class:'note-copy-label'}, 'Copy');
+    const swapLabel = text => {
+      if (reducedMotion.matches) { status.textContent = text; return; }
+      status.classList.add('is-swapping');
+      status.textContent = text;
+      requestAnimationFrame(() => status.classList.remove('is-swapping'));
+    };
     const copy = make('button', {class:'control note-copy', type:'button', 'aria-label':`Copy ${block.label || 'command'}`, onClick:async () => {
       clearTimeout(copy.timer);
-      try { await navigator.clipboard.writeText(block.text); status.textContent = 'Copied'; }
-      catch { getSelection().selectAllChildren(code); status.textContent = 'Selected'; }
-      announcement.textContent = `${status.textContent} ${block.label || 'command'}`;
-      copy.timer = setTimeout(() => { status.textContent = 'Copy'; }, 1600);
+      let label;
+      try { await navigator.clipboard.writeText(block.text); label = 'Copied'; }
+      catch { getSelection().selectAllChildren(code); label = 'Selected'; }
+      swapLabel(label);
+      announcement.textContent = `${label} ${block.label || 'command'}`;
+      copy.timer = setTimeout(() => swapLabel('Copy'), 1600);
     }}, status);
     return make('figure', {class:'note-snippet'}, make('figcaption', {}, make('span', {}, block.label || ''), copy), make('pre', {}, code));
   }
-  // External links open in a new tab. `?node=` and `?detail=` links stay in this
-  // document: the URL owns location and detail, so they go through the same owners
-  // as browser navigation instead of reloading the page. Anything else renders inert.
   function noteLink({label, href}) {
     if (/^https:\/\/\S+$/.test(href)) return make('a', {class:'note-link', href, target:'_blank', rel:'noopener noreferrer'}, label);
     const local = /^\?(node|detail)=([A-Za-z][A-Za-z0-9_-]*)$/.exec(href);
@@ -856,39 +1229,31 @@
       event.preventDefault();
       if (local[1] === 'node') { followNode(local[2]); return; }
       const node = resolveNode(local[2]);
-      // Expanding a branch re-renders the note; then focus returns to the screenshot instead.
       if (node?.kind === 'screen') openScreen(node, link.isConnected ? link : triggerFor(node));
     });
     return link;
   }
-  // A followed `?node=` link is one history entry. The entry it leaves keeps the
-  // reader's view, so Back returns there instead of refitting the canvas.
   function followNode(id) {
-    if (!dialog.open) finishDetail();
+    if (!dialog.open) finishDetail({animate:false});
     if (awaitingPop) { queuedOpen = () => followNode(id); return; }
     const leaving = new URLSearchParams(location.search).get('node') !== id;
-    // Save the view before a branch opens for the target and re-renders the canvas.
     if (leaving) saveView();
     const node = resolveNode(id);
     if (!node) return;
     if (leaving) {
       const url = new URL(location.href);
       url.search = new URLSearchParams({node:id}).toString();
-      // If the browser refuses the entry (history call limits), still move.
       try { history.pushState(null, '', url); locatedID = id; } catch {}
     }
     locateNode(node, {animate:true});
     document.getElementById(`node-${node.id}`)?.focus({preventScroll:true});
   }
-  // Saves are skipped when nothing moved; a refused write (browsers limit
-  // history calls) is dropped rather than thrown to the caller.
   function saveView() {
     const saved = history.state?.journeyView;
     const x = Math.round(cam.x * 100) / 100, y = Math.round(cam.y * 100) / 100;
     if (saved && saved.scale === cam.scale && saved.x === x && saved.y === y && saved.fitting === fitting) return;
     try { history.replaceState({...history.state, journeyView:{scale:cam.scale, x, y, fitting}}, ''); } catch {}
   }
-  // URL ids may be aliases or live in a collapsed branch, which opens on demand.
   function resolveNode(id) {
     const targetID = data.nodeAliases?.[id] || id;
     if (!targetID) return null;
@@ -896,29 +1261,23 @@
     if (branch && !expanded.has(branch.id)) { expanded.add(branch.id); rebuildView(); render(); }
     return view.nodes.find(item => item.id === targetID) || null;
   }
-  // A linked node is fitted to the available window; without one, start at 100% from the top-left corner.
   function locateNode(node, {animate = false} = {}) {
     if (!node) { fitting = false; flyTo(0, 0, 1, {animate}); return; }
     const element = document.getElementById(`node-${node.id}`);
     focusBounds({x:node.x, y:node.y, width:element.offsetWidth, height:element.offsetHeight}, {animate});
   }
-  // The URL owns the located node (`?node=`) and the enlarged screenshot
-  // (`?detail=`). The view is relocated only when `node` changes, so opening or
-  // leaving a detail through history never refits the canvas.
   let locatedID;
   function applyLocation(initial = false) {
-    if (!dialog.open) finishDetail();
+    if (!dialog.open) finishDetail({animate:false});
     const params = new URLSearchParams(location.search);
     const nodeID = params.get('node');
     const detailNode = resolveNode(params.get('detail'));
     const target = detailNode?.kind === 'screen' ? detailNode : null;
     const relocate = initial || nodeID !== locatedID;
-    // A detail left for another location must not put back the view it covered.
-    if (!target) closeDetail({restore:!relocate});
+    if (!target) closeDetail({restore:!relocate, animate:!relocate});
     if (relocate) {
       locatedID = nodeID;
       const saved = !initial && history.state?.journeyView;
-      // A fitted view comes back fitted (centred, following the window); any other view as it was.
       if (saved) {
         fitting = !!saved.fitting;
         if (fitting) fitCanvas({animate:true});
@@ -926,9 +1285,8 @@
       } else locateNode(nodeID ? resolveNode(nodeID) : target, {animate:!initial});
     }
     if (!target) {
-      // Drop an id that names no screenshot so it cannot linger in the URL.
       if (params.has('detail')) history.replaceState(history.state, '', detailURL(null));
-    } else if (detail.node?.id !== target.id) showDetail(target, triggerFor(target));
+    } else if (detail.node?.id !== target.id) showDetail(target, triggerFor(target), {animate:!initial});
   }
 
   // ---------------------------------------------------------------------------
@@ -973,10 +1331,8 @@
   function computeReleaseVelocity(now) {
     if (samples.length < 3) return [0, 0];
     const newest = samples[samples.length - 1];
-    // Pause before lifting -> zero accidental drift.
     if (now - newest.t > 85) return [0, 0];
     const totalDt = newest.t - samples[0].t;
-    // Require sustained motion (>= 1 frame at 60Hz) to launch an inertial fling.
     if (totalDt < 16) return [0, 0];
     let vx = 0, vy = 0, hasInit = false;
     for (let i = 1; i < samples.length; i++) {
@@ -1052,6 +1408,7 @@
 
   viewport.addEventListener('pointerdown', event => {
     if (dialog.open) return;
+    clearFlipGhost();
     const caughtGlide = motion?.mode === 'inertia' && (motion.traveled || 0) > 8 && Math.hypot(motion.vx, motion.vy) > 0.15;
     stopMotion();
     syncViewportMetrics();
@@ -1063,10 +1420,8 @@
     if (isMouse && event.button !== 0 && event.button !== 1) return;
     const control = event.target.closest('button, a, input, select, textarea, summary');
     if (!forcePan && control && !control.matches('.screen-button')) {
-      // Allow a second touch finger to promote an existing touch into pinch.
       if (event.pointerType !== 'touch' || pointers.size === 0) return;
     }
-    // A note's text stays selectable on normal drag; Space/middle-mouse/pinch still pan over it.
     if (!forcePan && event.target.closest('.note-node')) {
       if (event.pointerType !== 'touch' || pointers.size === 0) return;
     }
@@ -1088,7 +1443,6 @@
 
   viewport.addEventListener('pointermove', event => {
     if (!pointers.has(event.pointerId)) return;
-    // The release happened where this page could not see it.
     if (event.pointerType === 'mouse' && drag && !(event.buttons & drag.buttonMask)) {
       cancelGesture();
       return;
@@ -1144,7 +1498,6 @@
     releasePointer(event.pointerId);
     pointers.delete(event.pointerId);
 
-    // Seamless 2->1 finger handoff with zero position jump.
     if (wasPinch && pointers.size === 1) {
       pinch = null;
       const [[remId, rem]] = [...pointers.entries()];
@@ -1176,14 +1529,12 @@
   });
   window.addEventListener('pagehide', cancelGesture);
 
-  // A drag that ends on a screenshot must not also enlarge it.
   viewport.addEventListener('click', event => {
     if (!suppressPanClick || event.detail === 0) return;
     suppressPanClick = false;
     event.preventDefault(); event.stopPropagation();
   }, true);
 
-  // Double-click empty canvas: toggle between focused zoom-in and Fit to screen.
   viewport.addEventListener('dblclick', event => {
     if (dialog.open) return;
     if (event.target.closest('button, a, input, select, textarea, summary, .journey-node')) return;
@@ -1203,13 +1554,26 @@
   });
 
   // ---------------------------------------------------------------------------
-  // Keyboard Spatial Navigation & Spacebar Hand Tool
+  // Keyboard Spatial Navigation, Detail Wheel Stepping & Spacebar Hand Tool
   // ---------------------------------------------------------------------------
   const isEditableTarget = target => Boolean(target?.closest?.('input, textarea, select, [contenteditable]'));
   const isActivatableControl = target => Boolean(target?.closest?.('button, a, summary, input, textarea, select'));
 
   window.addEventListener('keydown', event => {
-    if (dialog.open || isEditableTarget(event.target)) return;
+    if (isEditableTarget(event.target)) return;
+    // Arrow keys spin smoothly through the focus wheel while the detail is open.
+    if (dialog.open) {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      if (detailZoom > 1) return;
+      const idx = sequence.findIndex(entry => entry.node.id === detail.node?.id);
+      if (idx < 0) return;
+      if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
+        if (sequence[idx - 1]) { event.preventDefault(); switchDetail(sequence[idx - 1].node); }
+      } else if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
+        if (sequence[idx + 1]) { event.preventDefault(); switchDetail(sequence[idx + 1].node); }
+      }
+      return;
+    }
     if (event.code === 'Space' && !event.ctrlKey && !event.metaKey && !event.altKey) {
       if (isActivatableControl(event.target)) return;
       event.preventDefault();
@@ -1255,11 +1619,11 @@
     if (mod || event.altKey) return;
     if (event.target !== viewport && event.target !== document.body && !viewport.contains(event.target)) return;
     if (isActivatableControl(event.target)) return;
-    const step = event.shiftKey ? 320 : 120;
-    if (event.key === 'ArrowLeft') { event.preventDefault(); springPanBy(step, 0); }
-    else if (event.key === 'ArrowRight') { event.preventDefault(); springPanBy(-step, 0); }
-    else if (event.key === 'ArrowUp') { event.preventDefault(); springPanBy(0, step); }
-    else if (event.key === 'ArrowDown') { event.preventDefault(); springPanBy(0, -step); }
+    const stepSize = event.shiftKey ? 320 : 120;
+    if (event.key === 'ArrowLeft') { event.preventDefault(); springPanBy(stepSize, 0); }
+    else if (event.key === 'ArrowRight') { event.preventDefault(); springPanBy(-stepSize, 0); }
+    else if (event.key === 'ArrowUp') { event.preventDefault(); springPanBy(0, stepSize); }
+    else if (event.key === 'ArrowDown') { event.preventDefault(); springPanBy(0, -stepSize); }
   });
 
   window.addEventListener('keyup', event => {
@@ -1288,6 +1652,11 @@
     fullImage.removeAttribute('style');
   }
   function zoomDetail(next, clientX, clientY) {
+    // Cancel any open FLIP animation immediately so pinch starts cleanly at 1:1.
+    if (detailFlipActive) {
+      for (const anim of imageFrame.getAnimations()) anim.cancel();
+      detailFlipActive = false;
+    }
     const zoom = clamp(next, 1, 4);
     const before = fullImage.getBoundingClientRect();
     if (!before.width || !before.height) return;
@@ -1330,7 +1699,7 @@
   imageFrame.addEventListener('lostpointercapture', cancelDetailPan);
 
   // ---------------------------------------------------------------------------
-  // Intelligent Wheel, Trackpad Pan & Pinch-Zoom Engine
+  // Intelligent Wheel, Trackpad Pan, Detail Rotary Scrub & Pinch-Zoom Engine
   // ---------------------------------------------------------------------------
   function normalizeWheelDelta(event) {
     let dx = event.deltaX, dy = event.deltaY;
@@ -1342,7 +1711,6 @@
   function zoomTarget(factor, clientX, clientY, {smooth = false} = {}) {
     const target = dialog.open ? imageFrame : viewport;
     const rect = target.getBoundingClientRect();
-    // iOS gesture events carry no pointer position; zoom around the centre.
     const x = Number.isFinite(clientX) ? clientX : rect.left + rect.width / 2;
     const y = Number.isFinite(clientY) ? clientY : rect.top + rect.height / 2;
     if (dialog.open) { zoomDetail(detailZoom * factor, x, y); return; }
@@ -1355,9 +1723,6 @@
   }
 
   let gesture = null;
-  // The canvas owns pinch and Ctrl/Command + wheel zoom across the whole page.
-  // Left to the browser over the header or the open detail, they magnify the
-  // page itself, which then stays zoomed and hides the canvas controls.
   window.addEventListener('wheel', event => {
     if (event.ctrlKey || event.metaKey) {
       event.preventDefault();
@@ -1368,8 +1733,17 @@
       zoomTarget(factor, event.clientX, event.clientY, {smooth:discrete});
       return;
     }
+    // While detail is open, scrolling over the left outline (or empty backdrop when not zoomed) spins the focus wheel.
+    if (dialog.open) {
+      const overWheel = outline.contains(event.target) || (detailZoom <= 1 && !imageFrame.contains(event.target));
+      if (!overWheel) return;
+      event.preventDefault();
+      const [, dy] = normalizeWheelDelta(event);
+      scrubWheelBy(dy / 46);
+      return;
+    }
     // Two-finger trackpad scroll / mouse wheel over the canvas pans infinitely.
-    if (dialog.open || !viewport.contains(event.target)) return;
+    if (!viewport.contains(event.target)) return;
     event.preventDefault();
     syncViewportMetrics();
     stopMotion();

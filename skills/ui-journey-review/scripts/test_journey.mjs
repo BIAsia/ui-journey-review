@@ -589,6 +589,7 @@ describe('journey viewer interactions', {skip}, () => {
     const pressed = () => page.evaluate(`[document.documentElement.dataset.theme, ...[...document.querySelectorAll('.theme-option')].map(button => button.getAttribute('aria-pressed'))].join(' ')`);
     assert.equal(await pressed(), 'light true false');
     await page.click(await page.center('.journey-header .theme-option:last-child'));
+    await page.waitFor(`document.documentElement.dataset.theme === 'dark'`, 'dark theme transition');
     assert.equal(await pressed(), 'dark false true');
     const chip = '#node-zoomed .branch-trigger';
     await page.bringIntoView(chip);
@@ -775,6 +776,49 @@ describe('journey viewer interactions', {skip}, () => {
     await sleep(50);
     const scale = await page.evaluate(`Number(getComputedStyle(document.querySelector('dialog')).getPropertyValue('--detail-scale'))`);
     assert.equal(parseFloat((await shape('.dialog-image'))[0]).toFixed(1), (32 * scale * (smooth ? 1.25 : 1)).toFixed(1));
+  }));
+
+  test('scrubs through screens with the rotary focus wheel, morphs via FLIP, and unifies detail bar buttons', () => withPage('/', {width:1200, height:800}, async page => {
+    // Opening from a canvas card launches a WAAPI FLIP animation on .dialog-image.
+    await page.click(await page.center('#node-overview img'));
+    assert.equal(await page.dialogOpen(), true);
+    const hasOpenAnim = await page.evaluate(`document.querySelector('.dialog-image').getAnimations().length > 0`);
+    assert.equal(hasOpenAnim, true, 'detail open plays shared-element FLIP animation');
+    // Unified bottom bar button geometry: ghost Prev/Next match branch chip radius and height.
+    const btnGeom = await page.evaluate(`(() => {
+      const step = getComputedStyle(document.querySelector('.detail-step'));
+      const chip = getComputedStyle(document.querySelector('#node-zoomed .branch-trigger'));
+      return {
+        stepRadius: step.borderTopLeftRadius,
+        chipRadius: chip.borderTopLeftRadius,
+        stepHeight: document.querySelector('.detail-step').getBoundingClientRect().height,
+      };
+    })()`);
+    assert.equal(btnGeom.stepRadius, btnGeom.chipRadius, 'ghost button radius matches chip radius');
+    assert.equal(Math.round(btnGeom.stepHeight), 36, 'detail step keeps 36px row height');
+    // Left outline renders as a 3D rotary wheel centred on the active item.
+    const wheelTransforms = await page.evaluate(`[...document.querySelectorAll('.outline-entry')].map(el => ({
+      transform: el.style.transform,
+      opacity: Number(el.style.opacity),
+    }))`);
+    assert.match(wheelTransforms[0].transform, /rotateX\(0(\.00)?deg\)/);
+    assert.equal(wheelTransforms[0].opacity, 1);
+    assert.match(wheelTransforms[1].transform, /rotateX\(-/);
+    assert.ok(wheelTransforms[1].opacity < 1);
+    // Wheel-scrolling over the left outline rapidly scrubs to the next screen.
+    const wheelCenter = await page.center('.detail-outline');
+    await page.wheelPan(wheelCenter, 0, 56);
+    await page.waitFor(`location.search === '?detail=zoomed'`, 'wheel scroll to switch screen');
+    await sleep(180);
+    // ArrowDown steps further to the branch screen; ArrowUp returns.
+    await page.key('ArrowDown', 'ArrowDown', 40);
+    await page.waitFor(`location.search === '?detail=fit-result'`, 'ArrowDown to advance');
+    await page.key('ArrowUp', 'ArrowUp', 38);
+    await page.waitFor(`location.search === '?detail=zoomed'`, 'ArrowUp to step back');
+    // Closing spawns a transient reverse-FLIP ghost that cleans itself up automatically.
+    await page.key('Escape', 'Escape', 27);
+    await page.waitFor(`!document.querySelector('dialog').open && location.search === ''`);
+    await page.waitFor(`!document.querySelector('.flip-ghost') && !document.querySelector('.flip-veil')`, 'reverse-FLIP ghost cleanup');
   }));
 
   test('zooms around the canvas centre for gestures without a pointer position', () => withPage('/', async page => {
