@@ -1,4 +1,4 @@
-name: Validate skill and viewer
+name: Validate package, skill, and viewer
 on: [push, pull_request]
 permissions:
   contents: read
@@ -10,12 +10,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Verify portable exports and invalid-input rejection
-        working-directory: skills/ui-journey-review/scripts
-        run: python3 -m unittest -v test_build.py
-      - name: Build both examples
+      - name: Verify runtime files are in sync
+        run: node scripts/sync-runtime.mjs --check
+      - name: Run Python exporter tests
+        run: npm run test:python
+      - name: Run Node builder, layout, CLI, and export tests
+        run: npm run test:node
+      - name: Build examples and intro site with CLI
         run: |
-          python3 skills/ui-journey-review/scripts/build.py skills/ui-journey-review/assets/examples/flow-outline/journey.json --output dist/outline
-          python3 skills/ui-journey-review/scripts/build.py skills/ui-journey-review/assets/examples/viewer-walkthrough/journey.json --output dist/walkthrough
-      - name: Exercise viewer interactions in headless Chrome
-        run: node --test skills/ui-journey-review/scripts/test_journey.mjs
+          node src/cli.js build skills/ui-journey-review/assets/examples/flow-outline/journey.json --output dist/outline
+          node src/cli.js build skills/ui-journey-review/assets/examples/viewer-walkthrough/journey.json --output dist/walkthrough
+          node src/cli.js build site/journey.json --output dist/site
+      - name: Exercise standalone and embedded Web Component viewers in headless Chrome
+        run: npm run test:browser
+      - name: Verify npm package tarball contents
+        run: npm pack --dry-run

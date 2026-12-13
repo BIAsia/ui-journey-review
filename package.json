@@ -1,0 +1,73 @@
+{
+  "name": "ui-journey-review",
+  "version": "0.1.0",
+  "description": "Review AI-built user flows as an interactive pan-and-zoom canvas — zero-dependency CLI, Node/TS API, Web Component, and Agent Skill.",
+  "type": "module",
+  "license": "MIT",
+  "author": "BIAsia",
+  "homepage": "https://github.com/BIAsia/ui-journey-review#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BIAsia/ui-journey-review.git"
+  },
+  "bugs": {
+    "url": "https://github.com/BIAsia/ui-journey-review/issues"
+  },
+  "keywords": [
+    "ui-review",
+    "user-journey",
+    "design-review",
+    "canvas",
+    "web-component",
+    "screenshots",
+    "ai-agent",
+    "agent-skill",
+    "playwright",
+    "visual-testing"
+  ],
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "bin": {
+    "ui-journey-review": "./src/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./viewer": {
+      "types": "./src/viewer/index.d.ts",
+      "default": "./src/viewer/index.js"
+    },
+    "./viewer.css": "./src/viewer/viewer.css",
+    "./mona-sans.woff2": "./skills/ui-journey-review/scripts/mona-sans.woff2",
+    "./schema.json": "./src/schema.json",
+    "./package.json": "./package.json"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "files": [
+    "src",
+    "skills/ui-journey-review/SKILL.md",
+    "skills/ui-journey-review/agents",
+    "skills/ui-journey-review/references",
+    "skills/ui-journey-review/scripts/build.py",
+    "skills/ui-journey-review/scripts/journey.js",
+    "skills/ui-journey-review/scripts/journey.css",
+    "skills/ui-journey-review/scripts/mona-sans.woff2",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "sync": "node scripts/sync-runtime.mjs",
+    "test:node": "node --test test/builder.test.mjs test/layout.test.mjs test/cli.test.mjs",
+    "test:browser": "node --test skills/ui-journey-review/scripts/test_journey.mjs test/viewer-embed.test.mjs",
+    "test:python": "python3 -m unittest discover -s skills/ui-journey-review/scripts -p 'test_*.py' -v",
+    "test": "npm run test:python && npm run test:node && npm run test:browser",
+    "build:site": "node src/cli.js build site/journey.json --output dist/site",
+    "pack:check": "npm pack --dry-run"
+  },
+  "dependencies": {}
+}

@@ -1,24 +1,136 @@
 # UI Journey Review
 
-**Ask your coding agent to show what it built as a user flow.**
+**Show what you or your coding agent built as an interactive user flow.**
 
-Screenshots, actions, decisions, errors, and retries—connected on one canvas. A familiar design-review format for reviewing AI-built interfaces.
-
-This repository contains an English agent skill and a portable static viewer. The skill guides the agent through tracing the actual flow, collecting evidence, and presenting the result for human review.
+Screenshots, actions, decisions, errors, and collapsible branches—connected on one GPU-accelerated pan-and-zoom canvas. Zero runtime dependencies, self-hosted Mona Sans (SIL OFL-1.1), pure achromatic Light/Dark design system, and dual distribution as both an **npm package** (CLI, Node/TS API, Shadow DOM Web Component) and an **Agent Skill**.
 
 ![Viewer walkthrough using real captures of the bundled viewer](docs/preview.png)
 
 ## Install
 
-With the Skills CLI (Node.js 22.20+):
+### As an npm package / CLI (Node.js 22+, zero dependencies)
+
+```sh
+npm install ui-journey-review
+# or run directly without installing:
+npx ui-journey-review --help
+```
+
+### As an Agent Skill
 
 ```sh
 npx skills add BIAsia/ui-journey-review --skill ui-journey-review
 ```
 
-Or clone this repository and copy `skills/ui-journey-review` into your agent's skill directory. Keep its `scripts`, `references`, `assets`, and `agents` folders together. The workflow requires file/shell access and a browser or simulator capture tool; it does not depend on a particular browser automation provider.
+Or copy `skills/ui-journey-review` into your agent's skill directory (keep `scripts`, `references`, `assets`, and `agents` together).
 
-## Use
+---
+
+## CLI
+
+```sh
+# Scaffold a starter journey.json with $schema autocomplete
+npx ui-journey-review init my-review
+
+# Validate graph, assets, Light/Dark pairs, provenance, and SHA-256 checksums
+npx ui-journey-review validate site/journey.json
+
+# Build a portable static review site (zero backend, zero external requests)
+npx ui-journey-review build site/journey.json --output dist/site
+
+# Build and serve locally in one step
+npx ui-journey-review preview site/journey.json
+```
+
+---
+
+## Programmatic Node / TypeScript API
+
+Use `defineJourney`, `layoutJourney`, `validateJourney`, and `buildJourney` from Playwright, E2E scripts, or CI pipelines—no manual coordinate math, image dimension parsing, or SHA-256 hashing required:
+
+```ts
+import { buildJourney, defineJourney, layoutJourney } from 'ui-journey-review';
+
+const spec = defineJourney({
+  id: 'checkout-flow',
+  title: 'Checkout Flow Review',
+  subtitle: 'Light & Dark captures from Playwright',
+  screens: {
+    cart: {
+      title: 'Cart',
+      platform: 'desktop-web',
+      variants: {
+        light: { src: 'assets/cart-light.png' },
+        dark: { src: 'assets/cart-dark.png' },
+      },
+    },
+    confirm: {
+      title: 'Order confirmed',
+      platform: 'desktop-web',
+      variants: {
+        light: { src: 'assets/confirm-light.png' },
+        dark: { src: 'assets/confirm-dark.png' },
+      },
+    },
+  },
+  nodes: [
+    { id: 'cart', kind: 'screen', screen: 'cart', title: 'Review cart', nextLabel: 'Pay' },
+    { id: 'confirm', kind: 'screen', screen: 'confirm', title: 'Confirmed' },
+  ],
+});
+
+const journey = await layoutJourney(spec, {
+  baseDir: './review',
+  defaultProvenance: {
+    sourceRevision: process.env.GITHUB_SHA ?? 'local',
+    device: 'Chromium 1280x820',
+    runtime: 'Playwright',
+    locale: 'en',
+    captureDate: new Date().toISOString(),
+    fixture: false,
+  },
+});
+
+await buildJourney({ input: journey, baseDir: './review', output: './dist/review' });
+```
+
+---
+
+## Embeddable Web Component (`<ui-journey-review>`)
+
+Embed the interactive canvas directly inside React 19, Vue, Svelte, Astro, Storybook, or plain HTML. Styles are 100% isolated inside Shadow DOM, and host URL/history stays untouched unless `sync-url` is explicitly enabled:
+
+```html
+<script type="module">
+  import 'ui-journey-review/viewer';
+  import fontUrl from 'ui-journey-review/mona-sans.woff2?url';
+
+  const el = document.querySelector('ui-journey-review');
+  el.setAttribute('font-url', fontUrl);
+  el.data = journeyJson;
+
+  el.addEventListener('journey-screen-select', (e) => console.log(e.detail.node));
+  el.addEventListener('journey-theme-change', (e) => console.log(e.detail.theme));
+</script>
+
+<ui-journey-review theme="light" style="display:block; height:720px;"></ui-journey-review>
+```
+
+Or mount imperatively with `mountJourney(container, data, options)` from `ui-journey-review/viewer` (returns `{ destroy, setTheme, getTheme, fit, focusNode, openDetail, closeDetail, expandBranch, collapseBranch }`).
+
+### Package Subpath Exports
+
+| Import | Purpose |
+| --- | --- |
+| `ui-journey-review` | `buildJourney`, `validateJourney`, `layoutJourney`, `defineJourney`, `inspectImage` |
+| `ui-journey-review/viewer` | `<ui-journey-review>` (`UIJourneyReviewElement`), `mountJourney`, `registerJourneyElement`, `VIEWER_CSS` |
+| `ui-journey-review/viewer.css` | Standalone stylesheet for custom light-DOM setups |
+| `ui-journey-review/mona-sans.woff2` | Bundled GitHub Mona Sans variable font (SIL OFL-1.1) |
+| `ui-journey-review/schema.json` | JSON Schema (Draft 2020-12) for editor & agent validation |
+
+---
+
+## Agent Skill Usage
 
 ```text
 Use $ui-journey-review to show the feature you just built as a user flow.
@@ -26,61 +138,26 @@ Include the entry point, real screenshots, branches, errors, and retries.
 Keep the review read-only and identify anything you could not verify.
 ```
 
-Other useful requests:
+The Python fallback exporter (`skills/ui-journey-review/scripts/build.py`) remains bundled inside the skill for Python-only environments and shares the exact same viewer runtime and validation contract.
 
-- “Map onboarding for new and returning users. Show where the paths differ.”
-- “Show the before and after for this change, including failure and recovery.”
-- “Make this feature easier to review: what does the user see, do, and reach next?”
+## Live Intro Site
 
-The result is a local static site plus one evidence index with capture provenance and verification limits. Publishing that output is a separate action.
-
-## Try the viewer
-
-Requires **Python 3.10+** and a modern browser. No package installation, application backend, remote font request, or API key is needed; Mona Sans (SIL OFL-1.1) is bundled directly inside the static export.
-
-From the repository root:
+The project's [intro site](site/README.md) is a live 44-screen (88 Light/Dark Retina capture) cross-platform review built from real native iOS (`Offloop.app` on iPhone 17 Pro, iOS 27.0) and in-product macOS Electron Local Agent flows—with 7 collapsible branches, error states, confirmation modals, and dual themes on one canvas:
 
 ```sh
-python3 skills/ui-journey-review/scripts/build.py \
-  skills/ui-journey-review/assets/examples/viewer-walkthrough/journey.json \
-  --output dist/viewer-walkthrough
-python3 -m http.server 43192 --bind localhost --directory dist/viewer-walkthrough
+npx ui-journey-review preview site/journey.json
 ```
 
-Open [localhost:43192](http://localhost:43192). Choose a different free port if necessary.
+## Development & Verification
 
-The walkthrough uses real browser captures of the viewer itself. It demonstrates screenshot enlargement, theme pairs, and an optional branch without including private product data. A second example, `assets/examples/flow-outline/journey.json`, is an explicitly illustrative diagram with no product screenshots.
-
-The project's [intro site](site/README.md) is a live 44-screen (88 Light/Dark capture) cross-platform review built the same way from real native iOS (`Offloop.app` on iPhone 17 Pro, iOS 27.0) and in-product macOS Electron Local Agent flows — with 7 collapsible branches, error states, confirmation modals, and dual themes on one canvas. Build it with `python3 skills/ui-journey-review/scripts/build.py site/journey.json --output dist/site`.
-
-### Run the checks
-
-Use Python for the exporter and Node.js 22+ with Chrome or Chromium for the viewer (set `CHROME_PATH` if Chrome is not found). Neither needs package installation:
+Requires **Node.js 22+**, **Python 3.10+**, and Chrome/Chromium (set `CHROME_PATH` if needed). Zero `npm install` required:
 
 ```sh
-(cd skills/ui-journey-review/scripts && python3 -m unittest test_build.py)
-node --test skills/ui-journey-review/scripts/test_journey.mjs
+npm run sync          # Sync src/viewer -> styles.js & skills/ui-journey-review/scripts/
+npm test              # Runs Python (14), Node (builder/layout/CLI/exports), and Chrome (standalone + Shadow DOM) suites
+npm run pack:check    # Preview published tarball contents and size
 ```
-
-The viewer suite drives real input in headless Chrome: panning from screenshots, returning from a detail by every path, pinch zoom, deep links, and history edge cases.
-
-## What's included
-
-- A focused [SKILL.md](skills/ui-journey-review/SKILL.md) for evidence-based user-flow reviews.
-- A pan-and-zoom canvas with zoom and fit controls, light/dark mode, screenshot dialogs that browser Back can close, deep links, optional branches, and note nodes for explanations and copyable commands.
-- A standard-library Python exporter that validates graph references, local asset paths, theme pairs, checksums, and required provenance.
-- [Capture guidance](skills/ui-journey-review/references/capture-and-review.md) and a [data-format guide](skills/ui-journey-review/references/journey-format.md), which also documents how the viewer owns its state.
-
-The renderer is adapted from an existing product-review workflow. Product-specific paths, accounts, screenshots, and release procedures are excluded.
-
-## What counts as evidence
-
-Use real product captures or clearly labeled fixtures rendering real components. A diagram, mocked screenshot, valid JSON file, or passing export does not prove a product flow works. Still images do not prove timing or motion. The agent must open and inspect the result and identify missing coverage.
-
-The bundled format currently requires light/dark pairs for screen nodes. For a single-theme product or missing captures, record the gap instead of manufacturing a second theme. A schematic flow is useful for planning but is not screenshot verification.
-
-Only build trusted local journey files into a dedicated directory. Before sharing an export, inspect its complete contents and all image pixels for private data. Old output files are not automatically removed; use a fresh export directory for publication.
 
 ## License
 
-[MIT](LICENSE).
+[MIT](LICENSE). Bundled Mona Sans font is licensed under SIL OFL-1.1.

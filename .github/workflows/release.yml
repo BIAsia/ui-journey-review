@@ -1,0 +1,32 @@
+name: Release to npm
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    name: Validate and publish to npm via OIDC Trusted Publishing
+    runs-on: ubuntu-latest
+    environment: publish
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: 'https://registry.npmjs.org'
+      - name: Verify runtime sync and test suites
+        run: |
+          node scripts/sync-runtime.mjs --check
+          npm test
+      - name: Verify tag matches package.json version
+        run: |
+          TAG_VER="${GITHUB_REF_NAME#v}"
+          PKG_VER="$(node -p "require('./package.json').version")"
+          test "$TAG_VER" = "$PKG_VER" || (echo "Tag v$TAG_VER != package.json $PKG_VER" && exit 1)
+      - name: Publish with OIDC provenance
+        run: npm publish --access public
