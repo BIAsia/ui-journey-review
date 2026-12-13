@@ -51,7 +51,7 @@ Open [localhost:43192](http://localhost:43192). Choose a different free port if 
 
 The walkthrough uses real browser captures of the viewer itself. It demonstrates screenshot enlargement, theme pairs, and an optional branch without including private product data. A second example, `assets/examples/flow-outline/journey.json`, is an explicitly illustrative diagram with no product screenshots.
 
-The project's [intro site](site/README.md) is a larger journey built the same way: what the library does, how it works, how to use it, and every state the viewer can show. Build it with `python3 skills/ui-journey-review/scripts/build.py site/journey.json --output dist/site`.
+The project's [intro site](site/README.md) is a live cross-platform journey built the same way with real captures from Offloop iOS and macOS Electron — showing mobile and desktop cards, light and dark themes, decision gates, error loops, and collapsible branches on one canvas. Build it with `python3 skills/ui-journey-review/scripts/build.py site/journey.json --output dist/site`.
 
 ### Run the checks
 

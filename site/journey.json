@@ -2,765 +2,927 @@
   "schemaVersion": 2,
   "id": "ui-journey-review",
   "title": "UI Journey Review",
-  "subtitle": "Stop reviewing AI diffs. Review the real flow.",
+  "subtitle": "Real product flows, not AI diffs · Offloop iOS & macOS",
   "install": "npx skills add BIAsia/ui-journey-review",
   "repo": "https://github.com/BIAsia/ui-journey-review",
   "platform": "desktop-web",
   "screens": {
-    "canvas-fit": {
-      "title": "Walkthrough at its opening view (100%, top-left)",
-      "platform": "desktop-web",
-      "variants": {
-        "light": {
-          "src": "assets/canvas-fit-light.png",
-          "width": 1200,
-          "height": 760,
-          "sha256": "2ac5ec46198d45cad294c7df2c0ad9e95040a6fe476464961e4ca703fbd91e73",
-          "provenance": {
-            "sourceRevision": "sha256:ae74d3cc369ae49098e2bc5e2634380511c3d97e311d66689b2d9d5da1110e8c",
-            "device": "Desktop browser, 1200 x 760 CSS pixels",
-            "runtime": "Chrome/158.0.8127.109",
-            "locale": "en",
-            "captureDate": "2026-12-13T11:16:25+08:00",
-            "fixture": true,
-            "theme": "light",
-            "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
-          }
-        },
-        "dark": {
-          "src": "assets/canvas-fit-dark.png",
-          "width": 1200,
-          "height": 760,
-          "sha256": "40a53902f8d1cd2b5c57d316b9fd231885897322758bcca905288375cd2b7ad8",
-          "provenance": {
-            "sourceRevision": "sha256:ae74d3cc369ae49098e2bc5e2634380511c3d97e311d66689b2d9d5da1110e8c",
-            "device": "Desktop browser, 1200 x 760 CSS pixels",
-            "runtime": "Chrome/158.0.8127.109",
-            "locale": "en",
-            "captureDate": "2026-12-13T11:16:25+08:00",
-            "fixture": true,
-            "theme": "dark",
-            "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
-          }
-        }
-      }
-    },
-    "detail-actions": {
-      "title": "Screenshot detail with a branch action",
-      "platform": "desktop-web",
-      "variants": {
-        "light": {
-          "src": "assets/detail-actions-light.png",
-          "width": 1200,
-          "height": 760,
-          "sha256": "5b21f5b8f0b5b70734175390b48e7e7e8281e6dd582eaa414680b641dd9e47bc",
-          "provenance": {
-            "sourceRevision": "sha256:ae74d3cc369ae49098e2bc5e2634380511c3d97e311d66689b2d9d5da1110e8c",
-            "device": "Desktop browser, 1200 x 760 CSS pixels",
-            "runtime": "Chrome/158.0.8127.109",
-            "locale": "en",
-            "captureDate": "2026-12-13T11:16:26+08:00",
-            "fixture": true,
-            "theme": "light",
-            "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
-          }
-        },
-        "dark": {
-          "src": "assets/detail-actions-dark.png",
-          "width": 1200,
-          "height": 760,
-          "sha256": "1a9f830e7954b071964d2e6c10780c1d05383e285d444115d4de2c33a8af9b60",
-          "provenance": {
-            "sourceRevision": "sha256:ae74d3cc369ae49098e2bc5e2634380511c3d97e311d66689b2d9d5da1110e8c",
-            "device": "Desktop browser, 1200 x 760 CSS pixels",
-            "runtime": "Chrome/158.0.8127.109",
-            "locale": "en",
-            "captureDate": "2026-12-13T11:16:28+08:00",
-            "fixture": true,
-            "theme": "dark",
-            "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
-          }
-        }
-      }
-    },
-    "detail-first": {
-      "title": "Screenshot detail at the first screen",
-      "platform": "desktop-web",
-      "variants": {
-        "light": {
-          "src": "assets/detail-first-light.png",
-          "width": 1200,
-          "height": 760,
-          "sha256": "b298b0492397b5546bffd57781ff06754d858d49c87613838ef53e28bdb9fd12",
-          "provenance": {
-            "sourceRevision": "sha256:ae74d3cc369ae49098e2bc5e2634380511c3d97e311d66689b2d9d5da1110e8c",
-            "device": "Desktop browser, 1200 x 760 CSS pixels",
-            "runtime": "Chrome/158.0.8127.109",
-            "locale": "en",
-            "captureDate": "2026-12-13T11:16:29+08:00",
-            "fixture": true,
-            "theme": "light",
-            "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
-          }
-        },
-        "dark": {
-          "src": "assets/detail-first-dark.png",
-          "width": 1200,
-          "height": 760,
-          "sha256": "d65898d4d5a9ed65ad58c2cdac4bd580d40012e69ddfab6d13ae1378b0b6ce26",
-          "provenance": {
-            "sourceRevision": "sha256:ae74d3cc369ae49098e2bc5e2634380511c3d97e311d66689b2d9d5da1110e8c",
-            "device": "Desktop browser, 1200 x 760 CSS pixels",
-            "runtime": "Chrome/158.0.8127.109",
-            "locale": "en",
-            "captureDate": "2026-12-13T11:16:30+08:00",
-            "fixture": true,
-            "theme": "dark",
-            "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
-          }
-        }
-      }
-    },
-    "detail-last": {
-      "title": "Screenshot detail at the last screen",
-      "platform": "desktop-web",
-      "variants": {
-        "light": {
-          "src": "assets/detail-last-light.png",
-          "width": 1200,
-          "height": 760,
-          "sha256": "feedbc6b8b0b1a6667dd8163a0e1ebccb913426d41154e53d16a050ab30626fc",
-          "provenance": {
-            "sourceRevision": "sha256:ae74d3cc369ae49098e2bc5e2634380511c3d97e311d66689b2d9d5da1110e8c",
-            "device": "Desktop browser, 1200 x 760 CSS pixels",
-            "runtime": "Chrome/158.0.8127.109",
-            "locale": "en",
-            "captureDate": "2026-12-13T11:16:31+08:00",
-            "fixture": true,
-            "theme": "light",
-            "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
-          }
-        },
-        "dark": {
-          "src": "assets/detail-last-dark.png",
-          "width": 1200,
-          "height": 760,
-          "sha256": "120e1efe3748f0d9b297762fd64631e099839d517d7d6ee39f40f2bdbecfa57b",
-          "provenance": {
-            "sourceRevision": "sha256:ae74d3cc369ae49098e2bc5e2634380511c3d97e311d66689b2d9d5da1110e8c",
-            "device": "Desktop browser, 1200 x 760 CSS pixels",
-            "runtime": "Chrome/158.0.8127.109",
-            "locale": "en",
-            "captureDate": "2026-12-13T11:16:33+08:00",
-            "fixture": true,
-            "theme": "dark",
-            "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
-          }
-        }
-      }
-    },
-    "narrow-detail": {
-      "title": "Screenshot detail in a narrow window",
+    "ios-welcome": {
+      "title": "Welcome to Offloop (empty entry)",
       "platform": "mobile",
       "variants": {
         "light": {
-          "src": "assets/narrow-detail-light.png",
+          "src": "assets/ios-welcome-light.png",
           "width": 780,
           "height": 1688,
-          "sha256": "18aabb277119c6e22514224f51a26341270980677aeefcaee3a4e4837a9250e8",
+          "sha256": "74d141748547a01120604cbf43d2b19ccc6d6c582c061f2919720adecee1b45b",
           "provenance": {
-            "sourceRevision": "sha256:ae74d3cc369ae49098e2bc5e2634380511c3d97e311d66689b2d9d5da1110e8c",
-            "device": "Narrow browser window, 390 x 844 CSS pixels at 2x",
-            "runtime": "Chrome/158.0.8127.109",
+            "sourceRevision": "offloop-case-study-2026-12",
+            "device": "iPhone viewport, 390 x 844 CSS pixels at 2x",
+            "runtime": "Chrome (headless) via DevTools protocol",
             "locale": "en",
-            "captureDate": "2026-12-13T11:16:34+08:00",
+            "captureDate": "2026-12-13T10:51:00+08:00",
             "fixture": true,
             "theme": "light",
-            "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
+            "capture": "Real Offloop iOS onboarding entry screen with synthetic fixture inputs"
           }
         },
         "dark": {
-          "src": "assets/narrow-detail-dark.png",
+          "src": "assets/ios-welcome-dark.png",
           "width": 780,
           "height": 1688,
-          "sha256": "d8db137b3bbde637a372147d08d6c88547cf25245c0c77c263afadfbad236cd1",
+          "sha256": "089eedfb6ea66afa7bca0cae296122b2e68c251f0c5fe9e72aaf047e38f6888f",
           "provenance": {
-            "sourceRevision": "sha256:ae74d3cc369ae49098e2bc5e2634380511c3d97e311d66689b2d9d5da1110e8c",
-            "device": "Narrow browser window, 390 x 844 CSS pixels at 2x",
-            "runtime": "Chrome/158.0.8127.109",
+            "sourceRevision": "offloop-case-study-2026-12",
+            "device": "iPhone viewport, 390 x 844 CSS pixels at 2x",
+            "runtime": "Chrome (headless) via DevTools protocol",
             "locale": "en",
-            "captureDate": "2026-12-13T11:16:35+08:00",
+            "captureDate": "2026-12-13T10:51:00+08:00",
             "fixture": true,
             "theme": "dark",
-            "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
+            "capture": "Real Offloop iOS onboarding entry screen with synthetic fixture inputs"
           }
         }
       }
     },
-    "outline-fit": {
-      "title": "Illustrative outline: decision, text nodes and a failure edge",
-      "platform": "desktop-web",
-      "variants": {
-        "light": {
-          "src": "assets/outline-fit-light.png",
-          "width": 1200,
-          "height": 760,
-          "sha256": "325a6ee49fd7c2a4a97f03484a318aa23fd3cf69154b521ae9c51262d2422708",
-          "provenance": {
-            "sourceRevision": "sha256:ae74d3cc369ae49098e2bc5e2634380511c3d97e311d66689b2d9d5da1110e8c",
-            "device": "Desktop browser, 1200 x 760 CSS pixels",
-            "runtime": "Chrome/158.0.8127.109",
-            "locale": "en",
-            "captureDate": "2026-12-13T11:16:36+08:00",
-            "fixture": true,
-            "theme": "light",
-            "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
-          }
-        },
-        "dark": {
-          "src": "assets/outline-fit-dark.png",
-          "width": 1200,
-          "height": 760,
-          "sha256": "5a7e88f6b0be7a5ea21e77b5809d0584551f86ba3135e7653b3b250aa8c1a255",
-          "provenance": {
-            "sourceRevision": "sha256:ae74d3cc369ae49098e2bc5e2634380511c3d97e311d66689b2d9d5da1110e8c",
-            "device": "Desktop browser, 1200 x 760 CSS pixels",
-            "runtime": "Chrome/158.0.8127.109",
-            "locale": "en",
-            "captureDate": "2026-12-13T11:16:36+08:00",
-            "fixture": true,
-            "theme": "dark",
-            "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
-          }
-        }
-      }
-    },
-    "branch-expanded": {
-      "title": "Optional branch expanded in a canvas frame",
-      "platform": "desktop-web",
-      "variants": {
-        "light": {
-          "src": "assets/branch-expanded-light.png",
-          "width": 1200,
-          "height": 760,
-          "sha256": "d3a707002972520da2f6fe80bfbe5c53069df0488cbaf95c5f739f5949debb51",
-          "provenance": {
-            "sourceRevision": "sha256:ae74d3cc369ae49098e2bc5e2634380511c3d97e311d66689b2d9d5da1110e8c",
-            "device": "Desktop browser, 1200 x 760 CSS pixels",
-            "runtime": "Chrome/158.0.8127.109",
-            "locale": "en",
-            "captureDate": "2026-12-13T11:16:38+08:00",
-            "fixture": true,
-            "theme": "light",
-            "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
-          }
-        },
-        "dark": {
-          "src": "assets/branch-expanded-dark.png",
-          "width": 1200,
-          "height": 760,
-          "sha256": "faa67fe7dfc98fe7429572a81f9ada2a9c281a0371042f285aeb86949429d44b",
-          "provenance": {
-            "sourceRevision": "sha256:ae74d3cc369ae49098e2bc5e2634380511c3d97e311d66689b2d9d5da1110e8c",
-            "device": "Desktop browser, 1200 x 760 CSS pixels",
-            "runtime": "Chrome/158.0.8127.109",
-            "locale": "en",
-            "captureDate": "2026-12-13T11:16:39+08:00",
-            "fixture": true,
-            "theme": "dark",
-            "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
-          }
-        }
-      }
-    },
-    "screen-hover": {
-      "title": "Pointer over a screenshot",
-      "platform": "desktop-web",
-      "variants": {
-        "light": {
-          "src": "assets/screen-hover-light.png",
-          "width": 1200,
-          "height": 760,
-          "sha256": "15a40736f7b315cfc364a1086b241106835a9a037d3d9468a23fa499f54bce5d",
-          "provenance": {
-            "sourceRevision": "sha256:ae74d3cc369ae49098e2bc5e2634380511c3d97e311d66689b2d9d5da1110e8c",
-            "device": "Desktop browser, 1200 x 760 CSS pixels",
-            "runtime": "Chrome/158.0.8127.109",
-            "locale": "en",
-            "captureDate": "2026-12-13T11:16:40+08:00",
-            "fixture": true,
-            "theme": "light",
-            "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
-          }
-        },
-        "dark": {
-          "src": "assets/screen-hover-dark.png",
-          "width": 1200,
-          "height": 760,
-          "sha256": "b91d57723c301c0abf70bf0d0cf58bd4599f1812d70798a265612f2fb53193c4",
-          "provenance": {
-            "sourceRevision": "sha256:ae74d3cc369ae49098e2bc5e2634380511c3d97e311d66689b2d9d5da1110e8c",
-            "device": "Desktop browser, 1200 x 760 CSS pixels",
-            "runtime": "Chrome/158.0.8127.109",
-            "locale": "en",
-            "captureDate": "2026-12-13T11:16:41+08:00",
-            "fixture": true,
-            "theme": "dark",
-            "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
-          }
-        }
-      }
-    },
-    "screen-failed": {
-      "title": "Screenshot that failed to load",
-      "platform": "desktop-web",
-      "variants": {
-        "light": {
-          "src": "assets/screen-failed-light.png",
-          "width": 1200,
-          "height": 760,
-          "sha256": "595ba247d2652363cc11cf6cf71f3fcd3038f2823e088b1ca10934c94d78a4e6",
-          "provenance": {
-            "sourceRevision": "sha256:ae74d3cc369ae49098e2bc5e2634380511c3d97e311d66689b2d9d5da1110e8c",
-            "device": "Desktop browser, 1200 x 760 CSS pixels",
-            "runtime": "Chrome/158.0.8127.109",
-            "locale": "en",
-            "captureDate": "2026-12-13T11:16:41+08:00",
-            "fixture": true,
-            "theme": "light",
-            "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
-          }
-        },
-        "dark": {
-          "src": "assets/screen-failed-dark.png",
-          "width": 1200,
-          "height": 760,
-          "sha256": "65b53aa278f45262f3b836d322762824132f22c67ea7aac434d3fec4e126004d",
-          "provenance": {
-            "sourceRevision": "sha256:ae74d3cc369ae49098e2bc5e2634380511c3d97e311d66689b2d9d5da1110e8c",
-            "device": "Desktop browser, 1200 x 760 CSS pixels",
-            "runtime": "Chrome/158.0.8127.109",
-            "locale": "en",
-            "captureDate": "2026-12-13T11:16:42+08:00",
-            "fixture": true,
-            "theme": "dark",
-            "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
-          }
-        }
-      }
-    },
-    "hotspot-hover": {
-      "title": "Pointer over a screenshot hotspot",
-      "platform": "desktop-web",
-      "variants": {
-        "light": {
-          "src": "assets/hotspot-hover-light.png",
-          "width": 1200,
-          "height": 760,
-          "sha256": "9f78486b6ca47ac618f971d4532e19c6d3bb43232ee12b8f06ed10de0d2cdda2",
-          "provenance": {
-            "sourceRevision": "sha256:ae74d3cc369ae49098e2bc5e2634380511c3d97e311d66689b2d9d5da1110e8c",
-            "device": "Desktop browser, 1200 x 760 CSS pixels",
-            "runtime": "Chrome/158.0.8127.109",
-            "locale": "en",
-            "captureDate": "2026-12-13T11:16:43+08:00",
-            "fixture": true,
-            "theme": "light",
-            "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
-          }
-        },
-        "dark": {
-          "src": "assets/hotspot-hover-dark.png",
-          "width": 1200,
-          "height": 760,
-          "sha256": "4a29834ea79fccd2742ca102be37eea488877e8a19b119e75c35cd13b843c68b",
-          "provenance": {
-            "sourceRevision": "sha256:ae74d3cc369ae49098e2bc5e2634380511c3d97e311d66689b2d9d5da1110e8c",
-            "device": "Desktop browser, 1200 x 760 CSS pixels",
-            "runtime": "Chrome/158.0.8127.109",
-            "locale": "en",
-            "captureDate": "2026-12-13T11:16:44+08:00",
-            "fixture": true,
-            "theme": "dark",
-            "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
-          }
-        }
-      }
-    },
-    "zoom-min": {
-      "title": "Zoomed out to the 5% limit",
-      "platform": "desktop-web",
-      "variants": {
-        "light": {
-          "src": "assets/zoom-min-light.png",
-          "width": 1200,
-          "height": 760,
-          "sha256": "42709feb261884258b0d96b923d7a3a50e704cb3c40091c86755b9f45aadc530",
-          "provenance": {
-            "sourceRevision": "sha256:ae74d3cc369ae49098e2bc5e2634380511c3d97e311d66689b2d9d5da1110e8c",
-            "device": "Desktop browser, 1200 x 760 CSS pixels",
-            "runtime": "Chrome/158.0.8127.109",
-            "locale": "en",
-            "captureDate": "2026-12-13T11:16:45+08:00",
-            "fixture": true,
-            "theme": "light",
-            "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
-          }
-        },
-        "dark": {
-          "src": "assets/zoom-min-dark.png",
-          "width": 1200,
-          "height": 760,
-          "sha256": "35e0c8c1b389ff5938a7fea0f34c79ccefadffaa2cdb18adfa9db6a10261f742",
-          "provenance": {
-            "sourceRevision": "sha256:ae74d3cc369ae49098e2bc5e2634380511c3d97e311d66689b2d9d5da1110e8c",
-            "device": "Desktop browser, 1200 x 760 CSS pixels",
-            "runtime": "Chrome/158.0.8127.109",
-            "locale": "en",
-            "captureDate": "2026-12-13T11:16:46+08:00",
-            "fixture": true,
-            "theme": "dark",
-            "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
-          }
-        }
-      }
-    },
-    "zoom-max": {
-      "title": "Zoomed in to the 400% limit",
-      "platform": "desktop-web",
-      "variants": {
-        "light": {
-          "src": "assets/zoom-max-light.png",
-          "width": 1200,
-          "height": 760,
-          "sha256": "f666f72e71209d952fa40b5cc1da606ea7141ea748fa7249d1ec626c930f9682",
-          "provenance": {
-            "sourceRevision": "sha256:ae74d3cc369ae49098e2bc5e2634380511c3d97e311d66689b2d9d5da1110e8c",
-            "device": "Desktop browser, 1200 x 760 CSS pixels",
-            "runtime": "Chrome/158.0.8127.109",
-            "locale": "en",
-            "captureDate": "2026-12-13T11:16:47+08:00",
-            "fixture": true,
-            "theme": "light",
-            "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
-          }
-        },
-        "dark": {
-          "src": "assets/zoom-max-dark.png",
-          "width": 1200,
-          "height": 760,
-          "sha256": "eb5fad7e870d93d554c9cf66a15259b440578281696f35dad4a55ca57d6ddbb5",
-          "provenance": {
-            "sourceRevision": "sha256:ae74d3cc369ae49098e2bc5e2634380511c3d97e311d66689b2d9d5da1110e8c",
-            "device": "Desktop browser, 1200 x 760 CSS pixels",
-            "runtime": "Chrome/158.0.8127.109",
-            "locale": "en",
-            "captureDate": "2026-12-13T11:16:49+08:00",
-            "fixture": true,
-            "theme": "dark",
-            "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
-          }
-        }
-      }
-    },
-    "narrow-branch": {
-      "title": "Expanded branch frame in a narrow window",
+    "ios-email": {
+      "title": "Welcome to Offloop (email entered)",
       "platform": "mobile",
       "variants": {
         "light": {
-          "src": "assets/narrow-branch-light.png",
+          "src": "assets/ios-email-ready-light.png",
           "width": 780,
           "height": 1688,
-          "sha256": "79547218b31d282848567a80d3070a1ee168ace77463d6213e74298ca46cd799",
+          "sha256": "fd9b14686ddfccdb27057b9796d15069905ff2facb054bc631e9ef60e956e743",
           "provenance": {
-            "sourceRevision": "sha256:ae74d3cc369ae49098e2bc5e2634380511c3d97e311d66689b2d9d5da1110e8c",
-            "device": "Narrow browser window, 390 x 844 CSS pixels at 2x",
-            "runtime": "Chrome/158.0.8127.109",
+            "sourceRevision": "offloop-case-study-2026-12",
+            "device": "iPhone viewport, 390 x 844 CSS pixels at 2x",
+            "runtime": "Chrome (headless) via DevTools protocol",
             "locale": "en",
-            "captureDate": "2026-12-13T11:16:50+08:00",
+            "captureDate": "2026-12-13T10:51:00+08:00",
             "fixture": true,
             "theme": "light",
-            "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
+            "capture": "Real Offloop iOS onboarding screen with synthetic email entered"
           }
         },
         "dark": {
-          "src": "assets/narrow-branch-dark.png",
+          "src": "assets/ios-email-ready-dark.png",
           "width": 780,
           "height": 1688,
-          "sha256": "b47ef35a8bc04cdeb18a3565518fb8de320540606ab5b79162c772b79d433c92",
+          "sha256": "dc4aa8dd6a386133020d479680fb7628d75815c8a9a38ae164419b6df99704c9",
           "provenance": {
-            "sourceRevision": "sha256:ae74d3cc369ae49098e2bc5e2634380511c3d97e311d66689b2d9d5da1110e8c",
-            "device": "Narrow browser window, 390 x 844 CSS pixels at 2x",
-            "runtime": "Chrome/158.0.8127.109",
+            "sourceRevision": "offloop-case-study-2026-12",
+            "device": "iPhone viewport, 390 x 844 CSS pixels at 2x",
+            "runtime": "Chrome (headless) via DevTools protocol",
             "locale": "en",
-            "captureDate": "2026-12-13T11:16:51+08:00",
+            "captureDate": "2026-12-13T10:51:00+08:00",
             "fixture": true,
             "theme": "dark",
-            "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
+            "capture": "Real Offloop iOS onboarding screen with synthetic email entered"
           }
         }
       }
     },
-    "narrow-node": {
-      "title": "Deep link ?node= in a narrow window",
+    "ios-invite-empty": {
+      "title": "Enter invite code (empty)",
       "platform": "mobile",
       "variants": {
         "light": {
-          "src": "assets/narrow-node-light.png",
+          "src": "assets/ios-invite-empty-light.png",
           "width": 780,
           "height": 1688,
-          "sha256": "5f458767780608313b7844cd49b252a54a89d9c6e45db1ce6a7dcaf9946830dd",
+          "sha256": "0cf0507d26fe055feca7bf6ffce3804f47000a4c65689d41b1e424e51103839f",
           "provenance": {
-            "sourceRevision": "sha256:ae74d3cc369ae49098e2bc5e2634380511c3d97e311d66689b2d9d5da1110e8c",
-            "device": "Narrow browser window, 390 x 844 CSS pixels at 2x",
-            "runtime": "Chrome/158.0.8127.109",
+            "sourceRevision": "offloop-case-study-2026-12",
+            "device": "iPhone viewport, 390 x 844 CSS pixels at 2x",
+            "runtime": "Chrome (headless) via DevTools protocol",
             "locale": "en",
-            "captureDate": "2026-12-13T11:16:52+08:00",
+            "captureDate": "2026-12-13T10:51:00+08:00",
             "fixture": true,
             "theme": "light",
-            "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
+            "capture": "Real Offloop iOS invite-code gate screen"
           }
         },
         "dark": {
-          "src": "assets/narrow-node-dark.png",
+          "src": "assets/ios-invite-empty-dark.png",
           "width": 780,
           "height": 1688,
-          "sha256": "ad7e396e582f42932a5cae8c315654554df39289cd064039687724dbd68bb52f",
+          "sha256": "df9f3949a9cf3e8b78b36257e431ba02b2aff38902cdb12e34c03fc3a8996e4b",
           "provenance": {
-            "sourceRevision": "sha256:ae74d3cc369ae49098e2bc5e2634380511c3d97e311d66689b2d9d5da1110e8c",
-            "device": "Narrow browser window, 390 x 844 CSS pixels at 2x",
-            "runtime": "Chrome/158.0.8127.109",
+            "sourceRevision": "offloop-case-study-2026-12",
+            "device": "iPhone viewport, 390 x 844 CSS pixels at 2x",
+            "runtime": "Chrome (headless) via DevTools protocol",
             "locale": "en",
-            "captureDate": "2026-12-13T11:16:52+08:00",
+            "captureDate": "2026-12-13T10:51:00+08:00",
             "fixture": true,
             "theme": "dark",
-            "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
+            "capture": "Real Offloop iOS invite-code gate screen"
           }
         }
       }
     },
-    "unavailable": {
-      "title": "Journey data that cannot be read",
-      "platform": "desktop-web",
+    "ios-invite-filled": {
+      "title": "Enter invite code (6 characters filled)",
+      "platform": "mobile",
       "variants": {
         "light": {
-          "src": "assets/unavailable-light.png",
-          "width": 1200,
-          "height": 760,
-          "sha256": "0e29dfd4483070776f40ed8e8bbd3fd5983789ef1f5f3a2107be13e404c86858",
+          "src": "assets/ios-invite-filled-light.png",
+          "width": 780,
+          "height": 1688,
+          "sha256": "e4ec55b028224362c58f878f8f40067405d74f0550ab7d44eeb9e4975f8b0e96",
           "provenance": {
-            "sourceRevision": "sha256:ae74d3cc369ae49098e2bc5e2634380511c3d97e311d66689b2d9d5da1110e8c",
-            "device": "Desktop browser, 1200 x 760 CSS pixels",
-            "runtime": "Chrome/158.0.8127.109",
+            "sourceRevision": "offloop-case-study-2026-12",
+            "device": "iPhone viewport, 390 x 844 CSS pixels at 2x",
+            "runtime": "Chrome (headless) via DevTools protocol",
             "locale": "en",
-            "captureDate": "2026-12-13T11:16:53+08:00",
+            "captureDate": "2026-12-13T10:51:00+08:00",
             "fixture": true,
             "theme": "light",
-            "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
+            "capture": "Real Offloop iOS invite-code gate with synthetic 6-character code"
           }
         },
         "dark": {
-          "src": "assets/unavailable-dark.png",
-          "width": 1200,
-          "height": 760,
-          "sha256": "0e29dfd4483070776f40ed8e8bbd3fd5983789ef1f5f3a2107be13e404c86858",
+          "src": "assets/ios-invite-filled-dark.png",
+          "width": 780,
+          "height": 1688,
+          "sha256": "ddcb463a36dcd17ce2e4fd4a9cc4a358298150bd1a491152a40d16ac528c074a",
           "provenance": {
-            "sourceRevision": "sha256:ae74d3cc369ae49098e2bc5e2634380511c3d97e311d66689b2d9d5da1110e8c",
-            "device": "Desktop browser, 1200 x 760 CSS pixels",
-            "runtime": "Chrome/158.0.8127.109",
+            "sourceRevision": "offloop-case-study-2026-12",
+            "device": "iPhone viewport, 390 x 844 CSS pixels at 2x",
+            "runtime": "Chrome (headless) via DevTools protocol",
             "locale": "en",
-            "captureDate": "2026-12-13T11:16:53+08:00",
+            "captureDate": "2026-12-13T10:51:00+08:00",
             "fixture": true,
             "theme": "dark",
-            "capture": "Actual viewer capture of a bundled example fixture; shows viewer behavior, not a product acceptance result"
+            "capture": "Real Offloop iOS invite-code gate with synthetic 6-character code"
+          }
+        }
+      }
+    },
+    "ios-expired": {
+      "title": "Verification link expired",
+      "platform": "mobile",
+      "variants": {
+        "light": {
+          "src": "assets/ios-verify-expired-light.png",
+          "width": 780,
+          "height": 1688,
+          "sha256": "40680b40f667e016e3d1ec71e91d23bdaf088fab8fed375e4016733ddf78d5fc",
+          "provenance": {
+            "sourceRevision": "offloop-case-study-2026-12",
+            "device": "iPhone viewport, 390 x 844 CSS pixels at 2x",
+            "runtime": "Chrome (headless) via DevTools protocol",
+            "locale": "en",
+            "captureDate": "2026-12-13T10:51:00+08:00",
+            "fixture": true,
+            "theme": "light",
+            "capture": "Real Offloop iOS expired verification-link recovery screen"
+          }
+        },
+        "dark": {
+          "src": "assets/ios-verify-expired-dark.png",
+          "width": 780,
+          "height": 1688,
+          "sha256": "dc8fb5c90533e9c615b2f0a08f1cd6102e083736e8118369bbc7c25add4231f6",
+          "provenance": {
+            "sourceRevision": "offloop-case-study-2026-12",
+            "device": "iPhone viewport, 390 x 844 CSS pixels at 2x",
+            "runtime": "Chrome (headless) via DevTools protocol",
+            "locale": "en",
+            "captureDate": "2026-12-13T10:51:00+08:00",
+            "fixture": true,
+            "theme": "dark",
+            "capture": "Real Offloop iOS expired verification-link recovery screen"
+          }
+        }
+      }
+    },
+    "ios-forgot": {
+      "title": "Reset your password",
+      "platform": "mobile",
+      "variants": {
+        "light": {
+          "src": "assets/ios-forgot-password-light.png",
+          "width": 780,
+          "height": 1688,
+          "sha256": "de6475585e20037339c54ccad3652811119677adbf98ab6f68ca4365df30cbe2",
+          "provenance": {
+            "sourceRevision": "offloop-case-study-2026-12",
+            "device": "iPhone viewport, 390 x 844 CSS pixels at 2x",
+            "runtime": "Chrome (headless) via DevTools protocol",
+            "locale": "en",
+            "captureDate": "2026-12-13T10:51:00+08:00",
+            "fixture": true,
+            "theme": "light",
+            "capture": "Real Offloop iOS password recovery screen"
+          }
+        },
+        "dark": {
+          "src": "assets/ios-forgot-password-dark.png",
+          "width": 780,
+          "height": 1688,
+          "sha256": "f37b62dfe39107dc4cf29b60b504d2e1eff48641a436aebb7e7be7a17da572b5",
+          "provenance": {
+            "sourceRevision": "offloop-case-study-2026-12",
+            "device": "iPhone viewport, 390 x 844 CSS pixels at 2x",
+            "runtime": "Chrome (headless) via DevTools protocol",
+            "locale": "en",
+            "captureDate": "2026-12-13T10:51:00+08:00",
+            "fixture": true,
+            "theme": "dark",
+            "capture": "Real Offloop iOS password recovery screen"
+          }
+        }
+      }
+    },
+    "ios-waitlist": {
+      "title": "Waitlist confirmation (#42)",
+      "platform": "mobile",
+      "variants": {
+        "light": {
+          "src": "assets/ios-waitlist-joined-light.png",
+          "width": 780,
+          "height": 1688,
+          "sha256": "56b8b41c3e1d8025c5209a49d7f4374cc4950251667a3ba30a9848d1c5dd1770",
+          "provenance": {
+            "sourceRevision": "offloop-case-study-2026-12",
+            "device": "iPhone viewport, 390 x 844 CSS pixels at 2x",
+            "runtime": "Chrome (headless) via DevTools protocol",
+            "locale": "en",
+            "captureDate": "2026-12-13T10:51:00+08:00",
+            "fixture": true,
+            "theme": "light",
+            "capture": "Real Offloop iOS waitlist confirmation screen with synthetic queue rank"
+          }
+        },
+        "dark": {
+          "src": "assets/ios-waitlist-joined-dark.png",
+          "width": 780,
+          "height": 1688,
+          "sha256": "5b09e966a9a3acec9d24e575eb23c0a0231308a5a5a703a233f814af835235bd",
+          "provenance": {
+            "sourceRevision": "offloop-case-study-2026-12",
+            "device": "iPhone viewport, 390 x 844 CSS pixels at 2x",
+            "runtime": "Chrome (headless) via DevTools protocol",
+            "locale": "en",
+            "captureDate": "2026-12-13T10:51:00+08:00",
+            "fixture": true,
+            "theme": "dark",
+            "capture": "Real Offloop iOS waitlist confirmation screen with synthetic queue rank"
+          }
+        }
+      }
+    },
+    "mac-device": {
+      "title": "Mac permissions & local execution",
+      "platform": "desktop-web",
+      "variants": {
+        "light": {
+          "src": "assets/mac-device-light.png",
+          "width": 1488,
+          "height": 866,
+          "sha256": "e26be4c13817100dc81a872eaa7bfa261470d186d12d307172de8d793eb2d091",
+          "provenance": {
+            "sourceRevision": "offloop-case-study-2026-12",
+            "device": "Desktop Electron window, 744 x 433 CSS pixels at 2x",
+            "runtime": "Chrome (headless) via DevTools protocol",
+            "locale": "en",
+            "captureDate": "2026-12-13T10:51:00+08:00",
+            "fixture": true,
+            "theme": "light",
+            "capture": "Real Offloop macOS Electron permissions onboarding screen"
+          }
+        },
+        "dark": {
+          "src": "assets/mac-device-dark.png",
+          "width": 1488,
+          "height": 866,
+          "sha256": "136e9ade246302f30c4be541e2667ef25d6928ea35a8f630f8bc06b181ea8d2d",
+          "provenance": {
+            "sourceRevision": "offloop-case-study-2026-12",
+            "device": "Desktop Electron window, 744 x 433 CSS pixels at 2x",
+            "runtime": "Chrome (headless) via DevTools protocol",
+            "locale": "en",
+            "captureDate": "2026-12-13T10:51:00+08:00",
+            "fixture": true,
+            "theme": "dark",
+            "capture": "Real Offloop macOS Electron permissions onboarding screen"
+          }
+        }
+      }
+    },
+    "mac-detect": {
+      "title": "Bring your local agents (entry)",
+      "platform": "desktop-web",
+      "variants": {
+        "light": {
+          "src": "assets/mac-detect-light.png",
+          "width": 1488,
+          "height": 866,
+          "sha256": "e2a9241de95178a85d3d0fdd9b83f5f3445a8b7c8bb4c5c10e6a9c42c15734ae",
+          "provenance": {
+            "sourceRevision": "offloop-case-study-2026-12",
+            "device": "Desktop Electron window, 744 x 433 CSS pixels at 2x",
+            "runtime": "Chrome (headless) via DevTools protocol",
+            "locale": "en",
+            "captureDate": "2026-12-13T10:51:00+08:00",
+            "fixture": true,
+            "theme": "light",
+            "capture": "Real Offloop macOS Electron local-agent detection entry screen"
+          }
+        },
+        "dark": {
+          "src": "assets/mac-detect-dark.png",
+          "width": 1488,
+          "height": 866,
+          "sha256": "be90b38af5caf59ae67484d8a16c7a29b2380e50eea3b46db5ce0a53ee968cf5",
+          "provenance": {
+            "sourceRevision": "offloop-case-study-2026-12",
+            "device": "Desktop Electron window, 744 x 433 CSS pixels at 2x",
+            "runtime": "Chrome (headless) via DevTools protocol",
+            "locale": "en",
+            "captureDate": "2026-12-13T10:51:00+08:00",
+            "fixture": true,
+            "theme": "dark",
+            "capture": "Real Offloop macOS Electron local-agent detection entry screen"
+          }
+        }
+      }
+    },
+    "mac-scanned": {
+      "title": "Local agents discovered (Claude Code + Codex)",
+      "platform": "desktop-web",
+      "variants": {
+        "light": {
+          "src": "assets/mac-scanned-light.png",
+          "width": 1488,
+          "height": 866,
+          "sha256": "12a44fbafb3ec07939cf2a2a27e39650c620d061924ecf6191cbc2bda1a540a2",
+          "provenance": {
+            "sourceRevision": "offloop-case-study-2026-12",
+            "device": "Desktop Electron window, 744 x 433 CSS pixels at 2x",
+            "runtime": "Chrome (headless) via DevTools protocol",
+            "locale": "en",
+            "captureDate": "2026-12-13T10:51:00+08:00",
+            "fixture": true,
+            "theme": "light",
+            "capture": "Real Offloop macOS Electron Relay discovery results showing Claude Code and Codex"
+          }
+        },
+        "dark": {
+          "src": "assets/mac-scanned-dark.png",
+          "width": 1488,
+          "height": 866,
+          "sha256": "abf2008f8da3e7f138ba1c0a2650dfa3c373cfe05d300bc815bb984278083fb3",
+          "provenance": {
+            "sourceRevision": "offloop-case-study-2026-12",
+            "device": "Desktop Electron window, 744 x 433 CSS pixels at 2x",
+            "runtime": "Chrome (headless) via DevTools protocol",
+            "locale": "en",
+            "captureDate": "2026-12-13T10:51:00+08:00",
+            "fixture": true,
+            "theme": "dark",
+            "capture": "Real Offloop macOS Electron Relay discovery results showing Claude Code and Codex"
+          }
+        }
+      }
+    },
+    "mac-claude": {
+      "title": "Register local agent (Claude Code)",
+      "platform": "desktop-web",
+      "variants": {
+        "light": {
+          "src": "assets/mac-register-claude-light.png",
+          "width": 800,
+          "height": 904,
+          "sha256": "51c7939d27c4954830b2dd74a1641ac6794109f05dc3cb6d06d5670d22a26a70",
+          "provenance": {
+            "sourceRevision": "offloop-case-study-2026-12",
+            "device": "Desktop Electron modal, 400 x 452 CSS pixels at 2x",
+            "runtime": "Chrome (headless) via DevTools protocol",
+            "locale": "en",
+            "captureDate": "2026-12-13T10:51:00+08:00",
+            "fixture": true,
+            "theme": "light",
+            "capture": "Real Offloop macOS Electron agent registration modal for Claude Code"
+          }
+        },
+        "dark": {
+          "src": "assets/mac-register-claude-dark.png",
+          "width": 800,
+          "height": 904,
+          "sha256": "9d8024c2cc0b7d8c726a05d6fc0c530ea16077747968b2c9ff9695a2a0475770",
+          "provenance": {
+            "sourceRevision": "offloop-case-study-2026-12",
+            "device": "Desktop Electron modal, 400 x 452 CSS pixels at 2x",
+            "runtime": "Chrome (headless) via DevTools protocol",
+            "locale": "en",
+            "captureDate": "2026-12-13T10:51:00+08:00",
+            "fixture": true,
+            "theme": "dark",
+            "capture": "Real Offloop macOS Electron agent registration modal for Claude Code"
+          }
+        }
+      }
+    },
+    "mac-invalid": {
+      "title": "Register local agent validation error",
+      "platform": "desktop-web",
+      "variants": {
+        "light": {
+          "src": "assets/mac-register-invalid-light.png",
+          "width": 800,
+          "height": 1016,
+          "sha256": "a6b14ee5bc39c7388bd90a73790808a74c5e8514b22275d9b1409ea1a4f7d040",
+          "provenance": {
+            "sourceRevision": "offloop-case-study-2026-12",
+            "device": "Desktop Electron modal, 400 x 508 CSS pixels at 2x",
+            "runtime": "Chrome (headless) via DevTools protocol",
+            "locale": "en",
+            "captureDate": "2026-12-13T10:51:00+08:00",
+            "fixture": true,
+            "theme": "light",
+            "capture": "Real Offloop macOS Electron agent registration modal showing inline handle validation error"
+          }
+        },
+        "dark": {
+          "src": "assets/mac-register-invalid-dark.png",
+          "width": 800,
+          "height": 1016,
+          "sha256": "d9b41ef76051898e03c28a9b056b0c4c5f04b97a4b4cb68b37934fe21d752609",
+          "provenance": {
+            "sourceRevision": "offloop-case-study-2026-12",
+            "device": "Desktop Electron modal, 400 x 508 CSS pixels at 2x",
+            "runtime": "Chrome (headless) via DevTools protocol",
+            "locale": "en",
+            "captureDate": "2026-12-13T10:51:00+08:00",
+            "fixture": true,
+            "theme": "dark",
+            "capture": "Real Offloop macOS Electron agent registration modal showing inline handle validation error"
+          }
+        }
+      }
+    },
+    "mac-codex": {
+      "title": "Register local agent (Codex, signed out)",
+      "platform": "desktop-web",
+      "variants": {
+        "light": {
+          "src": "assets/mac-register-codex-light.png",
+          "width": 800,
+          "height": 904,
+          "sha256": "3f0e99dd094f645e639c069a272d5bf34f3bfd4719018052e11fd79caffad091",
+          "provenance": {
+            "sourceRevision": "offloop-case-study-2026-12",
+            "device": "Desktop Electron modal, 400 x 452 CSS pixels at 2x",
+            "runtime": "Chrome (headless) via DevTools protocol",
+            "locale": "en",
+            "captureDate": "2026-12-13T10:51:00+08:00",
+            "fixture": true,
+            "theme": "light",
+            "capture": "Real Offloop macOS Electron agent registration modal for signed-out Codex"
+          }
+        },
+        "dark": {
+          "src": "assets/mac-register-codex-dark.png",
+          "width": 800,
+          "height": 904,
+          "sha256": "f2324b1eaaf65eabda0b139d6c035fadeb5acb2b11c48c46181602945583586e",
+          "provenance": {
+            "sourceRevision": "offloop-case-study-2026-12",
+            "device": "Desktop Electron modal, 400 x 452 CSS pixels at 2x",
+            "runtime": "Chrome (headless) via DevTools protocol",
+            "locale": "en",
+            "captureDate": "2026-12-13T10:51:00+08:00",
+            "fixture": true,
+            "theme": "dark",
+            "capture": "Real Offloop macOS Electron agent registration modal for signed-out Codex"
           }
         }
       }
     }
   },
   "graph": {
-    "width": 2740,
-    "height": 690,
+    "width": 4810,
+    "height": 1406,
     "nodes": [
       {
         "id": "start",
         "kind": "text",
-        "x": 80,
+        "x": 60,
         "y": 306,
-        "width": 240,
+        "width": 220,
         "title": "Your agent shipped UI",
         "state": "Diffs prove it compiles, not what users see"
       },
       {
-        "id": "verify",
+        "id": "ios-welcome",
+        "kind": "screen",
+        "screen": "ios-welcome",
+        "x": 410,
+        "y": 72,
+        "width": 200,
+        "title": "Welcome to Offloop",
+        "state": "iOS entry · Google or email"
+      },
+      {
+        "id": "ios-email",
+        "kind": "screen",
+        "screen": "ios-email",
+        "x": 730,
+        "y": 72,
+        "width": 200,
+        "title": "Email entered",
+        "state": "Continue enables with valid email"
+      },
+      {
+        "id": "ios-gate",
         "kind": "decision",
-        "x": 440,
+        "x": 1050,
         "y": 320,
         "width": 180,
-        "title": "Real captures,\nboth themes?"
+        "title": "Invite code\nrequired?"
       },
       {
-        "id": "rejected",
-        "kind": "text",
-        "x": 420,
-        "y": 506,
-        "width": 220,
-        "title": "Build stops",
-        "state": "Unverified claims never ship"
-      },
-      {
-        "id": "canvas",
+        "id": "ios-invite-empty",
         "kind": "screen",
-        "screen": "canvas-fit",
-        "x": 740,
-        "y": 150,
-        "width": 440,
-        "title": "One canvas, real pixels",
-        "state": "Drag, flick, pinch, or press ⌘K — you are inside it"
+        "screen": "ios-invite-empty",
+        "x": 1360,
+        "y": 72,
+        "width": 200,
+        "title": "Enter invite code",
+        "state": "6-character workspace invite"
       },
       {
-        "id": "detail",
+        "id": "ios-invite-filled",
         "kind": "screen",
-        "screen": "detail-actions",
-        "x": 1300,
-        "y": 150,
-        "width": 440,
-        "title": "Inspect full size",
-        "state": "Spin the wheel on the left, or swipe down to return"
+        "screen": "ios-invite-filled",
+        "x": 1690,
+        "y": 72,
+        "width": 200,
+        "title": "Code ready",
+        "state": "Six chars filled · Continue ready"
       },
       {
-        "id": "outline",
+        "id": "ios-expired",
         "kind": "screen",
-        "screen": "outline-fit",
-        "x": 1860,
-        "y": 150,
+        "screen": "ios-expired",
+        "x": 1040,
+        "y": 768,
+        "width": 200,
+        "title": "Link expired",
+        "state": "Offers Start again or Back to sign in"
+      },
+      {
+        "id": "mac-device",
+        "kind": "screen",
+        "screen": "mac-device",
+        "x": 2050,
+        "y": 161,
         "width": 440,
-        "title": "Every path, including failure",
-        "state": "Branches stay collapsed until you care"
+        "title": "Grant Mac permissions",
+        "state": "macOS Electron setup · permissions & local device"
+      },
+      {
+        "id": "mac-detect",
+        "kind": "screen",
+        "screen": "mac-detect",
+        "x": 2630,
+        "y": 161,
+        "width": 440,
+        "title": "Bring your local agents",
+        "state": "Ready to probe local Relay · Dark theme exposes a contrast bug"
+      },
+      {
+        "id": "mac-scanned",
+        "kind": "screen",
+        "screen": "mac-scanned",
+        "x": 3210,
+        "y": 161,
+        "width": 440,
+        "title": "Local agents discovered",
+        "state": "Claude Code & Codex · Dark theme exposes a real contrast bug"
+      },
+      {
+        "id": "mac-gate",
+        "kind": "decision",
+        "x": 3780,
+        "y": 320,
+        "width": 180,
+        "title": "Handle valid\non confirm?"
+      },
+      {
+        "id": "mac-claude",
+        "kind": "screen",
+        "screen": "mac-claude",
+        "x": 4090,
+        "y": 125,
+        "width": 290,
+        "title": "Confirm Claude Code",
+        "state": "Pre-filled name, @handle, and workspace"
+      },
+      {
+        "id": "mac-invalid",
+        "kind": "screen",
+        "screen": "mac-invalid",
+        "x": 4090,
+        "y": 660,
+        "width": 290,
+        "title": "Handle validation error",
+        "state": "Blocks submit inline until @handle matches [a-z0-9-]"
       },
       {
         "id": "exported",
         "kind": "text",
-        "x": 2420,
+        "x": 4510,
         "y": 306,
-        "width": 240,
+        "width": 220,
         "title": "One static folder",
-        "state": "Zero backend, zero packages, share anywhere"
+        "state": "Zero backend, zero remote requests, share anywhere"
       }
     ],
     "edges": [
       {
         "from": "start",
-        "to": "verify",
+        "to": "ios-welcome",
         "points": [
           [
-            332,
+            292,
             358
           ],
           [
-            428,
+            398,
             358
           ]
         ],
         "label": "$ui-journey-review",
         "labelAt": [
-          380,
+          345,
           336
         ]
       },
       {
-        "from": "verify",
-        "to": "rejected",
+        "from": "ios-welcome",
+        "to": "ios-email",
         "points": [
           [
-            530,
-            408
+            622,
+            358
           ],
           [
-            530,
-            494
+            718,
+            358
           ]
         ],
-        "label": "Mocked or missing",
+        "label": "Enter email",
         "labelAt": [
-          530,
-          451
+          670,
+          336
+        ]
+      },
+      {
+        "from": "ios-email",
+        "to": "ios-gate",
+        "points": [
+          [
+            942,
+            358
+          ],
+          [
+            1038,
+            358
+          ]
+        ],
+        "label": "Continue",
+        "labelAt": [
+          990,
+          336
+        ]
+      },
+      {
+        "from": "ios-gate",
+        "to": "ios-invite-empty",
+        "points": [
+          [
+            1242,
+            358
+          ],
+          [
+            1348,
+            358
+          ]
+        ],
+        "label": "Pending invite",
+        "labelAt": [
+          1295,
+          336
+        ]
+      },
+      {
+        "from": "ios-invite-empty",
+        "to": "ios-invite-filled",
+        "points": [
+          [
+            1572,
+            358
+          ],
+          [
+            1678,
+            358
+          ]
+        ],
+        "label": "Enter 6 chars",
+        "labelAt": [
+          1625,
+          336
+        ]
+      },
+      {
+        "from": "ios-email",
+        "to": "ios-expired",
+        "points": [
+          [
+            942,
+            480
+          ],
+          [
+            1140,
+            480
+          ],
+          [
+            1140,
+            756
+          ]
+        ],
+        "label": "Expired link",
+        "labelAt": [
+          1045,
+          458
         ],
         "tone": "error"
       },
       {
-        "from": "verify",
-        "to": "canvas",
+        "from": "ios-expired",
+        "to": "ios-email",
         "points": [
           [
-            632,
+            1028,
+            1020
+          ],
+          [
+            972,
+            1020
+          ],
+          [
+            972,
+            540
+          ],
+          [
+            942,
+            540
+          ]
+        ],
+        "label": "Start again",
+        "labelAt": [
+          972,
+          840
+        ]
+      },
+      {
+        "from": "ios-invite-filled",
+        "to": "mac-device",
+        "points": [
+          [
+            1902,
             358
           ],
           [
-            728,
+            2038,
             358
           ]
         ],
-        "label": "Verified",
+        "label": "Continue on Mac",
         "labelAt": [
-          680,
+          1970,
           336
         ]
       },
       {
-        "from": "canvas",
-        "to": "detail",
+        "from": "mac-device",
+        "to": "mac-detect",
         "points": [
           [
-            1192,
+            2502,
             358
           ],
           [
-            1288,
+            2618,
             358
           ]
         ],
-        "label": "Click any screen",
+        "label": "Next step",
         "labelAt": [
-          1240,
+          2560,
           336
         ]
       },
       {
-        "from": "detail",
-        "to": "outline",
+        "from": "mac-detect",
+        "to": "mac-scanned",
         "points": [
           [
-            1752,
+            3082,
             358
           ],
           [
-            1848,
+            3198,
             358
           ]
         ],
-        "label": "Branches & errors",
+        "label": "Detect local agents",
         "labelAt": [
-          1800,
+          3140,
           336
         ]
       },
       {
-        "from": "outline",
+        "from": "mac-scanned",
+        "to": "mac-gate",
+        "points": [
+          [
+            3662,
+            358
+          ],
+          [
+            3768,
+            358
+          ]
+        ],
+        "label": "Add to Offloop",
+        "labelAt": [
+          3715,
+          336
+        ]
+      },
+      {
+        "from": "mac-gate",
+        "to": "mac-claude",
+        "points": [
+          [
+            3972,
+            358
+          ],
+          [
+            4078,
+            358
+          ]
+        ],
+        "label": "Valid draft",
+        "labelAt": [
+          4025,
+          336
+        ]
+      },
+      {
+        "from": "mac-gate",
+        "to": "mac-invalid",
+        "points": [
+          [
+            3870,
+            408
+          ],
+          [
+            3870,
+            913
+          ],
+          [
+            4078,
+            913
+          ]
+        ],
+        "label": "Invalid @handle",
+        "labelAt": [
+          3974,
+          891
+        ],
+        "tone": "error"
+      },
+      {
+        "from": "mac-claude",
         "to": "exported",
         "points": [
           [
-            2312,
+            4392,
             358
           ],
           [
-            2408,
+            4498,
             358
           ]
         ],
         "label": "build.py",
         "labelAt": [
-          2360,
+          4445,
           336
         ]
       }
@@ -768,200 +930,111 @@
   },
   "branches": [
     {
-      "id": "canvas-states",
-      "from": "canvas",
-      "title": "Canvas states",
-      "action": "Explore canvas & failure states",
+      "id": "ios-recovery",
+      "from": "ios-welcome",
+      "title": "iOS · Recovery & waitlist",
+      "action": "Explore recovery & waitlist",
+      "bounds": {
+        "x": 370,
+        "y": 696,
+        "width": 550,
+        "height": 630
+      },
       "nodes": [
         {
-          "id": "st-hover",
+          "id": "ios-forgot",
           "kind": "screen",
-          "screen": "screen-hover",
-          "x": 740,
-          "y": 710,
-          "width": 440,
-          "title": "Pointer over a screenshot",
-          "state": "Frame lifts subtly; click morphs into detail"
+          "screen": "ios-forgot",
+          "x": 410,
+          "y": 768,
+          "width": 200,
+          "title": "Reset password",
+          "state": "Sends a reset link without exposing account status"
         },
         {
-          "id": "st-branch",
+          "id": "ios-waitlist",
           "kind": "screen",
-          "screen": "branch-expanded",
-          "x": 1260,
-          "y": 710,
-          "width": 440,
-          "title": "Branch expanded",
-          "state": "Opens in a canvas frame with inline Collapse"
-        },
-        {
-          "id": "st-hotspot",
-          "kind": "screen",
-          "screen": "hotspot-hover",
-          "x": 1780,
-          "y": 710,
-          "width": 440,
-          "title": "Hotspot on a screenshot",
-          "state": "Outlined on hover; expands its branch in place"
-        },
-        {
-          "id": "st-failed",
-          "kind": "screen",
-          "screen": "screen-failed",
-          "x": 740,
-          "y": 1184,
-          "width": 440,
-          "title": "Screenshot failed to load",
-          "state": "Click to retry in place without reloading"
-        },
-        {
-          "id": "st-zoom-min",
-          "kind": "screen",
-          "screen": "zoom-min",
-          "x": 1260,
-          "y": 1184,
-          "width": 440,
-          "title": "Zoomed out to 5%",
-          "state": "Zoom out disables cleanly at the floor"
-        },
-        {
-          "id": "st-zoom-max",
-          "kind": "screen",
-          "screen": "zoom-max",
-          "x": 1780,
-          "y": 1184,
-          "width": 440,
-          "title": "Zoomed in to 400%",
-          "state": "Inspect tiny UI details at 4× scale"
+          "screen": "ios-waitlist",
+          "x": 680,
+          "y": 768,
+          "width": 200,
+          "title": "Waitlist rank (#42)",
+          "state": "Shows queue position with inline Retry on failure"
         }
       ],
       "edges": [
         {
-          "from": "canvas",
-          "to": "st-hover",
+          "from": "ios-welcome",
+          "to": "ios-forgot",
           "points": [
             [
-              960,
-              554
+              510,
+              642
             ],
             [
-              960,
-              698
+              510,
+              756
             ]
           ],
-          "label": "Canvas states",
+          "label": "Forgot password",
           "labelAt": [
-            960,
-            600
+            510,
+            672
           ]
         }
-      ],
-      "bounds": {
-        "x": 700,
-        "y": 634,
-        "width": 1560,
-        "height": 954
-      }
+      ]
     },
     {
-      "id": "layout-states",
-      "from": "detail",
-      "title": "Detail & mobile states",
-      "action": "Explore detail & mobile",
+      "id": "mac-codex",
+      "from": "mac-scanned",
+      "title": "Electron · Signed-out agent",
+      "action": "Explore Codex registration",
+      "bounds": {
+        "x": 3245,
+        "y": 608,
+        "width": 370,
+        "height": 528
+      },
       "nodes": [
         {
-          "id": "st-detail-first",
+          "id": "mac-codex",
           "kind": "screen",
-          "screen": "detail-first",
-          "x": 1300,
-          "y": 1688,
-          "width": 440,
-          "title": "Detail at the first screen",
-          "state": "Prev disables; the rotary wheel centres the active node"
-        },
-        {
-          "id": "st-detail-last",
-          "kind": "screen",
-          "screen": "detail-last",
-          "x": 1820,
-          "y": 1688,
-          "width": 440,
-          "title": "Detail at the last screen",
-          "state": "Next disables; branch screens indent under their source"
-        },
-        {
-          "id": "st-unavailable",
-          "kind": "screen",
-          "screen": "unavailable",
-          "x": 2340,
-          "y": 1688,
-          "width": 440,
-          "title": "Unreadable journey data",
-          "state": "Fails clearly instead of rendering a blank page"
-        },
-        {
-          "id": "st-narrow-detail",
-          "kind": "screen",
-          "screen": "narrow-detail",
-          "x": 1300,
-          "y": 2162,
-          "width": 220,
-          "title": "Detail on mobile",
-          "state": "Wheel hides; Prev, Next, and swipe-down stay live"
-        },
-        {
-          "id": "st-narrow-node",
-          "kind": "screen",
-          "screen": "narrow-node",
-          "x": 1620,
-          "y": 2162,
-          "width": 220,
-          "title": "Deep link on mobile",
-          "state": "?node= fits the linked screen cleanly"
-        },
-        {
-          "id": "st-narrow-branch",
-          "kind": "screen",
-          "screen": "narrow-branch",
-          "x": 1940,
-          "y": 2162,
-          "width": 220,
-          "title": "Branch on mobile",
-          "state": "Branch frame and inline Collapse stay on the canvas"
+          "screen": "mac-codex",
+          "x": 3285,
+          "y": 680,
+          "width": 290,
+          "title": "Add Codex (signed out)",
+          "state": "Confirms identity first; vendor sign-in follows on submit"
         }
       ],
       "edges": [
         {
-          "from": "detail",
-          "to": "st-detail-first",
+          "from": "mac-scanned",
+          "to": "mac-codex",
           "points": [
             [
-              1520,
-              554
+              3430,
+              550
             ],
             [
-              1520,
-              1676
+              3430,
+              668
             ]
           ],
-          "label": "Detail & mobile",
+          "label": "Add Codex",
           "labelAt": [
-            1520,
-            1089
+            3430,
+            582
           ]
         }
-      ],
-      "bounds": {
-        "x": 1260,
-        "y": 1612,
-        "width": 1560,
-        "height": 1149
-      }
+      ]
     }
   ],
   "nodeAliases": {
     "what": "start",
-    "how-it-works": "verify",
-    "use": "exported",
-    "states": "canvas"
+    "ios": "ios-welcome",
+    "mac": "mac-device",
+    "electron": "mac-device",
+    "use": "exported"
   }
 }

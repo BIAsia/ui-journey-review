@@ -1,6 +1,6 @@
 # Intro site
 
-The project's introduction, built as one continuous, single-spine user journey using only the viewer's core primitives (`screen`, `decision`, `text`) — zero prose/code note walls. It lives outside `skills/` so installing the skill does not copy it.
+The project's introduction, built as a real cross-platform product review featuring **Offloop iOS** (new-user onboarding, invite gate, expired-link retry, recovery & waitlist) and **Offloop macOS Electron** (permissions, Relay scan, Claude Code & Codex registration, handle validation). It lives outside `skills/` so installing the skill does not copy it.
 
 ```sh
 python3 skills/ui-journey-review/scripts/build.py site/journey.json --output dist/site
@@ -11,14 +11,12 @@ Open [localhost:43192](http://localhost:43192). `dist/` is not committed; build 
 
 ## Files
 
-| File | Owner |
+| File | Purpose |
 | --- | --- |
-| `journey.json` | The site. `graph`, `branches` and `nodeAliases` are written by `layout.py`; `screens` by `capture.mjs` |
-| `layout.py` | Single-spine narrative layout and copy. Edit content here, then `python3 site/layout.py site/journey.json` |
-| `capture.mjs` | Recaptures every state from the real viewer in both themes: `node site/capture.mjs` (Node 22+, Chrome) |
-| `capture-manifest.json` | Source fingerprint of the runtime and fixtures the captures were taken with |
-| `assets/` | The captures. Never edit or substitute them by hand |
+| `journey.json` | Generated site manifest (`screens`, `graph`, `branches`, `nodeAliases`) |
+| `layout.py` | Cross-platform narrative layout and SHA-256 screen indexing (`python3 site/layout.py site/journey.json`) |
+| `assets/` | 26 verified light/dark Retina captures from Offloop iOS and macOS Electron |
 
 ## Narrative spine
 
-`start` ("Your agent shipped UI") → `verify` ("Real captures, both themes?") → `canvas` ("One canvas, real pixels") → `detail` ("Inspect full size") → `outline` ("Every path, including failure") → `exported` ("One static folder"), with an explicit error refusal (`verify` → `rejected`: "Build stops") and two expandable state branches hanging directly off `canvas` and `detail`. The install command and GitHub link live unobtrusively in the header.
+`start` ("Your agent shipped UI") → **Offloop iOS** (`ios-welcome` → `ios-email` → `ios-gate` → `ios-invite-empty` → `ios-invite-filled`, with red error loop to `ios-expired` and collapsible `iOS · Recovery & waitlist` branch) → **Offloop macOS Electron** (`mac-device` → `mac-detect` → `mac-scanned` → `mac-gate` → `mac-claude`, with red error path to `mac-invalid` and collapsible `Electron · Signed-out agent` branch) → `exported` ("One static folder").

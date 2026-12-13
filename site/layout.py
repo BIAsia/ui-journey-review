@@ -1,31 +1,91 @@
-"""Lay out the intro site as one crisp, single-spine user journey (zero note bloat).
+"""Lay out the intro site as a real cross-platform product review (Offloop iOS + macOS Electron).
 
-Screens are written by site/capture.mjs and kept as they are. Run from the repository root:
-    python3 site/layout.py site/journey.json [measured-heights.json]"""
-import json, sys
+Reads verified light/dark PNG captures directly from site/assets/, computes exact dimensions
+and SHA-256 digests, and writes site/journey.json. Run from the repository root:
+    python3 site/layout.py site/journey.json
+"""
+import hashlib
+import json
+import struct
+import sys
 from pathlib import Path
 
 out = Path(sys.argv[1])
-existing = json.loads(out.read_text()) if out.exists() else {}
-H = json.loads(Path(sys.argv[2]).read_text()) if len(sys.argv) > 2 else {
-    "start": 104, "verify": 76, "rejected": 104, "canvas": 348, "detail": 348,
-    "outline": 348, "exported": 104, "st-hover": 364, "st-branch": 364,
-    "st-hotspot": 364, "st-failed": 364, "st-zoom-min": 364, "st-zoom-max": 364,
-    "st-detail-first": 364, "st-detail-last": 364, "st-unavailable": 364,
-    "st-narrow-detail": 559, "st-narrow-node": 559, "st-narrow-branch": 559,
+site_dir = out.parent
+assets_dir = site_dir / 'assets'
+
+
+def png_info(path: Path):
+    data = path.read_bytes()
+    w, h = struct.unpack('>II', data[16:24])
+    return w, h, hashlib.sha256(data).hexdigest()
+
+
+def make_screen(file_stem: str, title: str, platform: str, device: str, capture_note: str):
+    variants = {}
+    for theme in ('light', 'dark'):
+        rel = f'assets/{file_stem}-{theme}.png'
+        w, h, digest = png_info(site_dir / rel)
+        variants[theme] = {
+            'src': rel,
+            'width': w,
+            'height': h,
+            'sha256': digest,
+            'provenance': {
+                'sourceRevision': 'offloop-case-study-2026-12',
+                'device': device,
+                'runtime': 'Chrome (headless) via DevTools protocol',
+                'locale': 'en',
+                'captureDate': '2026-12-13T10:51:00+08:00',
+                'fixture': True,
+                'theme': theme,
+                'capture': capture_note,
+            },
+        }
+    return {'title': title, 'platform': platform, 'variants': variants}
+
+
+IOS_DEV = 'iPhone viewport, 390 x 844 CSS pixels at 2x'
+MAC_WIDE = 'Desktop Electron window, 744 x 433 CSS pixels at 2x'
+MAC_MODAL = 'Desktop Electron modal, 400 x 452 CSS pixels at 2x'
+MAC_MODAL_ERR = 'Desktop Electron modal, 400 x 508 CSS pixels at 2x'
+
+screens = {
+    'ios-welcome': make_screen('ios-welcome', 'Welcome to Offloop (empty entry)', 'mobile', IOS_DEV,
+        'Real Offloop iOS onboarding entry screen with synthetic fixture inputs'),
+    'ios-email': make_screen('ios-email-ready', 'Welcome to Offloop (email entered)', 'mobile', IOS_DEV,
+        'Real Offloop iOS onboarding screen with synthetic email entered'),
+    'ios-invite-empty': make_screen('ios-invite-empty', 'Enter invite code (empty)', 'mobile', IOS_DEV,
+        'Real Offloop iOS invite-code gate screen'),
+    'ios-invite-filled': make_screen('ios-invite-filled', 'Enter invite code (6 characters filled)', 'mobile', IOS_DEV,
+        'Real Offloop iOS invite-code gate with synthetic 6-character code'),
+    'ios-expired': make_screen('ios-verify-expired', 'Verification link expired', 'mobile', IOS_DEV,
+        'Real Offloop iOS expired verification-link recovery screen'),
+    'ios-forgot': make_screen('ios-forgot-password', 'Reset your password', 'mobile', IOS_DEV,
+        'Real Offloop iOS password recovery screen'),
+    'ios-waitlist': make_screen('ios-waitlist-joined', 'Waitlist confirmation (#42)', 'mobile', IOS_DEV,
+        'Real Offloop iOS waitlist confirmation screen with synthetic queue rank'),
+    'mac-device': make_screen('mac-device', 'Mac permissions & local execution', 'desktop-web', MAC_WIDE,
+        'Real Offloop macOS Electron permissions onboarding screen'),
+    'mac-detect': make_screen('mac-detect', 'Bring your local agents (entry)', 'desktop-web', MAC_WIDE,
+        'Real Offloop macOS Electron local-agent detection entry screen'),
+    'mac-scanned': make_screen('mac-scanned', 'Local agents discovered (Claude Code + Codex)', 'desktop-web', MAC_WIDE,
+        'Real Offloop macOS Electron Relay discovery results showing Claude Code and Codex'),
+    'mac-claude': make_screen('mac-register-claude', 'Register local agent (Claude Code)', 'desktop-web', MAC_MODAL,
+        'Real Offloop macOS Electron agent registration modal for Claude Code'),
+    'mac-invalid': make_screen('mac-register-invalid', 'Register local agent validation error', 'desktop-web', MAC_MODAL_ERR,
+        'Real Offloop macOS Electron agent registration modal showing inline handle validation error'),
+    'mac-codex': make_screen('mac-register-codex', 'Register local agent (Codex, signed out)', 'desktop-web', MAC_MODAL,
+        'Real Offloop macOS Electron agent registration modal for signed-out Codex'),
 }
 
-def h(node_id, default):
-    return H.get(node_id, default)
-
-SCREEN_TOP = 69  # title + state + gap above the image
-def mid(node_id, y, default):
-    return y + SCREEN_TOP + (h(node_id, default) - SCREEN_TOP) / 2
-
 nodes, edges = [], []
+
+
 def node(**n):
     nodes.append(n)
     return n
+
 
 def edge(a, b, pts, label=None, at=None, tone=None, into=edges):
     e = {'from': a, 'to': b, 'points': pts}
@@ -36,106 +96,152 @@ def edge(a, b, pts, label=None, at=None, tone=None, into=edges):
         e['tone'] = tone
     into.append(e)
 
+
 def hline(a, b, ax, bx, y, label=None, into=edges, dy=-22):
     edge(a, b, [[ax + 12, y], [bx - 12, y]], label,
          [round((ax + bx) / 2), y + dy] if label else None, into=into)
 
-# Single-spine horizontal narrative:
-# Agent ships UI -> Verified captures? (No -> Build stops) -> Live canvas -> Full-size detail -> Branches & errors -> Static export.
-Y_SCREEN = 150
-MID = round(mid('canvas', Y_SCREEN, 348))
 
-node(id='start', kind='text', x=80, y=MID - round(h('start', 104) / 2), width=240,
+# Unified vertical center of all main-spine cards (aligned on image midpoints).
+Y_IOS = 72
+MID = 358
+Y_MAC_WIDE = 161
+Y_MAC_MODAL = 125
+
+# Opening framing anchor
+node(id='start', kind='text', x=60, y=MID - 52, width=220,
      title='Your agent shipped UI', state='Diffs prove it compiles, not what users see')
 
-node(id='verify', kind='decision', x=440, y=MID - 38, width=180,
-     title='Real captures,\nboth themes?')
-hline('start', 'verify', 320, 440, MID, '$ui-journey-review')
+# Case 1 — Offloop iOS · New User (mobile, 32px device corners)
+node(id='ios-welcome', kind='screen', screen='ios-welcome', x=410, y=Y_IOS, width=200,
+     title='Welcome to Offloop', state='iOS entry · Google or email')
+hline('start', 'ios-welcome', 280, 410, MID, '$ui-journey-review')
 
-node(id='rejected', kind='text', x=420, y=506, width=220,
-     title='Build stops', state='Unverified claims never ship')
-edge('verify', 'rejected', [[530, MID + 38 + 12], [530, 506 - 12]],
-     'Mocked or missing', [530, round((MID + 38 + 506) / 2)], tone='error')
+node(id='ios-email', kind='screen', screen='ios-email', x=730, y=Y_IOS, width=200,
+     title='Email entered', state='Continue enables with valid email')
+hline('ios-welcome', 'ios-email', 610, 730, MID, 'Enter email')
 
-node(id='canvas', kind='screen', screen='canvas-fit', x=740, y=Y_SCREEN, width=440,
-     title='One canvas, real pixels', state='Drag, flick, pinch, or press ⌘K — you are inside it')
-hline('verify', 'canvas', 620, 740, MID, 'Verified')
+node(id='ios-gate', kind='decision', x=1050, y=MID - 38, width=180,
+     title='Invite code\nrequired?')
+hline('ios-email', 'ios-gate', 930, 1050, MID, 'Continue')
 
-node(id='detail', kind='screen', screen='detail-actions', x=1300, y=Y_SCREEN, width=440,
-     title='Inspect full size', state='Spin the wheel on the left, or swipe down to return')
-hline('canvas', 'detail', 1180, 1300, MID, 'Click any screen')
+node(id='ios-invite-empty', kind='screen', screen='ios-invite-empty', x=1360, y=Y_IOS, width=200,
+     title='Enter invite code', state='6-character workspace invite')
+hline('ios-gate', 'ios-invite-empty', 1230, 1360, MID, 'Pending invite')
 
-node(id='outline', kind='screen', screen='outline-fit', x=1860, y=Y_SCREEN, width=440,
-     title='Every path, including failure', state='Branches stay collapsed until you care')
-hline('detail', 'outline', 1740, 1860, MID, 'Branches & errors')
+node(id='ios-invite-filled', kind='screen', screen='ios-invite-filled', x=1690, y=Y_IOS, width=200,
+     title='Code ready', state='Six chars filled · Continue ready')
+hline('ios-invite-empty', 'ios-invite-filled', 1560, 1690, MID, 'Enter 6 chars')
 
-node(id='exported', kind='text', x=2420, y=MID - round(h('exported', 104) / 2), width=240,
-     title='One static folder', state='Zero backend, zero packages, share anywhere')
-hline('outline', 'exported', 2300, 2420, MID, 'build.py')
+# Error + retry loop on iOS email verification
+node(id='ios-expired', kind='screen', screen='ios-expired', x=1040, y=768, width=200,
+     title='Link expired', state='Offers Start again or Back to sign in')
+edge('ios-email', 'ios-expired', [[942, 480], [1140, 480], [1140, 756]],
+     'Expired link', [1045, 458], tone='error')
+edge('ios-expired', 'ios-email', [[1028, 1020], [972, 1020], [972, 540], [942, 540]],
+     'Start again', [972, 840])
 
-# Branch 1 — canvas & failure states, hanging directly below `canvas`.
-G = 520
-SH = h('st-branch', 364)
-A_X, A_Y = 740, 710
-rowA = [
-    ('st-hover', 'screen-hover', 'Pointer over a screenshot', 'Frame lifts subtly; click morphs into detail'),
-    ('st-branch', 'branch-expanded', 'Branch expanded', 'Opens in a canvas frame with inline Collapse'),
-    ('st-hotspot', 'hotspot-hover', 'Hotspot on a screenshot', 'Outlined on hover; expands its branch in place'),
-    ('st-failed', 'screen-failed', 'Screenshot failed to load', 'Click to retry in place without reloading'),
-    ('st-zoom-min', 'zoom-min', 'Zoomed out to 5%', 'Zoom out disables cleanly at the floor'),
-    ('st-zoom-max', 'zoom-max', 'Zoomed in to 400%', 'Inspect tiny UI details at 4× scale'),
-]
-branchA = {'id': 'canvas-states', 'from': 'canvas', 'title': 'Canvas states',
-           'action': 'Explore canvas & failure states', 'nodes': [], 'edges': []}
-for i, (nid, scr, title, state) in enumerate(rowA):
-    branchA['nodes'].append({
-        'id': nid, 'kind': 'screen', 'screen': scr,
-        'x': A_X + (i % 3) * G, 'y': A_Y + (i // 3) * (SH + 110),
-        'width': 440, 'title': title, 'state': state,
-    })
-edge('canvas', 'st-hover', [[960, Y_SCREEN + h('canvas', 348) + 56], [960, A_Y - 12]],
-     'Canvas states', [960, round((Y_SCREEN + h('canvas', 348) + 56 + A_Y - 64) / 2)], into=branchA['edges'])
-branchA['bounds'] = {'x': A_X - 40, 'y': A_Y - 76, 'width': 2 * G + 440 + 80, 'height': 2 * SH + 110 + 116}
+# Case 2 — Offloop Electron · Local Agents (desktop-web, 16px window corners)
+node(id='mac-device', kind='screen', screen='mac-device', x=2050, y=Y_MAC_WIDE, width=440,
+     title='Grant Mac permissions', state='macOS Electron setup · permissions & local device')
+hline('ios-invite-filled', 'mac-device', 1890, 2050, MID, 'Continue on Mac')
 
-# Branch 2 — detail & narrow-window states, placed below Branch 1 so both can stay open without overlap.
-B_X = 1300
-B_Y = A_Y + 2 * SH + 250
-rowB = [
-    ('st-detail-first', 'detail-first', 'Detail at the first screen', 'Prev disables; the rotary wheel centres the active node', 440),
-    ('st-detail-last', 'detail-last', 'Detail at the last screen', 'Next disables; branch screens indent under their source', 440),
-    ('st-unavailable', 'unavailable', 'Unreadable journey data', 'Fails clearly instead of rendering a blank page', 440),
-    ('st-narrow-detail', 'narrow-detail', 'Detail on mobile', 'Wheel hides; Prev, Next, and swipe-down stay live', 220),
-    ('st-narrow-node', 'narrow-node', 'Deep link on mobile', '?node= fits the linked screen cleanly', 220),
-    ('st-narrow-branch', 'narrow-branch', 'Branch on mobile', 'Branch frame and inline Collapse stay on the canvas', 220),
-]
-branchB = {'id': 'layout-states', 'from': 'detail', 'title': 'Detail & mobile states',
-           'action': 'Explore detail & mobile', 'nodes': [], 'edges': []}
-for i, (nid, scr, title, state, w) in enumerate(rowB):
-    x = B_X + (i % 3) * (G if i < 3 else 320)
-    y = B_Y + (i // 3) * (SH + 110)
-    branchB['nodes'].append({
-        'id': nid, 'kind': 'screen', 'screen': scr,
-        'x': x, 'y': y, 'width': w, 'title': title, 'state': state,
-    })
-edge('detail', 'st-detail-first', [[1520, Y_SCREEN + h('detail', 348) + 56], [1520, B_Y - 12]],
-     'Detail & mobile', [1520, round((Y_SCREEN + h('detail', 348) + 56 + B_Y - 64) / 2)], into=branchB['edges'])
-branchB['bounds'] = {'x': B_X - 40, 'y': B_Y - 76, 'width': 2 * G + 440 + 80,
-                     'height': SH + 110 + h('st-narrow-branch', 559) + 116}
+node(id='mac-detect', kind='screen', screen='mac-detect', x=2630, y=Y_MAC_WIDE, width=440,
+     title='Bring your local agents', state='Ready to probe local Relay · Dark theme exposes a contrast bug')
+hline('mac-device', 'mac-detect', 2490, 2630, MID, 'Next step')
 
-width = max(n['x'] + n['width'] for n in nodes) + 80
-height = max(n['y'] + h(n['id'], 120) for n in nodes) + 80
+node(id='mac-scanned', kind='screen', screen='mac-scanned', x=3210, y=Y_MAC_WIDE, width=440,
+     title='Local agents discovered', state='Claude Code & Codex · Dark theme exposes a real contrast bug')
+hline('mac-detect', 'mac-scanned', 3070, 3210, MID, 'Detect local agents')
+
+node(id='mac-gate', kind='decision', x=3780, y=MID - 38, width=180,
+     title='Handle valid\non confirm?')
+hline('mac-scanned', 'mac-gate', 3650, 3780, MID, 'Add to Offloop')
+
+node(id='mac-claude', kind='screen', screen='mac-claude', x=4090, y=Y_MAC_MODAL, width=290,
+     title='Confirm Claude Code', state='Pre-filled name, @handle, and workspace')
+hline('mac-gate', 'mac-claude', 3960, 4090, MID, 'Valid draft')
+
+node(id='mac-invalid', kind='screen', screen='mac-invalid', x=4090, y=660, width=290,
+     title='Handle validation error', state='Blocks submit inline until @handle matches [a-z0-9-]')
+edge('mac-gate', 'mac-invalid', [[3870, MID + 38 + 12], [3870, 913], [4078, 913]],
+     'Invalid @handle', [3974, 891], tone='error')
+
+# Closing anchor
+node(id='exported', kind='text', x=4510, y=MID - 52, width=220,
+     title='One static folder', state='Zero backend, zero remote requests, share anywhere')
+hline('mac-claude', 'exported', 4380, 4510, MID, 'build.py')
+
+# Branch 1 — iOS recovery & waitlist, cleanly tucked below `ios-welcome` (never overlaps `ios-expired`)
+branch_ios = {
+    'id': 'ios-recovery',
+    'from': 'ios-welcome',
+    'title': 'iOS · Recovery & waitlist',
+    'action': 'Explore recovery & waitlist',
+    'bounds': {'x': 370, 'y': 696, 'width': 550, 'height': 630},
+    'nodes': [
+        {
+            'id': 'ios-forgot', 'kind': 'screen', 'screen': 'ios-forgot',
+            'x': 410, 'y': 768, 'width': 200,
+            'title': 'Reset password', 'state': 'Sends a reset link without exposing account status',
+        },
+        {
+            'id': 'ios-waitlist', 'kind': 'screen', 'screen': 'ios-waitlist',
+            'x': 680, 'y': 768, 'width': 200,
+            'title': 'Waitlist rank (#42)', 'state': 'Shows queue position with inline Retry on failure',
+        },
+    ],
+    'edges': [
+        {
+            'from': 'ios-welcome', 'to': 'ios-forgot',
+            'points': [[510, 642], [510, 756]],
+            'label': 'Forgot password', 'labelAt': [510, 672],
+        },
+    ],
+}
+
+# Branch 2 — Electron signed-out Codex flow, tucked below `mac-scanned` (255px clear of `mac-invalid` edge)
+branch_mac = {
+    'id': 'mac-codex',
+    'from': 'mac-scanned',
+    'title': 'Electron · Signed-out agent',
+    'action': 'Explore Codex registration',
+    'bounds': {'x': 3245, 'y': 608, 'width': 370, 'height': 528},
+    'nodes': [
+        {
+            'id': 'mac-codex', 'kind': 'screen', 'screen': 'mac-codex',
+            'x': 3285, 'y': 680, 'width': 290,
+            'title': 'Add Codex (signed out)', 'state': 'Confirms identity first; vendor sign-in follows on submit',
+        },
+    ],
+    'edges': [
+        {
+            'from': 'mac-scanned', 'to': 'mac-codex',
+            'points': [[3430, 550], [3430, 668]],
+            'label': 'Add Codex', 'labelAt': [3430, 582],
+        },
+    ],
+}
+
 data = {
     'schemaVersion': 2,
     'id': 'ui-journey-review',
     'title': 'UI Journey Review',
-    'subtitle': 'Stop reviewing AI diffs. Review the real flow.',
+    'subtitle': 'Real product flows, not AI diffs · Offloop iOS & macOS',
     'install': 'npx skills add BIAsia/ui-journey-review',
     'repo': 'https://github.com/BIAsia/ui-journey-review',
     'platform': 'desktop-web',
-    'screens': existing.get('screens', {}),
-    'graph': {'width': width, 'height': height, 'nodes': nodes, 'edges': edges},
-    'branches': [branchA, branchB],
-    'nodeAliases': {'what': 'start', 'how-it-works': 'verify', 'use': 'exported', 'states': 'canvas'},
+    'screens': screens,
+    'graph': {'width': 4810, 'height': 1406, 'nodes': nodes, 'edges': edges},
+    'branches': [branch_ios, branch_mac],
+    'nodeAliases': {
+        'what': 'start',
+        'ios': 'ios-welcome',
+        'mac': 'mac-device',
+        'electron': 'mac-device',
+        'use': 'exported',
+    },
 }
-out.write_text(json.dumps(data, indent=2, ensure_ascii=False) + '\n')
-print('canvas', width, height)
+
+out.write_text(json.dumps(data, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
+print(f"Wrote {out}: {len(screens)} dual-theme screens, {len(nodes)} main nodes, {len(data['branches'])} branches ({data['graph']['width']}x{data['graph']['height']})")
