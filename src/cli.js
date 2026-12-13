@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { createReadStream, realpathSync } from 'node:fs';
-import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
@@ -9,6 +9,7 @@ import { parseArgs } from 'node:util';
 import { buildJourney, validateJourney } from './builder.js';
 
 const PKG_PATH = fileURLToPath(new URL('../package.json', import.meta.url));
+const SKILL_SRC_DIR = fileURLToPath(new URL('../skills/ui-journey-review', import.meta.url));
 const MIME = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -29,11 +30,14 @@ Usage:
   ui-journey-review validate <journey.json>
   ui-journey-review preview <journey.json> [--port 43192] [--host 127.0.0.1]
   ui-journey-review init [dir]
+  ui-journey-review install-skill [--target agents|claude|cursor|all] [--global]
 
 Options:
   -o, --output <dir>   Output directory for static export (required for build)
   -p, --port <number>  Port for preview server (default: 43192)
   -H, --host <host>    Bind address for preview server (default: 127.0.0.1)
+  -t, --target <name>  Skill target for install-skill: agents, claude, cursor, all (default: agents)
+  -g, --global         Install skill into home directory instead of current workspace
   -v, --version        Print version number
   -h, --help           Show this help message
 `;
@@ -145,6 +149,36 @@ async function runInit(dirArg) {
   console.log(`Run: npx ui-journey-review preview ${path.relative(process.cwd(), journeyPath) || journeyPath}`);
 }
 
+async function runInstallSkill({ target, global: isGlobal, cwd = process.cwd() }) {
+  const TARGET_DIRS = {
+    agents: '.agents/skills/ui-journey-review',
+    claude: '.claude/skills/ui-journey-review',
+    cursor: '.cursor/skills/ui-journey-review',
+  };
+  const selected = target === 'all' ? Object.keys(TARGET_DIRS) : [target];
+  for (const name of selected) {
+    if (!Object.hasOwn(TARGET_DIRS, name)) {
+      throw new Error(`Unknown skill target "${name}". Use agents, claude, cursor, or all.`);
+    }
+  }
+  const base = isGlobal ? os.homedir() : path.resolve(cwd);
+  const installed = [];
+  for (const name of selected) {
+    const dest = path.join(base, TARGET_DIRS[name]);
+    await mkdir(dest, { recursive: true });
+    await cp(path.join(SKILL_SRC_DIR, 'SKILL.md'), path.join(dest, 'SKILL.md'));
+    await cp(path.join(SKILL_SRC_DIR, 'references'), path.join(dest, 'references'), { recursive: true });
+    const agentsDir = path.join(SKILL_SRC_DIR, 'agents');
+    if (await stat(agentsDir).then(s => s.isDirectory()).catch(() => false)) {
+      await cp(agentsDir, path.join(dest, 'agents'), { recursive: true });
+    }
+    installed.push(dest);
+  }
+  for (const dir of installed) {
+    console.log(`Installed ui-journey-review skill → ${dir}`);
+  }
+}
+
 export async function runCli(argv = process.argv.slice(2)) {
   const { values, positionals } = parseArgs({
     args: argv,
@@ -153,6 +187,8 @@ export async function runCli(argv = process.argv.slice(2)) {
       output: { type: 'string', short: 'o' },
       port: { type: 'string', short: 'p', default: '43192' },
       host: { type: 'string', short: 'H', default: '127.0.0.1' },
+      target: { type: 'string', short: 't', default: 'agents' },
+      global: { type: 'boolean', short: 'g', default: false },
       help: { type: 'boolean', short: 'h', default: false },
       version: { type: 'boolean', short: 'v', default: false },
     },
@@ -181,6 +217,8 @@ export async function runCli(argv = process.argv.slice(2)) {
     await runPreview(rest[0], { port, host: values.host });
   } else if (command === 'init') {
     await runInit(rest[0]);
+  } else if (command === 'install-skill') {
+    await runInstallSkill({ target: values.target, global: values.global, cwd: rest[0] || process.cwd() });
   } else {
     throw new Error(`Unknown command "${command}". Run "ui-journey-review --help" for usage.`);
   }

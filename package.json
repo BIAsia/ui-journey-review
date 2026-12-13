@@ -20,6 +20,7 @@
     "canvas",
     "web-component",
     "screenshots",
+    "agent-skill",
     "playwright",
     "visual-testing"
   ],
@@ -41,13 +42,25 @@
     "./viewer.css": "./src/viewer/viewer.css",
     "./mona-sans.woff2": "./src/viewer/mona-sans.woff2",
     "./schema.json": "./src/schema.json",
+    "./skill": "./skills/ui-journey-review/SKILL.md",
     "./package.json": "./package.json"
+  },
+  "agents": {
+    "skills": [
+      {
+        "name": "ui-journey-review",
+        "path": "./skills/ui-journey-review"
+      }
+    ]
   },
   "sideEffects": [
     "**/*.css"
   ],
   "files": [
     "src",
+    "skills/ui-journey-review/SKILL.md",
+    "skills/ui-journey-review/agents/openai.yaml",
+    "skills/ui-journey-review/references",
     "README.md",
     "LICENSE"
   ],

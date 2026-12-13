@@ -12,11 +12,16 @@ Requires **Node.js 22+**. Zero runtime dependencies.
 npm i ui-journey-review
 ```
 
-Or run the CLI directly with `npx`:
+### Enable automatic Agent Skill discovery
+
+This package ships the lightweight `ui-journey-review` Agent Skill (`SKILL.md` + `references/`, ~18 KB, declared via `package.json#agents.skills` per the `agentskills.io` convention). After installing the package, link it into your project's agent skills folder so Claude Code, Codex, Cursor, or Antigravity automatically uses it when you ask for a user journey review:
 
 ```sh
-npx ui-journey-review --help
+npx ui-journey-review install-skill              # installs to .agents/skills/ui-journey-review
+npx ui-journey-review install-skill --target all # installs to .agents/, .claude/, and .cursor/
 ```
+
+(Tools like `npm-skills` and `skillpm` also auto-discover it directly from `node_modules/ui-journey-review/skills/ui-journey-review`.)
 
 ---
 
@@ -121,6 +126,7 @@ Or mount imperatively via `mountJourney(container, data, options)` from `ui-jour
 | `ui-journey-review/viewer.css` | Standalone stylesheet for custom light-DOM setups |
 | `ui-journey-review/mona-sans.woff2` | Self-hosted Mona Sans variable font (SIL OFL-1.1) |
 | `ui-journey-review/schema.json` | JSON Schema (Draft 2020-12) for editor & CI validation |
+| `ui-journey-review/skill` | Bundled `SKILL.md` entry point for AI coding agents |
 
 ---
 
@@ -134,7 +140,7 @@ npm test              # Runs Python, Node, and Headless Chrome test suites
 npm run pack:check    # Inspect published npm tarball contents
 ```
 
-> Using with coding agents? The repository also maintains an optional Agent Skill under `skills/ui-journey-review` (`npx skills add BIAsia/ui-journey-review --skill ui-journey-review`), excluded from the npm tarball to keep `node_modules` lean.
+> Prefer installing only the skill from GitHub? `npx skills add BIAsia/ui-journey-review --skill ui-journey-review` also works directly against this repository.
 
 ## License
 

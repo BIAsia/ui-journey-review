@@ -47,6 +47,14 @@ describe('CLI & package subpath exports', () => {
       await execFileAsync(process.execPath, [CLI, 'init', initDir]);
       const initCheck = await execFileAsync(process.execPath, [CLI, 'validate', path.join(initDir, 'journey.json')]);
       assert.match(initCheck.stdout, /Valid starter: 0 verified captures/);
+
+      const skillWorkspace = path.join(tmp, 'ws');
+      const skillInstall = await execFileAsync(process.execPath, [CLI, 'install-skill', skillWorkspace, '--target', 'all']);
+      assert.match(skillInstall.stdout, /\.agents\/skills\/ui-journey-review/);
+      assert.match(skillInstall.stdout, /\.claude\/skills\/ui-journey-review/);
+      assert.match(skillInstall.stdout, /\.cursor\/skills\/ui-journey-review/);
+      assert.ok((await stat(path.join(skillWorkspace, '.agents/skills/ui-journey-review/SKILL.md'))).isFile());
+      assert.ok((await stat(path.join(skillWorkspace, '.claude/skills/ui-journey-review/references/journey-format.md'))).isFile());
     } finally {
       await rm(tmp, { recursive: true, force: true });
     }

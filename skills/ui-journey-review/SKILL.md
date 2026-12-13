@@ -33,19 +33,23 @@ The bundled renderer requires a real light/dark pair for every screen. When a th
 
 ## Build the canvas
 
-Use the bundled renderer rather than rewriting a viewer per journey. It needs Python 3.10+ and a modern browser, with no third-party Python or JavaScript packages. Treat journey data as trusted local input, not as a public upload service.
+Use the `ui-journey-review` package rather than rewriting a viewer per journey. It needs Node.js 22+ and a modern browser, with zero third-party runtime packages. Treat journey data as trusted local input, not as a public upload service.
 
-Read [references/journey-format.md](references/journey-format.md) when authoring JSON. `scripts/build.py:validate` is the executable contract. Keep business conditions, captions, and routes in journey JSON; `journey.js` and `journey.css` own presentation.
+Read [references/journey-format.md](references/journey-format.md) when authoring JSON (or attach `"$schema": "https://unpkg.com/ui-journey-review/src/schema.json"`). Keep business conditions, captions, and routes in journey JSON; the bundled viewer owns presentation.
 
-Resolve `SKILL_DIR` to this skill's installed directory, and place the journey and export in a task-owned review folder:
+Place the journey, `assets/`, and static export in a task-owned review folder:
 
 ```sh
-python3 "$SKILL_DIR/scripts/build.py" /path/to/review/journey.json \
-  --output /path/to/review/site
-python3 -m http.server 43192 --bind localhost --directory /path/to/review/site
+npx ui-journey-review validate /path/to/review/journey.json
+npx ui-journey-review build /path/to/review/journey.json --output /path/to/review/site
+npx ui-journey-review preview /path/to/review/journey.json --port 43192
 ```
 
-Use an available local port and preserve existing servers. Export outside `scripts/` into a dedicated directory: the builder overwrites its generated entry, runtime, manifest, and referenced assets. It does not remove stale files. Use a fresh export for public sharing and inspect everything in it.
+For multi-screen flows or Playwright/simulator capture scripts, prefer the programmatic API (`defineJourney`, `layoutJourney`, `buildJourney` from `ui-journey-review`) so PNG/JPEG/WebP dimensions, SHA-256 checksums, spine positions, and non-overlapping branch bounds are computed automatically.
+
+If Node.js is unavailable and this skill was installed standalone with `scripts/build.py`, fall back to `python3 "$SKILL_DIR/scripts/build.py" /path/to/review/journey.json --output /path/to/review/site`.
+
+Use an available local port and preserve existing servers. Export into a dedicated directory outside the package source: the builder overwrites its generated entry, runtime, manifest, and referenced assets. It does not remove stale files. Use a fresh export for public sharing and inspect everything in it.
 
 Keep viewer titles, actions, conditions, and accessibility labels concise and in the requested language; English is the public-package default. Capture the product in its actual requested locale. Explain provenance and limitations in the index, not on every canvas node.
 
