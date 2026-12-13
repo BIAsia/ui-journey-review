@@ -248,7 +248,12 @@ def build(source, output):
     for image_href in opening_preloads(lean):
         ET.SubElement(head, 'link', {'rel': 'preload', 'href': image_href, 'as': 'image', 'fetchpriority': 'high'})
     body = ET.SubElement(root, 'body')
-    ET.SubElement(body, 'main', {'id': 'journey'})
+    main = ET.SubElement(body, 'main', {'id': 'journey', 'class': 'is-loading'})
+    loader = ET.SubElement(main, 'div', {'class': 'journey-loader', 'role': 'status', 'aria-live': 'polite'})
+    loader_header = ET.SubElement(loader, 'header', {'class': 'journey-header'})
+    loader_title = ET.SubElement(loader_header, 'div', {'class': 'journey-title'})
+    ET.SubElement(loader_title, 'p', {'class': 'loader-label'}).text = 'Loading journey...'
+    ET.SubElement(loader_title, 'span', {'class': 'loader-progress'}).text = '0%'
     ET.SubElement(body, 'noscript').text = 'Enable JavaScript to view this journey'
     for href in (data_href, js_href):
         ET.SubElement(body, 'script', {'src': href, 'defer': ''})

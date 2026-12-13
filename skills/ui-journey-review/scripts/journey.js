@@ -53,7 +53,8 @@
     }
     for (const edge of [...data.graph.edges, ...branches.flatMap(branch => branch.edges)]) if (!ids.has(edge.from) || !ids.has(edge.to) || edge.points.length < 2) throw new Error('Unknown edge');
   } catch {
-    root.append(make('p', {class:'journey-failure'}, 'Journey unavailable'));
+    root.classList.remove('is-loading');
+    root.replaceChildren(make('p', {class:'journey-failure'}, 'Journey unavailable'));
     return;
   }
 
@@ -164,7 +165,49 @@
   const canvasRegion = make('div', {class:'canvas-region'}, viewport, minimap,
     make('div', {class:'canvas-controls'},
       make('div', {class:'zoom-controls', role:'group', 'aria-label':'Canvas zoom'}, zoomOut, make('span', {class:'zoom-label', 'aria-hidden':'true'}, 'Zoom'), zoomValue, zoomIn), fit));
-  root.append(header, canvasRegion, announcement);
+  const existingLoader = root.querySelector('.journey-loader');
+  const loaderEl = existingLoader || make('div', {class:'journey-loader', role:'status', 'aria-live':'polite'},
+    make('header', {class:'journey-header'},
+      make('div', {class:'journey-title'},
+        make('p', {class:'loader-label'}, 'Loading journey...'),
+        make('span', {class:'loader-progress'}, '0%'))));
+  const loaderProgress = loaderEl.querySelector('.loader-progress');
+  let initialLoadSettled = false;
+  function finishInitialLoader(immediate = false) {
+    if (initialLoadSettled) return;
+    initialLoadSettled = true;
+    if (loaderProgress) loaderProgress.textContent = '100%';
+    root.classList.remove('is-loading');
+    if (immediate || reducedMotion.matches || !loaderEl.isConnected) {
+      loaderEl.remove();
+      return;
+    }
+    const anim = loaderEl.animate([{opacity:1}, {opacity:0}], {duration:220, easing:EASE_OUT, fill:'forwards'});
+    anim.onfinish = () => loaderEl.remove();
+    anim.oncancel = () => loaderEl.remove();
+  }
+  function trackInitialLoad() {
+    const imgs = [...canvas.querySelectorAll('.screen-button img')];
+    const total = imgs.length;
+    if (!total) { finishInitialLoader(true); return; }
+    let done = imgs.filter(img => img.complete).length;
+    if (done >= total) { finishInitialLoader(true); return; }
+    root.classList.add('is-loading');
+    const update = () => {
+      // Reserve 0..15% for HTML/JS boot and 15..100% for initial canvas screenshots.
+      const pct = done >= total ? 100 : Math.min(99, Math.round(15 + (done / total) * 85));
+      if (loaderProgress) loaderProgress.textContent = `${pct}%`;
+      if (done >= total) finishInitialLoader(false);
+    };
+    update();
+    for (const img of imgs) {
+      if (img.complete) continue;
+      const onDone = () => { done++; update(); };
+      img.addEventListener('load', onDone, {once:true});
+      img.addEventListener('error', onDone, {once:true});
+    }
+  }
+  root.replaceChildren(header, canvasRegion, announcement, loaderEl);
 
   // ---------------------------------------------------------------------------
   // Full-Window Detail Viewer & Tactile 3D Focus Wheel
@@ -2168,5 +2211,5 @@
   }, {passive:false});
 
   window.addEventListener('popstate', () => { applyLocation(); settleHistory(); });
-  rebuildView(); render(); setTheme(theme); applyLocation(true);
+  rebuildView(); render(); setTheme(theme); applyLocation(true); trackInitialLoad();
 })();

@@ -760,6 +760,11 @@ describe('journey viewer interactions', {skip}, () => {
     assert.equal(loadHints.zoomHeight, 36);
     assert.equal(loadHints.fitHeight, 36);
     assert.equal(loadHints.heroPriority, 'high');
+    // Initial loading placeholder renders in static HTML and clears automatically once screenshots finish.
+    const rawHtml = readFileSync(join(work, 'site/index.html'), 'utf8');
+    assert.match(rawHtml, /Loading journey\.\.\./);
+    assert.match(rawHtml, /loader-progress/);
+    await page.waitFor(`!document.querySelector('.journey-loader') && !document.querySelector('#journey').classList.contains('is-loading')`, 'initial loader to dismiss after images load');
     // Minimap is visible for a 1600x1400 canvas in a 1200x800 viewport, scrubs camera, and toggles with M.
     assert.equal(await page.evaluate(`document.querySelector('.canvas-minimap').classList.contains('is-hidden')`), false);
     const beforeMap = await page.camera();

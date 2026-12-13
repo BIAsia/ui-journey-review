@@ -60,7 +60,12 @@ button,select { font:inherit; letter-spacing:inherit; }
 button,a,select,summary { cursor:pointer; }
 button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible,[tabindex]:focus-visible { outline:2px solid var(--focus); outline-offset:4px; }
 .icon { display:block; flex-shrink:0; }
-.header-install-status,.branch-region-count,.palette-hint,.zoom-value { font-variant-numeric:tabular-nums; }
+.header-install-status,.branch-region-count,.palette-hint,.zoom-value,.loader-progress { font-variant-numeric:tabular-nums; }
+
+/* Initial loading overlay (Figma 30:855): quiet canvas with top-left "Loading journey... NN%". */
+.journey-loader { position:fixed; inset:0; z-index:30; background:var(--bg); pointer-events:none; }
+.loader-label { font-weight:500; font-size:var(--text-sm); line-height:20px; color:var(--ink); margin:0; }
+.loader-progress { font-weight:400; font-size:var(--text-sm); line-height:20px; color:var(--ink-3); }
 
 /* Base control primitive (declared before specialized header/canvas/detail variants) */
 .control { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-width:var(--control-h); min-height:var(--control-h); padding:6px 14px; color:var(--ink); background:none; border:0; border-radius:var(--radius-md); font-weight:500; font-size:var(--text-sm); line-height:1.35; white-space:nowrap; transition:background-color var(--t-fast) ease, color var(--t-fast) ease, opacity var(--t-fast) ease, transform var(--t-fast) var(--ease); }
