@@ -59,4 +59,4 @@ Keep one `REVIEW.md` beside original captures, recordings, journey JSON, and the
 
 Deliver the runnable entry and review-index link with a concise statement of verified coverage and limitations. A gap note does not complete missing visual evidence: attempt the permitted preview/fixture recovery and report an exact blocker if it remains. Do not add a new commit or merge approval gate.
 
-Before any authorized public sharing, inspect pixels, text, metadata, URLs, file names, and the complete export for secrets or private content. Preserve originals privately and label any redacted derivatives. Publishing a review requires separate authorization from reviewing it.
+The exported static folder is completely self-contained and makes zero remote network requests (Mona Sans is bundled locally). Before any authorized public sharing, inspect pixels, text, metadata, URLs, file names, and the complete export for secrets or private content. Preserve originals privately and label any redacted derivatives. Publishing a review requires separate authorization from reviewing it.

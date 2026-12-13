@@ -36,7 +36,7 @@ The result is a local static site plus one evidence index with capture provenanc
 
 ## Try the viewer
 
-Requires **Python 3.10+** and a modern browser. No package installation, application backend, or API key is needed for the examples.
+Requires **Python 3.10+** and a modern browser. No package installation, application backend, remote font request, or API key is needed; Mona Sans (SIL OFL-1.1) is bundled directly inside the static export.
 
 From the repository root:
 
@@ -50,6 +50,8 @@ python3 -m http.server 43192 --bind localhost --directory dist/viewer-walkthroug
 Open [localhost:43192](http://localhost:43192). Choose a different free port if necessary.
 
 The walkthrough uses real browser captures of the viewer itself. It demonstrates screenshot enlargement, theme pairs, and an optional branch without including private product data. A second example, `assets/examples/flow-outline/journey.json`, is an explicitly illustrative diagram with no product screenshots.
+
+The project's [intro site](site/README.md) is a live 44-screen (88 Light/Dark capture) cross-platform review built the same way from real native iOS (`Offloop.app` on iPhone 17 Pro, iOS 27.0) and in-product macOS Electron Local Agent flows — with 7 collapsible branches, error states, confirmation modals, and dual themes on one canvas. Build it with `python3 skills/ui-journey-review/scripts/build.py site/journey.json --output dist/site`.
 
 ### Run the checks
 
@@ -65,7 +67,7 @@ The viewer suite drives real input in headless Chrome: panning from screenshots,
 ## What's included
 
 - A focused [SKILL.md](skills/ui-journey-review/SKILL.md) for evidence-based user-flow reviews.
-- A pan-and-zoom canvas with fit/reset controls, light/dark mode, screenshot dialogs that browser Back can close, deep links, and optional branches.
+- A pan-and-zoom canvas with zoom and fit controls, light/dark mode, screenshot dialogs that browser Back can close, deep links, optional branches, and note nodes for explanations and copyable commands.
 - A standard-library Python exporter that validates graph references, local asset paths, theme pairs, checksums, and required provenance.
 - [Capture guidance](skills/ui-journey-review/references/capture-and-review.md) and a [data-format guide](skills/ui-journey-review/references/journey-format.md), which also documents how the viewer owns its state.
 

@@ -18,6 +18,25 @@
     element.append(...children);
     return element;
   };
+  // Oreo icons from the design, drawn in currentColor.
+  const line = {fill:'none', stroke:'currentColor', 'stroke-linecap':'round', 'stroke-linejoin':'round'};
+  const ICONS = {
+    minus: [14, [['path', {...line, d:'M3.79167 7H10.2083'}]]],
+    plus: [14, [['path', {...line, d:'M3.79167 7H10.2083M7 3.79167V10.2083'}]]],
+    expand: [14, [['path', {...line, d:'M8.60417 8.60417L11.8125 11.8125M8.60417 5.39583L11.8125 2.1875M11.8125 9.13894V11.8125H9.1389M11.8125 4.86111V2.1875H9.1389M2.1875 9.13894V11.8125H4.86111M2.1875 11.8125L5.39583 8.60417M2.1875 4.86111V2.1875H4.86111M5.39583 5.39583L2.1875 2.1875'}]]],
+    arrowLeft: [14, [['path', {...line, d:'M7 11.5208L2.47917 7L7 2.47917M11.5208 7H2.47917'}]]],
+    arrowRight: [14, [['path', {...line, d:'M2.47917 7H11.5208M7 2.47917L11.5208 7L7 11.5208'}]]],
+    close: [12, [['path', {...line, 'stroke-width':1.2, d:'M3 3L9 9M9 3L3 9'}]]],
+    chevron: [12, [['path', {...line, 'stroke-width':.75, d:'M3.375 4.6875L6 7.3125L8.625 4.6875'}]]],
+    sun: [14, [['path', {fill:'currentColor', d:'M7 9.625C8.44975 9.625 9.625 8.44975 9.625 7C9.625 5.55025 8.44975 4.375 7 4.375C5.55025 4.375 4.375 5.55025 4.375 7C4.375 8.44975 5.55025 9.625 7 9.625Z'}],
+      ['path', {...line, 'stroke-width':1.2, d:'M7 1.12306V2.29845M7 11.7015V12.8769M2.84591 2.84496L3.67456 3.67361M10.3266 10.3263L11.1552 11.1549M1.12308 7H2.29846M11.7018 7H12.8772M3.67456 10.3263L2.84591 11.1549M11.1552 2.84496L10.3266 3.67361'}]]],
+    moon: [14, [['path', {fill:'currentColor', opacity:.3, d:'M12.1037 7.27177C12.0505 8.25706 11.7131 9.20586 11.1322 10.0035C10.5513 10.8011 9.75175 11.4133 8.83029 11.7662C7.90883 12.1192 6.90488 12.1976 5.93979 11.9921C4.97469 11.7866 4.08978 11.306 3.39202 10.6083C2.69426 9.91061 2.21353 9.02575 2.00794 8.06068C1.80234 7.09561 1.88069 6.09164 2.2335 5.17015C2.58632 4.24865 3.1985 3.44908 3.99604 2.86808C4.79358 2.28709 5.74234 1.94954 6.72763 1.89625C6.95747 1.88376 7.07779 2.1573 6.95577 2.35196C5.99802 3.88433 5.59498 5.59893 6.998 7.00196C8.40103 8.40499 10.1156 8.00194 11.648 7.04419C11.8432 6.92218 12.1162 7.04192 12.1037 7.27177Z'}]]],
+  };
+  const icon = name => {
+    const [size, shapes] = ICONS[name];
+    return svg('svg', {class:`icon icon-${name}`, width:size, height:size, viewBox:`0 0 ${size} ${size}`, 'aria-hidden':'true'},
+      ...shapes.map(([tag, props]) => svg(tag, props)));
+  };
   try {
     if (!data || data.schemaVersion !== 2 || !data.graph?.nodes?.length) throw new Error('Invalid journey');
     const branches = data.branches || [];
@@ -34,14 +53,25 @@
     }
     for (const edge of [...data.graph.edges, ...branches.flatMap(branch => branch.edges)]) if (!ids.has(edge.from) || !ids.has(edge.to) || edge.points.length < 2) throw new Error('Unknown edge');
   } catch {
-    root.append(make('p', {class:'journey-failure'}, 'Journey unavailable'));
+    root.classList.remove('is-loading');
+    root.replaceChildren(make('p', {class:'journey-failure'}, 'Journey unavailable'));
     return;
   }
+
+  // Motion primitives: strong ease-out and critically-damped (zero-overshoot) linear() spring.
+  const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)';
+  const SPRING_SNAPPY = CSS.supports('animation-timing-function', 'linear(0, 1)')
+    ? 'linear(0, 0.068 5%, 0.209 10%, 0.365 15%, 0.507 20%, 0.629 25%, 0.725 30%, 0.797 35%, 0.852 40%, 0.925 50%, 0.964 60%, 0.982 70%, 0.992 80%, 0.998 90%, 1)'
+    : EASE_OUT;
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+
   document.title = data.title;
-  const zoomOut = make('button', {class:'control', type:'button', 'aria-label':'Zoom out'}, '−');
-  const zoomIn = make('button', {class:'control', type:'button', 'aria-label':'Zoom in'}, '+');
-  const zoomValue = make('button', {class:'control zoom-value', type:'button', 'aria-label':'Reset zoom to 100%'}, '100%');
-  const fit = make('button', {class:'control', type:'button'}, 'Fit to screen');
+  // The pill shows only "Zoom"; the current scale stays available to assistive technology.
+  const zoomValue = make('span', {class:'sr-only zoom-value', id:'zoom-value'}, '100%');
+  const zoomOut = make('button', {class:'zoom-step', type:'button', 'aria-label':'Zoom out', title:'Zoom out', 'aria-describedby':'zoom-value'}, icon('minus'));
+  const zoomIn = make('button', {class:'zoom-step', type:'button', 'aria-label':'Zoom in', title:'Zoom in', 'aria-describedby':'zoom-value'}, icon('plus'));
+  const fit = make('button', {class:'fit-control', type:'button', 'aria-label':'Fit to screen', title:'Fit to screen'}, icon('expand'));
   const viewport = make('section', {class:'journey-viewport', tabindex:'0', 'aria-label':'User journey canvas. Drag, scroll, or use arrow keys to explore.'});
   const canvas = make('div', {class:'journey-canvas'});
   viewport.append(canvas);
@@ -52,10 +82,17 @@
   const themeButtons = [];
   const imageBindings = [];
   const variantFor = screen => screen.variants?.[theme] || screen;
-  function themeButton() {
-    const button = make('button', {class:'control theme-toggle', type:'button', role:'switch', 'aria-label':'Dark mode', onClick:() => setTheme(theme === 'light' ? 'dark' : 'light')});
-    themeButtons.push(button);
-    return button;
+  // Card shape follows the capture's platform: the screen's own, else the journey's, else a portrait capture is mobile.
+  const platformFor = screen => screen.platform || data.platform || (screen.variants?.light?.height > screen.variants?.light?.width ? 'mobile' : 'desktop-web');
+  // Light / Dark as two pressed-state buttons in the header.
+  function themeSwitch() {
+    const option = (value, label, iconName) => {
+      const button = make('button', {class:'control theme-option', type:'button', 'aria-pressed':String(theme === value), onClick:() => { if (theme !== value) setTheme(value, {animate:true}); }}, icon(iconName), label);
+      themeButtons.push({button, value});
+      return button;
+    };
+    return make('div', {class:'theme-switch', role:'group', 'aria-label':'Theme'},
+      option('light', 'Light', 'sun'), make('span', {class:'theme-separator', 'aria-hidden':'true'}, '/'), option('dark', 'Dark', 'moon'));
   }
   function updateImage(binding) {
     const variant = variantFor(binding.screen);
@@ -67,62 +104,163 @@
     binding.image.width = variant.width; binding.image.height = variant.height;
     binding.image.src = variant.src;
   }
-  function setTheme(next) {
+  function applyTheme(next) {
     theme = next;
     document.documentElement.dataset.theme = theme;
     try { localStorage.setItem('journey-theme', theme); } catch {}
-    for (const button of themeButtons) {
-      button.textContent = theme === 'light' ? 'Light' : 'Dark';
-      button.setAttribute('aria-checked', String(theme === 'dark'));
-    }
+    for (const {button, value} of themeButtons) button.setAttribute('aria-pressed', String(theme === value));
     for (const binding of imageBindings) updateImage(binding);
-    if (detail.node) fullImage.src = variantFor(data.screens[detail.node.screen]).src;
+    if (detail.node) {
+      const variant = variantFor(data.screens[detail.node.screen]);
+      fullImage.width = variant.width; fullImage.height = variant.height;
+      fullImage.src = variant.src;
+    }
+    drawMinimap();
+  }
+  function setTheme(next, {animate = false} = {}) {
+    applyTheme(next);
+    if (animate && !reducedMotion.matches) {
+      for (const {button, value} of themeButtons) {
+        if (value === next) {
+          button.querySelector('.icon')?.animate([
+            {transform:'scale(0.75) rotate(-18deg)'},
+            {transform:'scale(1) rotate(0deg)'},
+          ], {duration:320, easing:SPRING_SNAPPY});
+        }
+      }
+    }
   }
   const headerActions = make('div', {class:'header-actions'});
-  const overflow = make('details', {class:'header-overflow'});
-  const overflowToggle = make('summary', {class:'control', 'aria-label':'More actions'}, 'More');
-  const branchControls = make('div', {class:'branch-controls'});
-  overflow.append(overflowToggle);
-  headerActions.append(branchControls, overflow, themeButton());
+  const installButton = data.install ? (() => {
+    const status = make('span', {class:'header-install-status'}, 'Copy');
+    const swapLabel = text => {
+      if (reducedMotion.matches) { status.textContent = text; return; }
+      status.classList.add('is-swapping');
+      status.textContent = text;
+      requestAnimationFrame(() => status.classList.remove('is-swapping'));
+    };
+    const button = make('button', {class:'control header-install', type:'button', 'aria-label':`Copy install command: ${data.install}`, title:data.install, onClick:async () => {
+      clearTimeout(button.timer);
+      let label = 'Copied';
+      try { await navigator.clipboard.writeText(data.install); }
+      catch { label = 'Copy failed'; }
+      swapLabel(label);
+      announcement.textContent = `${label} install command`;
+      button.timer = setTimeout(() => swapLabel('Copy'), 1600);
+    }}, make('span', {class:'header-install-cmd'}, data.install), status);
+    return button;
+  })() : null;
+  const repoLink = data.repo && /^https:\/\/\S+$/.test(data.repo)
+    ? make('a', {class:'control header-repo', href:data.repo, target:'_blank', rel:'noopener noreferrer'}, 'GitHub ↗')
+    : null;
+  headerActions.append(...[installButton, repoLink, themeSwitch()].filter(Boolean));
   const header = make('header', {class:'journey-header'}, make('div', {class:'journey-title'}, make('h1', {}, data.title), data.subtitle ? make('span', {}, data.subtitle) : null), headerActions);
-  const canvasRegion = make('div', {class:'canvas-region'}, viewport,
-    make('div', {class:'zoom-controls', role:'group', 'aria-label':'Canvas zoom'}, zoomOut, zoomValue, zoomIn, fit));
-  root.append(header, canvasRegion, announcement);
-  // Move the same actions into a native disclosure on compact screens.
-  const compact = matchMedia('(max-width: 600px)');
-  function placeActions() {
-    overflow.open = false;
-    if (compact.matches) overflow.append(branchControls);
-    else headerActions.prepend(branchControls);
+  const minimapCanvas = make('canvas', {'aria-hidden':'true'});
+  const minimap = make('div', {class:'canvas-minimap is-hidden', role:'region', 'aria-label':'Canvas minimap. Click or drag to navigate.'}, minimapCanvas);
+  const canvasRegion = make('div', {class:'canvas-region'}, viewport, minimap,
+    make('div', {class:'canvas-controls'},
+      make('div', {class:'zoom-controls', role:'group', 'aria-label':'Canvas zoom'}, zoomOut, make('span', {class:'zoom-label', 'aria-hidden':'true'}, 'Zoom'), zoomValue, zoomIn), fit));
+  const existingLoader = root.querySelector('.journey-loader');
+  const loaderEl = existingLoader || make('div', {class:'journey-loader', role:'status', 'aria-live':'polite'},
+    make('header', {class:'journey-header'},
+      make('div', {class:'journey-title'},
+        make('p', {class:'loader-label'}, 'Loading journey...'),
+        make('span', {class:'loader-progress'}, '0%'))));
+  const loaderProgress = loaderEl.querySelector('.loader-progress');
+  let initialLoadSettled = false;
+  function finishInitialLoader(immediate = false) {
+    if (initialLoadSettled) return;
+    initialLoadSettled = true;
+    if (loaderProgress) loaderProgress.textContent = '100%';
+    root.classList.remove('is-loading');
+    if (immediate || reducedMotion.matches || !loaderEl.isConnected) {
+      loaderEl.remove();
+      return;
+    }
+    const anim = loaderEl.animate([{opacity:1}, {opacity:0}], {duration:220, easing:EASE_OUT, fill:'forwards'});
+    anim.onfinish = () => loaderEl.remove();
+    anim.oncancel = () => loaderEl.remove();
   }
-  compact.addEventListener('change', placeActions);
-  placeActions();
-  document.addEventListener('click', event => { if (!overflow.contains(event.target)) overflow.open = false; });
-  overflow.addEventListener('keydown', event => {
-    if (event.key === 'Escape') { overflow.open = false; overflowToggle.focus(); }
-  });
-  const dialogTitle = make('h2', {id:'screen-dialog-title'});
-  const dialogStatus = make('p', {class:'dialog-status'});
+  function trackInitialLoad() {
+    const imgs = [...canvas.querySelectorAll('.screen-button img')];
+    const total = imgs.length;
+    if (!total) { finishInitialLoader(true); return; }
+    let done = imgs.filter(img => img.complete).length;
+    if (done >= total) { finishInitialLoader(true); return; }
+    root.classList.add('is-loading');
+    const update = () => {
+      // Reserve 0..15% for HTML/JS boot and 15..100% for initial canvas screenshots.
+      const pct = done >= total ? 100 : Math.min(99, Math.round(15 + (done / total) * 85));
+      if (loaderProgress) loaderProgress.textContent = `${pct}%`;
+      if (done >= total) finishInitialLoader(false);
+    };
+    update();
+    for (const img of imgs) {
+      if (img.complete) continue;
+      const onDone = () => { done++; update(); };
+      img.addEventListener('load', onDone, {once:true});
+      img.addEventListener('error', onDone, {once:true});
+    }
+  }
+  root.replaceChildren(header, canvasRegion, announcement, loaderEl);
+
+  // ---------------------------------------------------------------------------
+  // Full-Window Detail Viewer & Tactile 3D Focus Wheel
+  // ---------------------------------------------------------------------------
+  // The detail is a full-window viewer: a rotary focus wheel of every screen,
+  // the enlarged screenshot (morphed via Shared-Element Spring FLIP), and
+  // Prev / branch actions / Next below it.
+  const dialogTitle = make('h2', {id:'screen-dialog-title', class:'sr-only'});
+  const dialogStatus = make('p', {class:'sr-only', id:'detail-status'});
+  const detailVeil = make('div', {class:'detail-veil', 'aria-hidden':'true'});
+  // Narrow windows hide the outline; this caption repeats the open screen's title and state there.
+  const caption = make('p', {class:'detail-caption', 'aria-hidden':'true'});
   const fullImage = make('img', {draggable:'false'});
-  const imageFrame = make('div', {class:'dialog-image'}, fullImage);
+  const imageFrame = make('div', {class:'dialog-image smooth-corners'}, fullImage);
   const dialogActions = make('div', {class:'dialog-actions'});
-  const close = make('button', {class:'control', type:'button', 'aria-label':'Close screenshot'}, 'Close ×');
-  const dialog = make('dialog', {class:'image-dialog', 'aria-labelledby':'screen-dialog-title'}, make('header', {}, dialogTitle, make('div', {class:'dialog-controls'}, themeButton(), close)), dialogStatus, imageFrame, dialogActions);
+  // Main-path screens in graph order, each followed by the screens of the branches it opens.
+  const sequence = [];
+  for (const node of data.graph.nodes) {
+    if (node.kind === 'screen') sequence.push({node, depth:0});
+    for (const branch of (data.branches || []).filter(branch => branch.from === node.id))
+      for (const item of branch.nodes) if (item.kind === 'screen') sequence.push({node:item, depth:1});
+  }
+  const outlineItems = new Map(sequence.map(({node, depth}, index) => [node.id, make('li', {class:`outline-entry depth-${depth}`, 'data-index':index},
+    make('button', {class:'outline-item', type:'button', onClick:() => {
+      if (wheel.suppressClick) { wheel.suppressClick = false; return; }
+      switchDetail(node);
+    }}, node.title))]));
+  const outlineList = make('ol', {}, ...outlineItems.values());
+  const outline = make('nav', {class:'detail-outline', 'aria-label':'Screens'}, outlineList);
+  const step = (label, iconName, offset) => {
+    const parts = [make('span', {class:'detail-step-icon'}, icon(iconName)), make('span', {}, label)];
+    return make('button', {class:'control detail-step', type:'button', onClick:() => {
+      const index = sequence.findIndex(entry => entry.node.id === detail.node?.id);
+      if (sequence[index + offset]) switchDetail(sequence[index + offset].node);
+    }}, ...(offset < 0 ? parts : parts.reverse()));
+  };
+  const previous = step('Prev', 'arrowLeft', -1), next = step('Next', 'arrowRight', 1);
+  const detailStage = make('div', {class:'detail-stage'}, imageFrame);
+  const bar = make('div', {class:'detail-bar'}, previous, dialogActions, next);
+  const dialog = make('dialog', {class:'image-dialog', 'aria-labelledby':'screen-dialog-title', 'aria-describedby':'detail-status'}, detailVeil, dialogTitle, dialogStatus, outline, detailStage, caption, bar);
   document.body.append(dialog);
-  close.addEventListener('click', () => closeDetail());
   dialog.addEventListener('click', event => {
-    const rect = dialog.getBoundingClientRect();
     // The second click of a double-click that opened the detail is not a dismissal.
-    if (event.detail < 2 && event.target === dialog && (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom)) closeDetail();
+    if (event.detail < 2 && [dialog, detailStage].includes(event.target)) closeDetail();
   });
+  let lastDetailRect = null;
+  const updateDetailScale = () => {
+    if (detail.node && imageFrame.offsetWidth) {
+      dialog.style.setProperty('--detail-scale', String(imageFrame.offsetWidth / (detail.node.width || 160)));
+      if (dialog.open && !detailFlipActive) lastDetailRect = imageFrame.getBoundingClientRect();
+    }
+  };
+  new ResizeObserver(updateDetailScale).observe(imageFrame);
+  fullImage.addEventListener('load', updateDetailScale);
 
   // ---------------------------------------------------------------------------
   // Virtual Camera & Physics Engine
   // ---------------------------------------------------------------------------
-  // Screen point S = world * cam.scale + (cam.x, cam.y).
-  // Rendered via a single GPU-composited 2D affine matrix() on .journey-canvas:
-  // zero scrollbars, zero layout thrash during gestures, subpixel-smooth at
-  // 120Hz+ with device-pixel snapping at rest for crisp text & 1px strokes.
   const MIN_SCALE = 0.05;
   const MAX_SCALE = 4;
   const ZOOM_STEP = 1.25;
@@ -132,20 +270,24 @@
   const BOUND_OMEGA = 0.015;        // Critically damped boundary spring (rad/ms)
   const ZOOM_OMEGA = 0.022;         // Snappy focal-locked log-zoom spring
   const PAN_OMEGA = 0.018;          // Keyboard/impulse pan spring
+  const WHEEL_FOLLOW_K = 0.032;     // Direct first-order tracking during scroll (zero overshoot)
+  const WHEEL_SETTLE_K = 0.020;     // Weighted zero-bounce settle to detent / clicked item
+  const WHEEL_RUBBER = 0.45;        // Tight, grounded overscroll resistance at list ends (~8px max)
+  const WHEEL_DECEL = 0.990;        // Calm drag-flick decay
+  const LN_WHEEL_DECEL = Math.log(WHEEL_DECEL);
   const FLING_MIN_SPEED = 0.08;     // px/ms threshold to launch inertial glide
   const MAX_FLING_SPEED = 4.5;      // px/ms ceiling
   const FLY_RHO = 1.42;             // van Wijk & Nuij (2003) optimal rho
 
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
-
   let view = data.graph;
   const expanded = new Set();
   const returnViews = new Map();
+  // The canvas opens at 100% from its top-left corner; only Fit to screen makes it follow the window.
   const cam = {x:0, y:0, scale:1};
-  let fitting = true;
+  let fitting = false;
   let vpWidth = 0, vpHeight = 0, vpLeft = 0, vpTop = 0;
   let lastZoomText = '', lastZoomOutDisabled = null, lastZoomInDisabled = null;
+  const branchRegionRects = new Map();
 
   function syncViewportMetrics() {
     const rect = viewport.getBoundingClientRect();
@@ -156,9 +298,6 @@
   }
   syncViewportMetrics();
 
-  // Generous soft world bounds: any node (even at the graph's edge) can be
-  // freely dragged to the center of the viewport, while keeping a slice of the
-  // journey reachable so a fling can never lose the graph into empty space.
   function cameraBounds(scale = cam.scale) {
     const contentW = view.width * scale;
     const contentH = view.height * scale;
@@ -174,11 +313,11 @@
 
   // Apple WWDC "Designing Fluid Interfaces" non-linear rubber-band & exact inverse.
   function rubberBand(overflow, dim) {
-    const d = Math.max(dim, 1);
+    const d = Math.max(dim, 0.001);
     return (overflow * d * RUBBER_COEFF) / (d + RUBBER_COEFF * overflow);
   }
   function unrubberBand(offset, dim) {
-    const d = Math.max(dim, 1);
+    const d = Math.max(dim, 0.001);
     const clamped = Math.min(offset, d * 0.94);
     return (clamped * d) / (RUBBER_COEFF * (d - clamped));
   }
@@ -194,7 +333,6 @@
   }
 
   // Exact analytical critically-damped spring: x'' + 2*w*x' + w^2*(x - target) = 0.
-  // Unconditionally stable at any refresh rate (60Hz / 120Hz / 240Hz) with zero drift.
   function stepSpring(x, v, target, omega, dt) {
     const dx = x - target;
     const exp = Math.exp(-omega * dt);
@@ -202,6 +340,339 @@
     return [target + (dx + a * dt) * exp, (v - a * omega * dt) * exp];
   }
 
+  // ---------------------------------------------------------------------------
+  // Smooth Elastic Focus List Physics (Left Detail Scrubber)
+  // ---------------------------------------------------------------------------
+  const wheelEntries = [...outlineItems.values()];
+  const WHEEL_STEP = 28;
+  const WHEEL_GAP = 14;
+  const wheel = {
+    pos: 0,
+    vel: 0,
+    target: 0,
+    rawTarget: 0,
+    activeH: 22,
+    curActiveH: 22,
+    syncOnGlide: false,
+    settleK: WHEEL_SETTLE_K,
+    mode: 'idle',
+    raf: 0,
+    last: 0,
+    snapTimer: 0,
+    scrub: null,
+    samples: [],
+    lastSwitchAt: 0,
+    suppressClick: false,
+  };
+
+  function maxWheelIndex() { return Math.max(0, sequence.length - 1); }
+
+  function renderWheel() {
+    if (!sequence.length) return;
+    const cushion = Math.max(0, (wheel.curActiveH / 2) + WHEEL_GAP + 10 - WHEEL_STEP);
+    for (let i = 0; i < wheelEntries.length; i++) {
+      const entry = wheelEntries[i];
+      const d = i - wheel.pos;
+      const absD = Math.abs(d);
+      const y = d * WHEEL_STEP + Math.sign(d) * Math.min(1, absD) * cushion;
+      const op = absD > 7 ? 0 : Math.max(0.22, 1 - absD * 0.14);
+      entry.style.transform = `translate3d(0, calc(-50% + ${y.toFixed(2)}px), 0)`;
+      entry.style.opacity = op.toFixed(3);
+      entry.style.pointerEvents = op < 0.15 ? 'none' : '';
+    }
+  }
+
+  function stopWheelMotion() {
+    wheel.mode = 'idle';
+    wheel.vel = 0;
+    clearTimeout(wheel.snapTimer);
+    wheel.snapTimer = 0;
+    if (wheel.raf) { cancelAnimationFrame(wheel.raf); wheel.raf = 0; }
+  }
+
+  function scheduleWheelFrame() {
+    if (wheel.raf) return;
+    wheel.raf = requestAnimationFrame(stepWheel);
+  }
+
+  function syncDetailToWheelIndex(index) {
+    const clamped = clamp(Math.round(index), 0, maxWheelIndex());
+    const entry = sequence[clamped];
+    if (entry && dialog.open && detail.node?.id !== entry.node.id) {
+      switchDetail(entry.node, {fromWheel:true});
+    }
+  }
+
+  function springWheelTo(targetIndex, {animate = true} = {}) {
+    const target = clamp(targetIndex, 0, maxWheelIndex());
+    wheel.target = target;
+    wheel.rawTarget = target;
+    clearTimeout(wheel.snapTimer);
+    wheel.snapTimer = 0;
+    if (!animate || reducedMotion.matches || (Math.abs(wheel.pos - target) < 0.002 && Math.abs(wheel.curActiveH - wheel.activeH) < 0.5)) {
+      stopWheelMotion();
+      wheel.pos = target;
+      wheel.curActiveH = wheel.activeH;
+      renderWheel();
+      return;
+    }
+    wheel.mode = 'glide';
+    wheel.syncOnGlide = false;
+    wheel.settleK = WHEEL_SETTLE_K;
+    wheel.vel = 0;
+    wheel.last = performance.now();
+    scheduleWheelFrame();
+  }
+
+  function stepWheel(now) {
+    wheel.raf = 0;
+    if (wheel.mode === 'idle') return;
+    const dt = clamp(now - wheel.last, 1, 32);
+    wheel.last = now;
+    const maxIdx = maxWheelIndex();
+    wheel.curActiveH += (wheel.activeH - wheel.curActiveH) * (1 - Math.exp(-0.022 * dt));
+
+    if (wheel.mode === 'inertia') {
+      const out = wheel.pos < 0 || wheel.pos > maxIdx;
+      if (out) {
+        const edge = clamp(wheel.pos, 0, maxIdx);
+        wheel.mode = 'glide';
+        wheel.target = wheel.rawTarget = edge;
+        wheel.settleK = WHEEL_SETTLE_K;
+        wheel.syncOnGlide = false;
+        wheel.vel = 0;
+      } else {
+        const decay = Math.pow(WHEEL_DECEL, dt);
+        wheel.pos += wheel.vel * (decay - 1) / LN_WHEEL_DECEL;
+        wheel.vel *= decay;
+        syncDetailToWheelIndex(wheel.pos);
+        if (Math.abs(wheel.vel) < 0.0022) {
+          const target = clamp(Math.round(wheel.pos), 0, maxIdx);
+          syncDetailToWheelIndex(target);
+          wheel.mode = 'glide';
+          wheel.syncOnGlide = false;
+          wheel.settleK = WHEEL_SETTLE_K;
+          wheel.target = wheel.rawTarget = target;
+          wheel.vel = 0;
+        }
+      }
+      renderWheel();
+      if (wheel.mode !== 'idle') scheduleWheelFrame();
+      return;
+    }
+
+    if (wheel.mode === 'glide') {
+      // First-order exponential ease: weighted, silky, and mathematically zero-overshoot.
+      const alpha = 1 - Math.exp(-wheel.settleK * dt);
+      wheel.pos += (wheel.target - wheel.pos) * alpha;
+      if (wheel.syncOnGlide) syncDetailToWheelIndex(wheel.pos);
+      if (Math.abs(wheel.pos - wheel.target) < 0.002 && Math.abs(wheel.curActiveH - wheel.activeH) < 0.5) {
+        wheel.pos = wheel.target;
+        wheel.curActiveH = wheel.activeH;
+        wheel.mode = 'idle';
+      }
+      renderWheel();
+      if (wheel.mode !== 'idle') scheduleWheelFrame();
+    }
+  }
+
+  function scrubWheelBy(deltaIndex) {
+    clearTimeout(wheel.snapTimer);
+    const maxIdx = maxWheelIndex();
+    if (wheel.mode === 'idle') wheel.rawTarget = wheel.pos;
+    // Clamp excess overscroll so scrolling hard against an end never accumulates debt.
+    wheel.rawTarget = clamp(wheel.rawTarget + deltaIndex, -0.9, maxIdx + 0.9);
+    const raw = wheel.rawTarget;
+    if (raw < 0) wheel.target = -rubberBand(-raw, WHEEL_RUBBER);
+    else if (raw > maxIdx) wheel.target = maxIdx + rubberBand(raw - maxIdx, WHEEL_RUBBER);
+    else wheel.target = raw;
+    if (reducedMotion.matches) {
+      const detent = clamp(Math.round(wheel.target), 0, maxIdx);
+      wheel.pos = wheel.target = wheel.rawTarget = detent;
+      wheel.curActiveH = wheel.activeH;
+      syncDetailToWheelIndex(detent);
+      renderWheel();
+      return;
+    }
+    wheel.syncOnGlide = true;
+    wheel.settleK = WHEEL_FOLLOW_K;
+    if (wheel.mode !== 'glide') {
+      wheel.mode = 'glide';
+      wheel.last = performance.now();
+    }
+    scheduleWheelFrame();
+    wheel.snapTimer = setTimeout(() => {
+      wheel.snapTimer = 0;
+      const detent = clamp(Math.round(wheel.target), 0, maxWheelIndex());
+      wheel.target = wheel.rawTarget = detent;
+      wheel.syncOnGlide = true;
+      wheel.settleK = WHEEL_SETTLE_K;
+      if (wheel.mode !== 'glide') {
+        wheel.mode = 'glide';
+        wheel.last = performance.now();
+      }
+      scheduleWheelFrame();
+    }, 105);
+  }
+
+  // Direct pointer drag-scrub on the left focus list with calm inertia + zero-bounce detent.
+  outline.addEventListener('pointerdown', event => {
+    if (!dialog.open || (event.pointerType === 'mouse' && event.button !== 0)) return;
+    stopWheelMotion();
+    wheel.suppressClick = false;
+    const maxIdx = maxWheelIndex();
+    const rawPos = wheel.pos < 0 ? -unrubberBand(-wheel.pos, WHEEL_RUBBER) : wheel.pos > maxIdx ? maxIdx + unrubberBand(wheel.pos - maxIdx, WHEEL_RUBBER) : wheel.pos;
+    wheel.scrub = {id:event.pointerId, startY:event.clientY, lastY:event.clientY, rawPos, active:false};
+    wheel.samples = [{y:event.clientY, t:performance.now()}];
+  });
+  outline.addEventListener('pointermove', event => {
+    const s = wheel.scrub;
+    if (!s || s.id !== event.pointerId) return;
+    if (event.pointerType === 'mouse' && !(event.buttons & 1)) { wheel.scrub = null; outline.classList.remove('is-scrubbing'); return; }
+    if (!s.active) {
+      if (Math.abs(event.clientY - s.startY) < 4) return;
+      s.active = true;
+      try { outline.setPointerCapture(event.pointerId); } catch {}
+      outline.classList.add('is-scrubbing');
+    }
+    event.preventDefault();
+    const dy = event.clientY - s.lastY;
+    s.lastY = event.clientY;
+    s.rawPos -= dy / 36;
+    const maxIdx = maxWheelIndex();
+    if (s.rawPos < 0) wheel.pos = -rubberBand(-s.rawPos, WHEEL_RUBBER);
+    else if (s.rawPos > maxIdx) wheel.pos = maxIdx + rubberBand(s.rawPos - maxIdx, WHEEL_RUBBER);
+    else wheel.pos = s.rawPos;
+    const now = event.timeStamp || performance.now();
+    wheel.samples.push({y:event.clientY, t:now});
+    while (wheel.samples.length > 2 && wheel.samples[0].t < now - 90) wheel.samples.shift();
+    syncDetailToWheelIndex(wheel.pos);
+    renderWheel();
+  });
+  const endWheelScrub = event => {
+    const s = wheel.scrub;
+    if (!s || s.id !== event.pointerId) return;
+    if (outline.hasPointerCapture(event.pointerId)) {
+      try { outline.releasePointerCapture(event.pointerId); } catch {}
+    }
+    wheel.scrub = null;
+    outline.classList.remove('is-scrubbing');
+    if (!s.active) return;
+    wheel.suppressClick = true;
+    const now = event.timeStamp || performance.now();
+    let vel = 0;
+    if (wheel.samples.length >= 3 && now - wheel.samples.at(-1).t < 85) {
+      const dt = wheel.samples.at(-1).t - wheel.samples[0].t;
+      if (dt >= 16) vel = clamp(-((wheel.samples.at(-1).y - wheel.samples[0].y) / 36) / dt, -0.025, 0.025);
+    }
+    wheel.samples.length = 0;
+    if (!reducedMotion.matches && Math.abs(vel) > 0.003) {
+      wheel.mode = 'inertia';
+      wheel.vel = vel;
+      wheel.last = performance.now();
+      scheduleWheelFrame();
+    } else {
+      const detent = clamp(Math.round(wheel.pos), 0, maxWheelIndex());
+      syncDetailToWheelIndex(detent);
+      springWheelTo(detent, {animate:true});
+    }
+  };
+  outline.addEventListener('pointerup', endWheelScrub);
+  outline.addEventListener('pointercancel', endWheelScrub);
+  outline.addEventListener('lostpointercapture', endWheelScrub);
+
+  // ---------------------------------------------------------------------------
+  // Shared-Element Spring FLIP Morph (Open & Reverse-Close)
+  // ---------------------------------------------------------------------------
+  let detailFlipActive = false;
+  let activeGhost = null;
+
+  function clearFlipGhost() {
+    if (!activeGhost) return;
+    for (const el of activeGhost) el.remove();
+    activeGhost = null;
+  }
+
+  function animateDetailOpen(sourceRect) {
+    clearFlipGhost();
+    if (reducedMotion.matches) { lastDetailRect = imageFrame.getBoundingClientRect(); return; }
+    for (const anim of imageFrame.getAnimations()) anim.cancel();
+    for (const anim of detailVeil.getAnimations()) anim.cancel();
+    for (const anim of outline.getAnimations()) anim.cancel();
+    for (const anim of bar.getAnimations()) anim.cancel();
+    const targetRect = imageFrame.getBoundingClientRect();
+    lastDetailRect = targetRect;
+    detailVeil.animate([{opacity:0}, {opacity:1}], {duration:200, easing:EASE_OUT});
+    outline.animate([
+      {opacity:0, transform:'translate3d(-10px, 0, 0)'},
+      {opacity:1, transform:'translate3d(0, 0, 0)'},
+    ], {duration:240, easing:EASE_OUT});
+    bar.animate([{opacity:0}, {opacity:1}], {duration:200, easing:EASE_OUT});
+    if (sourceRect && sourceRect.width > 0 && sourceRect.height > 0 && targetRect.width > 0 && targetRect.height > 0) {
+      const dx = (sourceRect.left + sourceRect.width / 2) - (targetRect.left + targetRect.width / 2);
+      const dy = (sourceRect.top + sourceRect.height / 2) - (targetRect.top + targetRect.height / 2);
+      const sx = clamp(sourceRect.width / targetRect.width, 0.12, 2);
+      const sy = clamp(sourceRect.height / targetRect.height, 0.12, 2);
+      detailFlipActive = true;
+      const anim = imageFrame.animate([
+        {transform:`translate3d(${dx}px, ${dy}px, 0) scale(${sx}, ${sy})`, opacity:0.94},
+        {transform:'translate3d(0, 0, 0) scale(1, 1)', opacity:1},
+      ], {duration:300, easing:SPRING_SNAPPY});
+      const done = () => { detailFlipActive = false; updateDetailScale(); };
+      anim.onfinish = done;
+      anim.oncancel = done;
+    } else {
+      imageFrame.animate([
+        {transform:'scale(0.96)', opacity:0},
+        {transform:'scale(1)', opacity:1},
+      ], {duration:240, easing:SPRING_SNAPPY});
+    }
+  }
+
+  function animateDetailClose(node, fromRect, imgSrc, platform, borderRadius) {
+    clearFlipGhost();
+    if (reducedMotion.matches || !fromRect || !fromRect.width || !fromRect.height || !imgSrc) return;
+    const dest = node ? triggerFor(node) : null;
+    const destRect = dest?.isConnected ? dest.getBoundingClientRect() : null;
+    const visibleOnCanvas = Boolean(destRect && destRect.width > 0 && destRect.height > 0 &&
+      destRect.right > vpLeft && destRect.left < vpLeft + vpWidth && destRect.bottom > vpTop && destRect.top < vpTop + vpHeight);
+    const veil = make('div', {class:'flip-veil', 'aria-hidden':'true'});
+    const ghost = make('div', {class:'flip-ghost smooth-corners', 'data-platform':platform || 'desktop-web', 'aria-hidden':'true'}, make('img', {src:imgSrc, alt:''}));
+    Object.assign(ghost.style, {
+      left:`${fromRect.left}px`, top:`${fromRect.top}px`, width:`${fromRect.width}px`, height:`${fromRect.height}px`,
+      borderRadius:borderRadius || '',
+    });
+    document.body.append(veil, ghost);
+    activeGhost = [veil, ghost];
+    veil.animate([{opacity:1}, {opacity:0}], {duration:200, easing:EASE_OUT, fill:'forwards'});
+    let keyframes;
+    if (visibleOnCanvas) {
+      const dx = (destRect.left + destRect.width / 2) - (fromRect.left + fromRect.width / 2);
+      const dy = (destRect.top + destRect.height / 2) - (fromRect.top + fromRect.height / 2);
+      const sx = clamp(destRect.width / fromRect.width, 0.12, 2);
+      const sy = clamp(destRect.height / fromRect.height, 0.12, 2);
+      keyframes = [
+        {transform:'translate3d(0, 0, 0) scale(1, 1)', opacity:1},
+        {transform:`translate3d(${dx}px, ${dy}px, 0) scale(${sx}, ${sy})`, opacity:0.08},
+      ];
+    } else {
+      keyframes = [
+        {transform:'scale(1)', opacity:1},
+        {transform:'scale(0.94)', opacity:0},
+      ];
+    }
+    const anim = ghost.animate(keyframes, {duration:250, easing:EASE_OUT, fill:'forwards'});
+    const cleanup = () => {
+      if (activeGhost?.[1] === ghost) activeGhost = null;
+      veil.remove(); ghost.remove();
+    };
+    anim.onfinish = cleanup;
+    anim.oncancel = cleanup;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Camera Commit, Physics Step & Geodesic Flight
+  // ---------------------------------------------------------------------------
   // Single-property GPU commit; snaps to device pixel grid only at rest.
   function commitCamera(snap = false) {
     let x = cam.x, y = cam.y;
@@ -217,7 +688,278 @@
     const inDisabled = cam.scale >= MAX_SCALE - 1e-4;
     if (outDisabled !== lastZoomOutDisabled) { zoomOut.disabled = outDisabled; lastZoomOutDisabled = outDisabled; }
     if (inDisabled !== lastZoomInDisabled) { zoomIn.disabled = inDisabled; lastZoomInDisabled = inDisabled; }
+    drawMinimap();
   }
+
+  // ---------------------------------------------------------------------------
+  // High-DPI Interactive Spatial Minimap (Toggle with M)
+  // ---------------------------------------------------------------------------
+  const minimapCtx = minimapCanvas.getContext('2d');
+  let minimapUserHidden = false;
+  let minimapScrub = null;
+  let minimapGeom = {scale:1, ox:0, oy:0, w:160, h:100};
+
+  function updateMinimapVisibility() {
+    const fitsAll = view.width * cam.scale <= vpWidth + 4 && view.height * cam.scale <= vpHeight + 4;
+    minimap.classList.toggle('is-hidden', minimapUserHidden || fitsAll);
+  }
+
+  function drawMinimap() {
+    if (!minimapCtx || !view) return;
+    updateMinimapVisibility();
+    if (minimap.classList.contains('is-hidden')) return;
+    const cssW = minimapCanvas.clientWidth || 160;
+    const cssH = minimapCanvas.clientHeight || 100;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const pw = Math.round(cssW * dpr), ph = Math.round(cssH * dpr);
+    if (minimapCanvas.width !== pw || minimapCanvas.height !== ph) {
+      minimapCanvas.width = pw; minimapCanvas.height = ph;
+    }
+    const pad = 6;
+    const s = Math.min((cssW - pad * 2) / Math.max(1, view.width), (cssH - pad * 2) / Math.max(1, view.height));
+    const ox = (cssW - view.width * s) / 2;
+    const oy = (cssH - view.height * s) / 2;
+    minimapGeom = {scale:s, ox, oy, w:cssW, h:cssH};
+
+    minimapCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    minimapCtx.clearRect(0, 0, cssW, cssH);
+    const dark = theme === 'dark';
+    // Subtle expanded branch frames footprint.
+    for (const rect of branchRegionRects.values()) {
+      minimapCtx.fillStyle = dark ? 'rgba(255,255,255,0.035)' : 'rgba(0,0,0,0.025)';
+      minimapCtx.strokeStyle = dark ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.07)';
+      minimapCtx.lineWidth = 0.75;
+      minimapCtx.beginPath();
+      minimapCtx.roundRect(ox + rect.x * s, oy + rect.y * s, Math.max(4, rect.width * s), Math.max(4, rect.height * s), 3);
+      minimapCtx.fill();
+      minimapCtx.stroke();
+    }
+    // Delicate flow edges footprint.
+    minimapCtx.strokeStyle = dark ? 'rgba(255,255,255,0.12)' : 'rgba(0,0,0,0.08)';
+    minimapCtx.lineWidth = 0.75;
+    minimapCtx.beginPath();
+    for (const edge of view.edges) {
+      if (!edge.points?.length) continue;
+      minimapCtx.moveTo(ox + edge.points[0][0] * s, oy + edge.points[0][1] * s);
+      for (let i = 1; i < edge.points.length; i++) minimapCtx.lineTo(ox + edge.points[i][0] * s, oy + edge.points[i][1] * s);
+    }
+    minimapCtx.stroke();
+    // Airy neutral nodes footprint.
+    for (const node of view.nodes) {
+      const nw = (node.width || 160) * s;
+      let nh = (node.kind === 'screen' ? (node.width || 160) * 0.65 : 68) * s;
+      if (node.kind === 'screen') {
+        const sc = data.screens[node.screen];
+        const v = sc && variantFor(sc);
+        if (v?.width && v?.height) nh = nw * (v.height / v.width);
+      }
+      minimapCtx.fillStyle = node.kind === 'screen'
+        ? (dark ? 'rgba(255,255,255,0.16)' : 'rgba(0,0,0,0.11)')
+        : (dark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)');
+      minimapCtx.beginPath();
+      minimapCtx.roundRect(ox + node.x * s, oy + node.y * s, Math.max(2, nw), Math.max(2, nh), 2);
+      minimapCtx.fill();
+    }
+    // Crisp, low-contrast hairline viewport reticle.
+    const vx = Math.round((-cam.x / cam.scale) * s + ox) + 0.5;
+    const vy = Math.round((-cam.y / cam.scale) * s + oy) + 0.5;
+    const vw = Math.max(6, Math.round((vpWidth / cam.scale) * s));
+    const vh = Math.max(6, Math.round((vpHeight / cam.scale) * s));
+    minimapCtx.fillStyle = dark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.03)';
+    minimapCtx.strokeStyle = dark ? 'rgba(255,255,255,0.24)' : 'rgba(0,0,0,0.18)';
+    minimapCtx.lineWidth = 0.75;
+    minimapCtx.beginPath();
+    minimapCtx.roundRect(vx, vy, vw, vh, 3.5);
+    minimapCtx.fill();
+    minimapCtx.stroke();
+  }
+
+  function panToMinimapPoint(clientX, clientY, animate = false) {
+    const rect = minimapCanvas.getBoundingClientRect();
+    const mx = clientX - rect.left;
+    const my = clientY - rect.top;
+    const wx = (mx - minimapGeom.ox) / minimapGeom.scale;
+    const wy = (my - minimapGeom.oy) / minimapGeom.scale;
+    fitting = false;
+    const b = cameraBounds(cam.scale);
+    const tx = clamp(vpWidth / 2 - wx * cam.scale, b.minX, b.maxX);
+    const ty = clamp(vpHeight / 2 - wy * cam.scale, b.minY, b.maxY);
+    if (animate) flyTo(tx, ty, cam.scale, {animate:true});
+    else { stopMotion(); cam.x = tx; cam.y = ty; commitCamera(false); }
+  }
+
+  minimap.addEventListener('pointerdown', event => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    event.preventDefault();
+    event.stopPropagation();
+    minimapScrub = event.pointerId;
+    try { minimap.setPointerCapture(event.pointerId); } catch {}
+    panToMinimapPoint(event.clientX, event.clientY, false);
+  });
+  minimap.addEventListener('pointermove', event => {
+    if (minimapScrub !== event.pointerId) return;
+    if (event.pointerType === 'mouse' && !(event.buttons & 1)) { minimapScrub = null; return; }
+    event.preventDefault();
+    panToMinimapPoint(event.clientX, event.clientY, false);
+  });
+  const endMinimapScrub = event => {
+    if (minimapScrub !== event.pointerId) return;
+    minimapScrub = null;
+    if (minimap.hasPointerCapture(event.pointerId)) { try { minimap.releasePointerCapture(event.pointerId); } catch {} }
+    commitCamera(true);
+  };
+  minimap.addEventListener('pointerup', endMinimapScrub);
+  minimap.addEventListener('pointercancel', endMinimapScrub);
+  minimap.addEventListener('lostpointercapture', endMinimapScrub);
+
+  // ---------------------------------------------------------------------------
+  // Spatial Quick-Jump Command Palette (Cmd/Ctrl+K or /)
+  // ---------------------------------------------------------------------------
+  const paletteInput = make('input', {class:'palette-input', type:'text', placeholder:'Jump to screen, branch, or action…', 'aria-label':'Search journey nodes and actions', autocomplete:'off', spellcheck:'false'});
+  const paletteList = make('ul', {class:'palette-list', role:'listbox'});
+  const paletteCard = make('div', {class:'palette-card'},
+    make('div', {class:'palette-input-row'}, paletteInput, make('span', {class:'palette-hint', 'aria-hidden':'true'}, 'ESC')),
+    paletteList);
+  const paletteOverlay = make('div', {class:'palette-backdrop', role:'dialog', 'aria-modal':'true', 'aria-label':'Quick jump palette', hidden:'true'}, paletteCard);
+  document.body.append(paletteOverlay);
+
+  let paletteOpen = false, paletteMatches = [], paletteIndex = 0, paletteReturnFocus = null;
+
+  function paletteEntries() {
+    const entries = [];
+    const mainNodes = data.graph.nodes;
+    for (const node of mainNodes) {
+      entries.push({kind:node.kind, label:node.title, meta:node.kind === 'screen' ? 'Screen' : node.kind === 'decision' ? 'Decision' : 'Step', node});
+    }
+    for (const branch of (data.branches || [])) {
+      for (const node of branch.nodes) {
+        entries.push({kind:node.kind, label:node.title, meta:branch.title, node, branch});
+      }
+    }
+    entries.push(
+      {kind:'action', label:'Fit to screen', meta:'0', run:() => fitCanvas({animate:true})},
+      {kind:'action', label:'Reset zoom to 100%', meta:'1', run:() => { syncViewportMetrics(); fitting = false; const wx = (vpWidth / 2 - cam.x) / cam.scale, wy = (vpHeight / 2 - cam.y) / cam.scale; flyTo(vpWidth / 2 - wx, vpHeight / 2 - wy, 1, {animate:true}); }},
+      {kind:'action', label:`Switch to ${theme === 'light' ? 'Dark' : 'Light'} mode`, meta:'Theme', run:() => setTheme(theme === 'light' ? 'dark' : 'light', {animate:true})},
+      {kind:'action', label:`${minimapUserHidden ? 'Show' : 'Hide'} minimap`, meta:'M', run:() => { minimapUserHidden = !minimapUserHidden; drawMinimap(); }},
+    );
+    if (installButton) entries.push({kind:'action', label:'Copy install command', meta:'CLI', run:() => installButton.click()});
+    return entries;
+  }
+
+  function fuzzyScore(query, text) {
+    if (!query) return 1;
+    const q = query.toLowerCase(), t = text.toLowerCase();
+    const idx = t.indexOf(q);
+    if (idx !== -1) return 100 - idx;
+    let qi = 0, score = 0;
+    for (let ti = 0; ti < t.length && qi < q.length; ti++) {
+      if (t[ti] === q[qi]) { qi++; score += 2; }
+    }
+    return qi === q.length ? score : 0;
+  }
+
+  function renderPalette() {
+    const q = paletteInput.value.trim();
+    paletteMatches = paletteEntries()
+      .map(item => ({item, score:Math.max(fuzzyScore(q, item.label), fuzzyScore(q, item.meta) * 0.6)}))
+      .filter(entry => entry.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 12)
+      .map(entry => entry.item);
+    paletteIndex = clamp(paletteIndex, 0, Math.max(0, paletteMatches.length - 1));
+    if (!paletteMatches.length) {
+      paletteList.replaceChildren(make('li', {class:'palette-empty'}, 'No matching nodes or actions'));
+      return;
+    }
+    paletteList.replaceChildren(...paletteMatches.map((item, i) => {
+      const btn = make('button', {class:'palette-item', type:'button', role:'option', 'aria-selected':String(i === paletteIndex), onMouseenter:() => { paletteIndex = i; updatePaletteSelection(); }, onClick:event => executePaletteItem(item, event.shiftKey)},
+        make('span', {}, item.label), make('span', {class:'palette-meta'}, item.meta));
+      return make('li', {}, btn);
+    }));
+  }
+
+  function updatePaletteSelection() {
+    const buttons = paletteList.querySelectorAll('.palette-item');
+    buttons.forEach((btn, i) => btn.setAttribute('aria-selected', String(i === paletteIndex)));
+    buttons[paletteIndex]?.scrollIntoView?.({block:'nearest'});
+  }
+
+  function openPalette() {
+    if (paletteOpen || dialog.open) return;
+    paletteReturnFocus = document.activeElement;
+    paletteOpen = true;
+    paletteInput.value = '';
+    paletteIndex = 0;
+    paletteOverlay.hidden = false;
+    renderPalette();
+    paletteInput.focus();
+    if (!reducedMotion.matches) {
+      paletteOverlay.animate([{opacity:0}, {opacity:1}], {duration:160, easing:EASE_OUT});
+      paletteCard.animate([
+        {opacity:0, transform:'translate3d(0, -8px, 0) scale(0.97)'},
+        {opacity:1, transform:'translate3d(0, 0, 0) scale(1)'},
+      ], {duration:220, easing:SPRING_SNAPPY});
+    }
+  }
+
+  function closePalette({restoreFocus = true} = {}) {
+    if (!paletteOpen) return;
+    paletteOpen = false;
+    paletteOverlay.hidden = true;
+    if (restoreFocus && paletteReturnFocus?.isConnected) paletteReturnFocus.focus({preventScroll:true});
+    paletteReturnFocus = null;
+  }
+
+  function executePaletteItem(item, openDetailDirect = false) {
+    closePalette({restoreFocus:false});
+    if (item.run) { item.run(); viewport.focus({preventScroll:true}); return; }
+    const target = resolveNode(item.node.id);
+    if (!target) return;
+    if (openDetailDirect && target.kind === 'screen') { openScreen(target); return; }
+    locateNode(target, {animate:true});
+    document.getElementById(`node-${target.id}`)?.focus({preventScroll:true});
+  }
+
+  paletteOverlay.addEventListener('click', event => { if (event.target === paletteOverlay) closePalette(); });
+  paletteInput.addEventListener('input', () => { paletteIndex = 0; renderPalette(); });
+  paletteInput.addEventListener('keydown', event => {
+    if (event.key === 'Escape') { event.preventDefault(); closePalette(); return; }
+    if (event.key === 'ArrowDown') { event.preventDefault(); if (paletteMatches.length) { paletteIndex = (paletteIndex + 1) % paletteMatches.length; updatePaletteSelection(); } return; }
+    if (event.key === 'ArrowUp') { event.preventDefault(); if (paletteMatches.length) { paletteIndex = (paletteIndex - 1 + paletteMatches.length) % paletteMatches.length; updatePaletteSelection(); } return; }
+    if (event.key === 'Enter' && paletteMatches[paletteIndex]) { event.preventDefault(); executePaletteItem(paletteMatches[paletteIndex], event.shiftKey); }
+  });
+
+  // ---------------------------------------------------------------------------
+  // Predictive Image Prefetching & Idle Opposite-Theme Warming
+  // ---------------------------------------------------------------------------
+  const prefetchedUrls = new Set();
+  function prefetchUrl(url) {
+    if (!url || prefetchedUrls.has(url)) return;
+    prefetchedUrls.add(url);
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = url;
+    img.decode?.().catch(() => {});
+  }
+  function prefetchDetailNeighbors(index) {
+    for (const offset of [1, -1, 2]) {
+      const entry = sequence[index + offset];
+      if (!entry) continue;
+      const screen = data.screens[entry.node.screen];
+      if (screen) prefetchUrl(variantFor(screen).src);
+    }
+  }
+  function warmOppositeTheme() {
+    const alt = theme === 'light' ? 'dark' : 'light';
+    let warmed = 0;
+    for (const node of data.graph.nodes) {
+      if (node.kind !== 'screen' || warmed >= 6) continue;
+      const src = data.screens[node.screen]?.variants?.[alt]?.src;
+      if (src) { prefetchUrl(src); warmed++; }
+    }
+  }
+  const idleWarm = window.requestIdleCallback || (fn => setTimeout(fn, 600));
+  idleWarm(() => warmOppositeTheme());
 
   let motion = null;
   let rafId = 0;
@@ -249,7 +991,6 @@
     if (m.mode === 'flyTo') {
       const elapsed = Math.max(0, now - m.start);
       const p = m.duration <= 0 ? 1 : Math.min(1, elapsed / m.duration);
-      // Smooth cubic ease-in-out on top of van Wijk & Nuij's hyperbolic geodesic.
       const t = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
       if (p >= 1) {
         cam.x = m.targetX; cam.y = m.targetY; cam.scale = m.targetScale;
@@ -507,7 +1248,9 @@
     syncViewportMetrics();
     fitting = false;
     const s = clamp(Math.min(1, (vpWidth - 48) / bounds.width, (vpHeight - 48) / bounds.height), MIN_SCALE, MAX_SCALE);
-    const x = vpWidth / 2 - (bounds.x + bounds.width / 2) * s;
+    // A canvas that fits across stays centred whichever node is located.
+    const across = view.width * s <= vpWidth;
+    const x = across ? (vpWidth - view.width * s) / 2 : vpWidth / 2 - (bounds.x + bounds.width / 2) * s;
     const y = vpHeight / 2 - (bounds.y + bounds.height / 2) * s;
     flyTo(x, y, s, {animate});
   }
@@ -515,6 +1258,7 @@
   // ---------------------------------------------------------------------------
   // Graph & Branch State
   // ---------------------------------------------------------------------------
+  let freshlyExpandedBranch = null;
   function rebuildView() {
     const branches = (data.branches || []).filter(branch => expanded.has(branch.id));
     view = {...data.graph,
@@ -522,48 +1266,47 @@
       height: Math.max(data.graph.height, ...branches.map(branch => branch.bounds.y + branch.bounds.height)),
       nodes: [...data.graph.nodes, ...branches.flatMap(branch => branch.nodes)],
       edges: [...data.graph.edges, ...branches.flatMap(branch => branch.edges)]};
-    overflow.hidden = branches.length === 0;
-    branchControls.replaceChildren(...branches.map(branch => make('button', {class:'control', type:'button', onClick:() => toggleBranch(branch, false)}, `Collapse ${branch.title} ×`)));
   }
   function toggleBranch(branch, show = !expanded.has(branch.id)) {
-    overflow.open = false;
     // The branch takes over the view and focus, so the detail must not restore them.
-    closeDetail({restore:false});
+    closeDetail({restore:false, animate:false});
     if (show) {
       returnViews.set(branch.id, {scale:cam.scale, x:cam.x, y:cam.y, fitting});
       expanded.add(branch.id);
+      freshlyExpandedBranch = branch;
     } else expanded.delete(branch.id);
     rebuildView(); render();
+    freshlyExpandedBranch = null;
     if (show) {
-      focusBounds(branch.bounds, {animate:true});
+      const region = branchRegionRects.get(branch.id);
+      const box = region ? {
+        x: Math.min(branch.bounds.x, region.x),
+        y: Math.min(branch.bounds.y, region.y),
+        width: Math.max(branch.bounds.x + branch.bounds.width, region.x + region.width) - Math.min(branch.bounds.x, region.x),
+        height: Math.max(branch.bounds.y + branch.bounds.height, region.y + region.height) - Math.min(branch.bounds.y, region.y),
+      } : branch.bounds;
+      focusBounds(box, {animate:true});
       document.getElementById(`node-${branch.nodes[0].id}`).focus({preventScroll:true});
     } else {
       const origin = view.nodes.find(node => node.id === branch.from);
       const previous = returnViews.get(branch.id);
       if (previous) {
         fitting = previous.fitting;
-        flyTo(previous.x, previous.y, previous.scale, {animate:true});
+        if (fitting) fitCanvas({animate:true});
+        else flyTo(previous.x, previous.y, previous.scale, {animate:true});
         returnViews.delete(branch.id);
       } else focusBounds({x:origin.x - 40, y:origin.y - 40, width:640, height:600}, {animate:true});
       document.querySelector(`#node-${branch.from} .branch-trigger`).focus({preventScroll:true});
     }
   }
   function branchButton(branch) {
-    return make('button', {class:'control branch-trigger', type:'button', 'aria-expanded':expanded.has(branch.id), onClick:() => toggleBranch(branch)}, `${branch.action} ${expanded.has(branch.id) ? '−' : '+'}`);
+    return make('button', {class:'control branch-trigger', type:'button', 'aria-expanded':expanded.has(branch.id), onClick:() => toggleBranch(branch)}, branch.action, icon('chevron'));
   }
 
   // ---------------------------------------------------------------------------
   // Screenshot Detail Dialog & History Ownership
   // ---------------------------------------------------------------------------
-  // The enlarged screenshot is one history entry (`?detail=<node>`). Every way
-  // back — Close, Escape, the backdrop, a branch action, browser Back or a
-  // swipe — closes the dialog and runs `finishDetail` exactly once, which
-  // restores the canvas view it covered, returns focus without scrolling and
-  // removes the entry. Native closes (Escape, close watchers) reach it through
-  // the queued `close` event, so the next open settles one still pending.
   const detail = {node:null, trigger:null, view:null};
-  // Entries pushed by this document. After a reload the entry before a
-  // restored detail belongs to the discarded document, so Back would reload.
   const page = Math.random().toString(36).slice(2);
   let awaitingPop = false, queuedOpen = null, settleTimer;
   const detailURL = id => {
@@ -573,22 +1316,26 @@
   };
   const triggerFor = node => document.querySelector(`#node-${node.id} .screen-button`);
   function openScreen(node, trigger = triggerFor(node)) {
-    if (!dialog.open) finishDetail();
-    // A Back from the previous detail is still traversing; pushing now would
-    // let that traversal land on the wrong entry.
-    if (awaitingPop) { queuedOpen = node; return; }
+    if (!dialog.open) finishDetail({animate:false});
+    if (awaitingPop) { queuedOpen = () => openScreen(node, trigger); return; }
     showDetail(node, trigger);
     history.pushState({...history.state, journeyDetail:node.id, journeyPage:page}, '', detailURL(node.id));
   }
-  function closeDetail({restore = true} = {}) {
+  function closeDetail({restore = true, animate = true} = {}) {
     if (!dialog.open) return;
+    if (imageFrame.offsetWidth) lastDetailRect = imageFrame.getBoundingClientRect();
     dialog.close();
-    finishDetail(restore);
+    finishDetail({restore, animate});
   }
-  function finishDetail(restore = true) {
+  function finishDetail({restore = true, animate = true} = {}) {
     const {node, trigger, view:covered} = detail;
     if (!node) return;
+    const fromRect = lastDetailRect;
+    const imgSrc = fullImage.currentSrc || fullImage.src;
+    const platform = imageFrame.dataset.platform;
+    const borderRadius = dialog.open ? getComputedStyle(imageFrame).borderTopLeftRadius : imageFrame.dataset.lastRadius;
     Object.assign(detail, {node:null, trigger:null, view:null});
+    stopWheelMotion();
     resetDetailZoom();
     if (restore) {
       syncViewportMetrics();
@@ -599,11 +1346,11 @@
       }
       if (trigger?.isConnected) trigger.focus({preventScroll:true});
     }
+    if (animate && restore) animateDetailClose(node, fromRect, imgSrc, platform, borderRadius);
     if (!new URLSearchParams(location.search).has('detail')) return;
     if (history.state?.journeyDetail === node.id && history.state.journeyPage === page) {
       awaitingPop = true;
       history.back();
-      // Never leave opening blocked if the traversal is dropped.
       settleTimer = setTimeout(settleHistory, 1000);
     } else history.replaceState(history.state, '', detailURL(null));
   }
@@ -611,32 +1358,89 @@
     awaitingPop = false; clearTimeout(settleTimer);
     const next = queuedOpen;
     queuedOpen = null;
-    if (next) openScreen(next);
+    next?.();
   }
-  // Browsers may deliver that event only after a quick reopen (a popstate can
-  // land first); by then the open dialog belongs to the next detail.
   dialog.addEventListener('close', () => { if (!dialog.open) finishDetail(); });
-  function showDetail(node, trigger) {
+  function showDetail(node, trigger, {fromWheel = false, direction = 0, animate = true} = {}) {
     const screen = data.screens[node.screen];
+    const variant = variantFor(screen);
+    const wasOpen = dialog.open;
+    const sourceRect = !wasOpen && trigger?.isConnected ? trigger.getBoundingClientRect() : null;
     cancelGesture();
     stopMotion();
-    if (!dialog.open) {
+    clearFlipGhost();
+    if (!wasOpen) {
       syncViewportMetrics();
-      Object.assign(detail, {trigger, view:{scale:cam.scale, x:cam.x, y:cam.y, width:vpWidth, height:vpHeight}});
+      Object.assign(detail, {trigger, origin:node.id, view:{scale:cam.scale, x:cam.x, y:cam.y, width:vpWidth, height:vpHeight}});
     }
     detail.node = node;
     resetDetailZoom();
     dialogTitle.textContent = node.title;
     dialogStatus.textContent = [node.state, screen.historical ? screen.versionLabel : null].filter(Boolean).join(' · ');
-    fullImage.src = variantFor(screen).src; fullImage.alt = `${node.title} · ${node.state || screen.title}`;
+    for (const [id, entry] of outlineItems) {
+      if (id === node.id) entry.firstChild.setAttribute('aria-current', 'step'); else entry.firstChild.removeAttribute('aria-current');
+    }
+    caption.replaceChildren(...[make('strong', {}, node.title), dialogStatus.textContent ? make('span', {}, dialogStatus.textContent) : null].filter(Boolean));
+    const index = sequence.findIndex(entry => entry.node.id === node.id);
+    prefetchDetailNeighbors(index);
+    // A step button that disables itself while focused hands focus to its partner.
+    const stepped = document.activeElement;
+    previous.disabled = index <= 0; next.disabled = index < 0 || index === sequence.length - 1;
+    if (stepped?.disabled) {
+      const partner = stepped === previous ? next : previous;
+      (partner.disabled ? outlineItems.get(node.id)?.firstChild : partner)?.focus();
+    }
+    imageFrame.dataset.platform = platformFor(screen);
+    fullImage.width = variant.width; fullImage.height = variant.height;
+    fullImage.src = variant.src; fullImage.alt = `${node.title} · ${node.state || screen.title}`;
     dialogActions.replaceChildren(...(data.branches || []).filter(branch => branch.from === node.id).map(branchButton));
-    if (!dialog.open) dialog.showModal();
+    if (!wasOpen) {
+      dialog.showModal();
+      updateDetailScale();
+      imageFrame.dataset.lastRadius = getComputedStyle(imageFrame).borderTopLeftRadius;
+      const activeEntry = outlineItems.get(node.id);
+      wheel.activeH = wheel.curActiveH = activeEntry?.offsetHeight || 22;
+      springWheelTo(Math.max(0, index), {animate:false});
+      if (animate) animateDetailOpen(sourceRect);
+      else lastDetailRect = imageFrame.getBoundingClientRect();
+      const current = activeEntry?.firstChild;
+      if (current?.offsetParent) current.focus({preventScroll:true});
+    } else {
+      updateDetailScale();
+      const activeEntry = outlineItems.get(node.id);
+      wheel.activeH = activeEntry?.offsetHeight || 22;
+      if (!fromWheel) springWheelTo(Math.max(0, index), {animate:true});
+      else if (wheel.mode === 'idle') { wheel.curActiveH = wheel.activeH; renderWheel(); }
+      const now = performance.now();
+      const rapidScrub = now - wheel.lastSwitchAt < 110;
+      wheel.lastSwitchAt = now;
+      if (!reducedMotion.matches && !rapidScrub && direction !== 0) {
+        for (const anim of fullImage.getAnimations()) anim.cancel();
+        fullImage.animate([
+          {transform:`translate3d(0, ${direction * 8}px, 0)`, opacity:0.6},
+          {transform:'translate3d(0, 0, 0)', opacity:1},
+        ], {duration:160, easing:EASE_OUT});
+      }
+    }
+  }
+  // Prev, Next and the rotary wheel move within the one detail history entry.
+  function switchDetail(node, {fromWheel = false} = {}) {
+    if (!dialog.open || detail.node?.id === node.id) return;
+    const prevIdx = sequence.findIndex(entry => entry.node.id === detail.node?.id);
+    const nextIdx = sequence.findIndex(entry => entry.node.id === node.id);
+    const direction = nextIdx > prevIdx ? 1 : nextIdx < prevIdx ? -1 : 0;
+    const branch = (data.branches || []).find(branch => !expanded.has(branch.id) && branch.nodes.some(item => item.id === node.id));
+    if (branch) returnViews.set(branch.id, {...detail.view, fitting});
+    const target = resolveNode(node.id);
+    detail.trigger = triggerFor({id:detail.origin});
+    showDetail(target, detail.trigger, {fromWheel, direction});
+    const state = history.state?.journeyPage === page ? {...history.state, journeyDetail:target.id} : history.state;
+    history.replaceState(state, '', detailURL(target.id));
   }
 
   // ---------------------------------------------------------------------------
-  // Graph Rendering
+  // Graph Rendering, Notes & History-Owned Links
   // ---------------------------------------------------------------------------
-  // Round the authored route without moving its ports or introducing an auto-router.
   function connectorPath(points) {
     let path = `M ${points[0].join(' ')}`;
     for (let i = 1; i < points.length - 1; i++) {
@@ -655,24 +1459,40 @@
     imageBindings.length = 0;
     canvas.replaceChildren();
     canvas.style.width = `${view.width}px`; canvas.style.height = `${view.height}px`;
+    const newNodeIDs = freshlyExpandedBranch ? new Set(freshlyExpandedBranch.nodes.map(n => n.id)) : null;
+    const newEdges = freshlyExpandedBranch ? new Set(freshlyExpandedBranch.edges) : null;
     const edges = svg('svg', {class:'connections', viewBox:`0 0 ${view.width} ${view.height}`, 'aria-hidden':'true'},
-      svg('defs', {}, ...['neutral', 'error'].map(tone =>
-        svg('marker', {id:`arrow-${tone}`, viewBox:'0 0 8 8', refX:6, refY:4, markerWidth:6, markerHeight:6, markerUnits:'userSpaceOnUse', orient:'auto'},
-          svg('path', {class:`arrow-head ${tone}`, d:'M 2 1 L 6 4 L 2 7'})))));
+      svg('defs', {}, ...['neutral', 'error'].flatMap(tone => [
+        svg('marker', {id:`arrow-${tone}`, viewBox:'0 0 8 8', refX:6, refY:4, markerWidth:8.8, markerHeight:8.8, markerUnits:'userSpaceOnUse', orient:'auto'},
+          svg('path', {class:`arrow-head ${tone}`, d:'M 2 0 L 6 4 L 2 8'})),
+        svg('marker', {id:`arrow-${tone}-trace`, viewBox:'0 0 8 8', refX:6, refY:4, markerWidth:8.8, markerHeight:8.8, markerUnits:'userSpaceOnUse', orient:'auto'},
+          svg('path', {class:`arrow-head ${tone} trace`, d:'M 2 0 L 6 4 L 2 8'})),
+      ])));
     const labels = [];
+    const animateEdgeEls = [];
     for (const edge of view.edges) {
       const tone = edge.tone === 'error' ? 'error' : 'neutral';
-      edges.append(svg('path', {class:`connection ${tone}`, d:connectorPath(edge.points), 'marker-end':`url(#arrow-${tone})`}));
-      if (edge.label) labels.push(make('span', {class:'edge-label', style:`left:${edge.labelAt[0]}px;top:${edge.labelAt[1]}px;`}, edge.label));
+      const pathEl = svg('path', {class:`connection ${tone}`, 'data-tone':tone, 'data-from':edge.from, 'data-to':edge.to, d:connectorPath(edge.points), 'marker-end':`url(#arrow-${tone})`});
+      edges.append(pathEl);
+      if (newEdges?.has(edge)) animateEdgeEls.push(pathEl);
+      if (edge.label) labels.push(make('span', {class:'edge-label', 'data-from':edge.from, 'data-to':edge.to, style:`left:${edge.labelAt[0]}px;top:${edge.labelAt[1]}px;`}, edge.label));
     }
     canvas.append(edges);
+    let staggerIndex = 0;
     for (const node of view.nodes) {
       const wrapper = make('article', {class:`journey-node${data.graph.nodes.includes(node) ? '' : ' branch-node'}`, id:`node-${node.id}`, 'data-node':node.id, tabindex:'-1', style:`left:${node.x}px;top:${node.y}px;width:${node.width || 160}px;`});
       if (node.kind === 'screen') {
         const screen = data.screens[node.screen];
         const variant = variantFor(screen);
-        const image = make('img', {src:variant.src, alt:node.title, width:variant.width, height:variant.height, decoding:'async', draggable:'false'});
-        const button = make('button', {class:'screen-button', type:'button', 'aria-label':`Enlarge: ${node.title}`, onClick:() => {
+        const priority = node.x < 1400 && node.y < 900 ? 'high' : 'low';
+        const image = make('img', {src:variant.src, alt:node.title, width:variant.width, height:variant.height, decoding:'async', fetchpriority:priority, draggable:'false'});
+        if (!image.complete) {
+          image.dataset.loading = 'true';
+          const reveal = () => delete image.dataset.loading;
+          image.addEventListener('load', reveal, {once:true});
+          image.addEventListener('error', reveal, {once:true});
+        }
+        const button = make('button', {class:'screen-button smooth-corners', type:'button', 'data-platform':platformFor(screen), 'aria-label':`Enlarge: ${node.title}`, onClick:() => {
           if (button.hasAttribute('data-failed')) {
             button.removeAttribute('data-failed'); button.replaceChildren(image);
             button.setAttribute('aria-label', `Enlarge: ${node.title}`); image.src = variantFor(screen).src;
@@ -702,13 +1522,74 @@
       const outgoing = view.edges.filter(edge => edge.from === node.id);
       if (outgoing.length) wrapper.append(make('p', {class:'sr-only'}, outgoing.map(edge => `${edge.label || 'Continue'} → ${view.nodes.find(target => target.id === edge.to).title}`).join('; ')));
       canvas.append(wrapper);
+      // Staggered spring reveal for newly expanded branch cards.
+      if (newNodeIDs?.has(node.id) && !reducedMotion.matches) {
+        wrapper.animate([
+          {opacity:0, transform:'translate3d(0, 12px, 0) scale(0.97)'},
+          {opacity:1, transform:'translate3d(0, 0, 0) scale(1)'},
+        ], {duration:320, delay:Math.min(staggerIndex++ * 36, 220), easing:SPRING_SNAPPY, fill:'backwards'});
+      }
     }
     canvas.append(...labels);
+    // Spatial in-canvas frames for expanded branches with zoom-compensated Collapse controls.
+    branchRegionRects.clear();
+    for (const branch of (data.branches || []).filter(b => expanded.has(b.id))) {
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      for (const node of branch.nodes) {
+        const el = document.getElementById(`node-${node.id}`);
+        const w = el?.offsetWidth || node.width || 160;
+        const h = el?.offsetHeight || 200;
+        minX = Math.min(minX, node.x);
+        minY = Math.min(minY, node.y);
+        maxX = Math.max(maxX, node.x + w);
+        maxY = Math.max(maxY, node.y + h);
+      }
+      if (!Number.isFinite(minX)) continue;
+      const padX = 28, padTop = 64, padBottom = 28;
+      const rx = minX - padX, ry = minY - padTop;
+      const rw = (maxX - minX) + padX * 2, rh = (maxY - minY) + padTop + padBottom;
+      branchRegionRects.set(branch.id, {x:rx, y:ry, width:rw, height:rh});
+      const screenCount = branch.nodes.filter(n => n.kind === 'screen').length;
+      const countText = screenCount ? `${screenCount} ${screenCount === 1 ? 'screen' : 'screens'}` : `${branch.nodes.length} items`;
+      const region = make('section', {
+        class:'branch-region smooth-corners',
+        'data-branch':branch.id,
+        'aria-label':branch.title,
+        style:`left:${rx}px;top:${ry}px;width:${rw}px;height:${rh}px;`,
+      },
+        make('div', {class:'branch-region-bar'},
+          make('span', {class:'branch-region-title'},
+            make('strong', {}, branch.title),
+            make('span', {class:'branch-region-count'}, countText)),
+          make('button', {
+            class:'control branch-collapse',
+            type:'button',
+            'aria-label':`Collapse ${branch.title}`,
+            title:`Collapse ${branch.title}`,
+            onClick:() => toggleBranch(branch, false),
+          }, icon('close'))));
+      canvas.prepend(region);
+      if (freshlyExpandedBranch === branch && !reducedMotion.matches) {
+        region.animate([
+          {opacity:0, transform:'scale(0.985)'},
+          {opacity:1, transform:'scale(1)'},
+        ], {duration:280, easing:SPRING_SNAPPY});
+      }
+    }
+    if (animateEdgeEls.length && !reducedMotion.matches) {
+      for (const pathEl of animateEdgeEls) {
+        const len = pathEl.getTotalLength?.() || 0;
+        if (len > 0) {
+          pathEl.animate([
+            {strokeDasharray:`${len}`, strokeDashoffset:`${len}`, opacity:0.35},
+            {strokeDasharray:`${len}`, strokeDashoffset:'0', opacity:1},
+          ], {duration:360, easing:EASE_OUT});
+        }
+      }
+    }
     commitCamera(true);
     announcement.textContent = `${data.title}, complete user journey, ${view.nodes.filter(node => node.kind === 'screen').length} screen states`;
   }
-
-  // URL ids may be aliases or live in a collapsed branch, which opens on demand.
   function resolveNode(id) {
     const targetID = data.nodeAliases?.[id] || id;
     if (!targetID) return null;
@@ -716,35 +1597,31 @@
     if (branch && !expanded.has(branch.id)) { expanded.add(branch.id); rebuildView(); render(); }
     return view.nodes.find(item => item.id === targetID) || null;
   }
-  // A linked node is fitted to the available window; without one, show everything.
   function locateNode(node, {animate = false} = {}) {
-    if (!node) { fitCanvas({animate}); return; }
+    if (!node) { fitting = false; flyTo(0, 0, 1, {animate}); return; }
     const element = document.getElementById(`node-${node.id}`);
     focusBounds({x:node.x, y:node.y, width:element.offsetWidth, height:element.offsetHeight}, {animate});
   }
-  // The URL owns the located node (`?node=`) and the enlarged screenshot
-  // (`?detail=`). The view is relocated only when `node` changes, so opening or
-  // leaving a detail through history never refits the canvas.
   let locatedID;
   function applyLocation(initial = false) {
-    if (!dialog.open) finishDetail();
+    if (!dialog.open) finishDetail({animate:false});
     const params = new URLSearchParams(location.search);
     const nodeID = params.get('node');
     const detailNode = resolveNode(params.get('detail'));
     const target = detailNode?.kind === 'screen' ? detailNode : null;
-    if (initial || nodeID !== locatedID) {
+    const relocate = initial || nodeID !== locatedID;
+    if (!target) closeDetail({restore:!relocate, animate:!relocate});
+    if (relocate) {
       locatedID = nodeID;
       locateNode(nodeID ? resolveNode(nodeID) : target, {animate:!initial});
     }
     if (!target) {
-      closeDetail();
-      // Drop an id that names no screenshot so it cannot linger in the URL.
       if (params.has('detail')) history.replaceState(history.state, '', detailURL(null));
-    } else if (detail.node?.id !== target.id) showDetail(target, triggerFor(target));
+    } else if (detail.node?.id !== target.id) showDetail(target, triggerFor(target), {animate:!initial});
   }
 
   // ---------------------------------------------------------------------------
-  // Zoom Controls & Resize Observer
+  // Floating Controls & Resize Observer
   // ---------------------------------------------------------------------------
   const returnFocusAfterPointer = event => { if (event.detail !== 0) viewport.focus({preventScroll:true}); };
   zoomOut.addEventListener('click', event => {
@@ -755,14 +1632,6 @@
   zoomIn.addEventListener('click', event => {
     syncViewportMetrics();
     zoomAroundSpring(targetScaleForStep(1), vpWidth / 2, vpHeight / 2);
-    returnFocusAfterPointer(event);
-  });
-  zoomValue.addEventListener('click', event => {
-    syncViewportMetrics();
-    fitting = false;
-    const centerWX = (vpWidth / 2 - cam.x) / cam.scale;
-    const centerWY = (vpHeight / 2 - cam.y) / cam.scale;
-    flyTo(vpWidth / 2 - centerWX, vpHeight / 2 - centerWY, 1, {animate:true});
     returnFocusAfterPointer(event);
   });
   fit.addEventListener('click', event => { fitCanvas({animate:true}); returnFocusAfterPointer(event); });
@@ -776,12 +1645,6 @@
   // ---------------------------------------------------------------------------
   // High-Frequency Unified Pointer Pipeline (Mouse, Pen, Multi-Touch)
   // ---------------------------------------------------------------------------
-  // Supports:
-  // - 1-pointer drag from blank canvas, nodes, or screenshots (with coalesced
-  //   sub-frame hardware samples, rubber-band soft bounds, and iOS-grade fling)
-  // - Middle-mouse drag or Space + drag from anywhere on the canvas
-  // - 2-finger touch pinch-zoom + simultaneous midpoint pan with 2->1 handoff
-  // - Safe cancellation on release anywhere, blur, pagehide, or opening detail
   const pointers = new Map();
   let drag = null;
   let pinch = null;
@@ -799,11 +1662,10 @@
   function computeReleaseVelocity(now) {
     if (samples.length < 3) return [0, 0];
     const newest = samples[samples.length - 1];
-    // Pause before lifting -> zero accidental drift.
     if (now - newest.t > 85) return [0, 0];
     const totalDt = newest.t - samples[0].t;
-    // Require sustained motion (>= 1 frame at 60Hz) to launch an inertial fling.
-    if (totalDt < 16) return [0, 0];
+    const totalDist = Math.hypot(newest.x - samples[0].x, newest.y - samples[0].y);
+    if (totalDt < 16 || totalDist < 36) return [0, 0];
     let vx = 0, vy = 0, hasInit = false;
     for (let i = 1; i < samples.length; i++) {
       const dt = samples[i].t - samples[i - 1].t;
@@ -878,6 +1740,7 @@
 
   viewport.addEventListener('pointerdown', event => {
     if (dialog.open) return;
+    clearFlipGhost();
     const caughtGlide = motion?.mode === 'inertia' && (motion.traveled || 0) > 8 && Math.hypot(motion.vx, motion.vy) > 0.15;
     stopMotion();
     syncViewportMetrics();
@@ -889,12 +1752,10 @@
     if (isMouse && event.button !== 0 && event.button !== 1) return;
     const control = event.target.closest('button, a, input, select, textarea, summary');
     if (!forcePan && control && !control.matches('.screen-button')) {
-      // Allow a second touch finger to promote an existing touch into pinch.
       if (event.pointerType !== 'touch' || pointers.size === 0) return;
     }
     if (forcePan) event.preventDefault();
     if (isMouse) {
-      // One mouse gesture at a time; clear any stale state first.
       for (const id of pointers.keys()) releasePointer(id);
       pointers.clear();
       pinch = null;
@@ -911,7 +1772,6 @@
 
   viewport.addEventListener('pointermove', event => {
     if (!pointers.has(event.pointerId)) return;
-    // The release happened where this page could not see it.
     if (event.pointerType === 'mouse' && drag && !(event.buttons & drag.buttonMask)) {
       cancelGesture();
       return;
@@ -967,7 +1827,6 @@
     releasePointer(event.pointerId);
     pointers.delete(event.pointerId);
 
-    // Seamless 2->1 finger handoff with zero position jump.
     if (wasPinch && pointers.size === 1) {
       pinch = null;
       const [[remId, rem]] = [...pointers.entries()];
@@ -999,14 +1858,12 @@
   });
   window.addEventListener('pagehide', cancelGesture);
 
-  // A drag that ends on a screenshot must not also enlarge it.
   viewport.addEventListener('click', event => {
     if (!suppressPanClick || event.detail === 0) return;
     suppressPanClick = false;
     event.preventDefault(); event.stopPropagation();
   }, true);
 
-  // Double-click empty canvas: toggle between focused zoom-in and Fit to screen.
   viewport.addEventListener('dblclick', event => {
     if (dialog.open) return;
     if (event.target.closest('button, a, input, select, textarea, summary, .journey-node')) return;
@@ -1025,15 +1882,85 @@
     }
   });
 
+  // Delegated flow-edge hover tracing & hover pre-decode (zero per-node listeners).
+  let tracedNodeId = null;
+  function setTracedNode(id) {
+    if (id === tracedNodeId) return;
+    tracedNodeId = id;
+    const svgEl = canvas.querySelector('.connections');
+    if (!svgEl) return;
+    const active = Boolean(id);
+    canvas.classList.toggle('has-trace', active);
+    svgEl.classList.toggle('has-trace', active);
+    for (const path of svgEl.querySelectorAll('.connection')) {
+      const tone = path.dataset.tone || 'neutral';
+      if (id && path.dataset.from === id) {
+        path.dataset.trace = 'out';
+        path.setAttribute('marker-end', `url(#arrow-${tone}-trace)`);
+      } else if (id && path.dataset.to === id) {
+        path.dataset.trace = 'in';
+        path.setAttribute('marker-end', `url(#arrow-${tone}-trace)`);
+      } else {
+        delete path.dataset.trace;
+        path.setAttribute('marker-end', `url(#arrow-${tone})`);
+      }
+    }
+    for (const label of canvas.querySelectorAll('.edge-label')) {
+      if (id && (label.dataset.from === id || label.dataset.to === id)) label.dataset.trace = '1';
+      else delete label.dataset.trace;
+    }
+  }
+  canvas.addEventListener('pointerover', event => {
+    if (event.pointerType !== 'mouse' || pointers.size > 0) return;
+    const nodeEl = event.target.closest('.journey-node');
+    setTracedNode(nodeEl?.dataset.node || null);
+    const img = event.target.closest('.screen-button')?.querySelector('img');
+    if (img) img.decode?.().catch(() => {});
+  });
+  canvas.addEventListener('pointerleave', () => setTracedNode(null));
+
   // ---------------------------------------------------------------------------
-  // Keyboard Spatial Navigation & Spacebar Hand Tool
+  // Keyboard Spatial Navigation, Detail Wheel Stepping & Spacebar Hand Tool
   // ---------------------------------------------------------------------------
   const isEditableTarget = target => Boolean(target?.closest?.('input, textarea, select, [contenteditable]'));
   const isActivatableControl = target => Boolean(target?.closest?.('button, a, summary, input, textarea, select'));
 
   window.addEventListener('keydown', event => {
-    if (dialog.open || isEditableTarget(event.target)) return;
-    if (event.code === 'Space' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    const mod = event.ctrlKey || event.metaKey;
+    // Cmd/Ctrl+K toggles the spatial quick-jump command palette anywhere outside detail.
+    if (mod && event.key.toLowerCase() === 'k' && !dialog.open) {
+      event.preventDefault();
+      if (paletteOpen) closePalette(); else openPalette();
+      return;
+    }
+    if (paletteOpen || isEditableTarget(event.target)) return;
+    // '/' opens quick-jump palette when canvas is focused.
+    if (event.key === '/' && !mod && !event.altKey && !dialog.open && !isActivatableControl(event.target)) {
+      event.preventDefault();
+      openPalette();
+      return;
+    }
+    // 'M' toggles the spatial minimap.
+    if (event.key.toLowerCase() === 'm' && !mod && !event.altKey && !dialog.open && !isActivatableControl(event.target)) {
+      event.preventDefault();
+      minimapUserHidden = !minimapUserHidden;
+      drawMinimap();
+      return;
+    }
+    // Arrow keys spin smoothly through the focus wheel while the detail is open.
+    if (dialog.open) {
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      if (detailZoom > 1) return;
+      const idx = sequence.findIndex(entry => entry.node.id === detail.node?.id);
+      if (idx < 0) return;
+      if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') {
+        if (sequence[idx - 1]) { event.preventDefault(); switchDetail(sequence[idx - 1].node); }
+      } else if (event.key === 'ArrowDown' || event.key === 'ArrowRight') {
+        if (sequence[idx + 1]) { event.preventDefault(); switchDetail(sequence[idx + 1].node); }
+      }
+      return;
+    }
+    if (event.code === 'Space' && !mod && !event.altKey) {
       if (isActivatableControl(event.target)) return;
       event.preventDefault();
       if (!spaceHeld) {
@@ -1042,7 +1969,6 @@
       }
       return;
     }
-    const mod = event.ctrlKey || event.metaKey;
     if (event.key === '+' || event.key === '=') {
       if (mod || !isActivatableControl(event.target)) {
         event.preventDefault();
@@ -1078,11 +2004,11 @@
     if (mod || event.altKey) return;
     if (event.target !== viewport && event.target !== document.body && !viewport.contains(event.target)) return;
     if (isActivatableControl(event.target)) return;
-    const step = event.shiftKey ? 320 : 120;
-    if (event.key === 'ArrowLeft') { event.preventDefault(); springPanBy(step, 0); }
-    else if (event.key === 'ArrowRight') { event.preventDefault(); springPanBy(-step, 0); }
-    else if (event.key === 'ArrowUp') { event.preventDefault(); springPanBy(0, step); }
-    else if (event.key === 'ArrowDown') { event.preventDefault(); springPanBy(0, -step); }
+    const stepSize = event.shiftKey ? 320 : 120;
+    if (event.key === 'ArrowLeft') { event.preventDefault(); springPanBy(stepSize, 0); }
+    else if (event.key === 'ArrowRight') { event.preventDefault(); springPanBy(-stepSize, 0); }
+    else if (event.key === 'ArrowUp') { event.preventDefault(); springPanBy(0, stepSize); }
+    else if (event.key === 'ArrowDown') { event.preventDefault(); springPanBy(0, -stepSize); }
   });
 
   window.addEventListener('keyup', event => {
@@ -1095,8 +2021,6 @@
   // ---------------------------------------------------------------------------
   // Detail Dialog Zoom + Drag-to-Pan
   // ---------------------------------------------------------------------------
-  // While the detail is open, pinch/Ctrl+wheel magnifies the screenshot inside
-  // its frame instead, and dragging pans the magnified screenshot smoothly.
   let detailZoom = 1, detailWidth = 0, detailPan = null;
   function cancelDetailPan() {
     if (detailPan && imageFrame.hasPointerCapture(detailPan.id)) {
@@ -1113,6 +2037,11 @@
     fullImage.removeAttribute('style');
   }
   function zoomDetail(next, clientX, clientY) {
+    // Cancel any open FLIP animation immediately so pinch starts cleanly at 1:1.
+    if (detailFlipActive) {
+      for (const anim of imageFrame.getAnimations()) anim.cancel();
+      detailFlipActive = false;
+    }
     const zoom = clamp(next, 1, 4);
     const before = fullImage.getBoundingClientRect();
     if (!before.width || !before.height) return;
@@ -1134,28 +2063,81 @@
     if (!dialog.open) return;
     zoomDetail(detailZoom > 1.05 ? 1 : 2, event.clientX, event.clientY);
   });
+  // Detail card pointer gesture: pan when zoomed (>1x), or swipe-down-to-dismiss at 1x.
+  let detailSwipe = null;
   imageFrame.addEventListener('pointerdown', event => {
-    if (!dialog.open || detailZoom <= 1 || (event.pointerType === 'mouse' && event.button !== 0)) return;
+    if (!dialog.open || (event.pointerType === 'mouse' && event.button !== 0)) return;
     cancelDetailPan();
-    detailPan = {id:event.pointerId, x:event.clientX, y:event.clientY, left:imageFrame.scrollLeft, top:imageFrame.scrollTop, active:false};
+    detailSwipe = null;
+    if (detailZoom > 1) {
+      detailPan = {id:event.pointerId, x:event.clientX, y:event.clientY, left:imageFrame.scrollLeft, top:imageFrame.scrollTop, active:false};
+    } else {
+      detailSwipe = {id:event.pointerId, startX:event.clientX, startY:event.clientY, dy:0, t0:performance.now(), lastY:event.clientY, lastT:performance.now(), velY:0, active:false};
+    }
   });
   imageFrame.addEventListener('pointermove', event => {
-    if (!detailPan || detailPan.id !== event.pointerId) return;
-    if (event.pointerType === 'mouse' && !(event.buttons & 1)) { cancelDetailPan(); return; }
-    if (!detailPan.active && Math.hypot(event.clientX - detailPan.x, event.clientY - detailPan.y) < 3) return;
-    detailPan.active = true;
-    event.preventDefault();
-    try { imageFrame.setPointerCapture(event.pointerId); } catch {}
-    imageFrame.classList.add('is-panning');
-    imageFrame.scrollLeft = detailPan.left - (event.clientX - detailPan.x);
-    imageFrame.scrollTop = detailPan.top - (event.clientY - detailPan.y);
+    if (detailPan && detailPan.id === event.pointerId) {
+      if (event.pointerType === 'mouse' && !(event.buttons & 1)) { cancelDetailPan(); return; }
+      if (!detailPan.active && Math.hypot(event.clientX - detailPan.x, event.clientY - detailPan.y) < 3) return;
+      detailPan.active = true;
+      event.preventDefault();
+      try { imageFrame.setPointerCapture(event.pointerId); } catch {}
+      imageFrame.classList.add('is-panning');
+      imageFrame.scrollLeft = detailPan.left - (event.clientX - detailPan.x);
+      imageFrame.scrollTop = detailPan.top - (event.clientY - detailPan.y);
+      return;
+    }
+    if (detailSwipe && detailSwipe.id === event.pointerId) {
+      if (event.pointerType === 'mouse' && !(event.buttons & 1)) { detailSwipe = null; imageFrame.style.transform = ''; detailVeil.style.opacity = ''; return; }
+      const dy = event.clientY - detailSwipe.startY;
+      const dx = event.clientX - detailSwipe.startX;
+      if (!detailSwipe.active) {
+        if (dy < 8 || Math.abs(dx) > dy) return;
+        detailSwipe.active = true;
+        try { imageFrame.setPointerCapture(event.pointerId); } catch {}
+      }
+      event.preventDefault();
+      const now = event.timeStamp || performance.now();
+      const dt = Math.max(1, now - detailSwipe.lastT);
+      detailSwipe.velY = 0.5 * ((event.clientY - detailSwipe.lastY) / dt) + 0.5 * detailSwipe.velY;
+      detailSwipe.lastY = event.clientY; detailSwipe.lastT = now;
+      detailSwipe.dy = Math.max(0, dy);
+      const progress = clamp(detailSwipe.dy / 260, 0, 1);
+      const sc = 1 - progress * 0.12;
+      imageFrame.style.transform = `translate3d(0, ${detailSwipe.dy}px, 0) scale(${sc})`;
+      detailVeil.style.opacity = String(1 - progress * 0.65);
+    }
   });
-  imageFrame.addEventListener('pointerup', cancelDetailPan);
-  imageFrame.addEventListener('pointercancel', cancelDetailPan);
-  imageFrame.addEventListener('lostpointercapture', cancelDetailPan);
+  const endDetailPointer = event => {
+    if (detailPan && detailPan.id === event.pointerId) { cancelDetailPan(); return; }
+    if (!detailSwipe || detailSwipe.id !== event.pointerId) return;
+    const s = detailSwipe;
+    detailSwipe = null;
+    if (imageFrame.hasPointerCapture(event.pointerId)) { try { imageFrame.releasePointerCapture(event.pointerId); } catch {} }
+    if (!s.active) return;
+    // Momentum-based dismissal: drag > 90px OR quick downward flick > 0.25 px/ms.
+    if (s.dy > 90 || (s.dy > 24 && s.velY > 0.25)) {
+      lastDetailRect = imageFrame.getBoundingClientRect();
+      imageFrame.style.transform = '';
+      detailVeil.style.opacity = '';
+      closeDetail();
+      return;
+    }
+    const fromTransform = imageFrame.style.transform || 'translate3d(0, 0, 0) scale(1)';
+    const fromOpacity = detailVeil.style.opacity || '1';
+    imageFrame.style.transform = '';
+    detailVeil.style.opacity = '';
+    if (!reducedMotion.matches) {
+      imageFrame.animate([{transform:fromTransform}, {transform:'translate3d(0, 0, 0) scale(1)'}], {duration:240, easing:SPRING_SNAPPY});
+      detailVeil.animate([{opacity:fromOpacity}, {opacity:'1'}], {duration:180, easing:EASE_OUT});
+    }
+  };
+  imageFrame.addEventListener('pointerup', endDetailPointer);
+  imageFrame.addEventListener('pointercancel', endDetailPointer);
+  imageFrame.addEventListener('lostpointercapture', endDetailPointer);
 
   // ---------------------------------------------------------------------------
-  // Intelligent Wheel, Trackpad Pan & Pinch-Zoom Engine
+  // Intelligent Wheel, Trackpad Pan, Detail Rotary Scrub & Pinch-Zoom Engine
   // ---------------------------------------------------------------------------
   function normalizeWheelDelta(event) {
     let dx = event.deltaX, dy = event.deltaY;
@@ -1167,7 +2149,6 @@
   function zoomTarget(factor, clientX, clientY, {smooth = false} = {}) {
     const target = dialog.open ? imageFrame : viewport;
     const rect = target.getBoundingClientRect();
-    // iOS gesture events carry no pointer position; zoom around the centre.
     const x = Number.isFinite(clientX) ? clientX : rect.left + rect.width / 2;
     const y = Number.isFinite(clientY) ? clientY : rect.top + rect.height / 2;
     if (dialog.open) { zoomDetail(detailZoom * factor, x, y); return; }
@@ -1180,23 +2161,27 @@
   }
 
   let gesture = null;
-  // The canvas owns pinch and Ctrl/Command + wheel zoom across the whole page.
-  // Left to the browser over the header or the open detail, they magnify the
-  // page itself, which then stays zoomed and hides the canvas controls.
   window.addEventListener('wheel', event => {
     if (event.ctrlKey || event.metaKey) {
       event.preventDefault();
       if (gesture) return;
       const [, dy] = normalizeWheelDelta(event);
-      // Discrete physical mouse wheel notches (>= 50px or line mode) use
-      // critically-damped focal-locked spring zoom; trackpad pinch stays 1:1.
       const discrete = event.deltaMode !== 0 || (Number.isInteger(event.deltaY) && Math.abs(event.deltaY) >= 50);
       const factor = Math.exp(-clamp(dy, -240, 240) * (discrete ? 0.0025 : 0.008));
       zoomTarget(factor, event.clientX, event.clientY, {smooth:discrete});
       return;
     }
+    // While detail is open, scrolling over the left outline (or empty backdrop when not zoomed) spins the focus wheel.
+    if (dialog.open) {
+      const overWheel = outline.contains(event.target) || (detailZoom <= 1 && !imageFrame.contains(event.target));
+      if (!overWheel) return;
+      event.preventDefault();
+      const [, dy] = normalizeWheelDelta(event);
+      scrubWheelBy(dy / 46);
+      return;
+    }
     // Two-finger trackpad scroll / mouse wheel over the canvas pans infinitely.
-    if (dialog.open || !viewport.contains(event.target)) return;
+    if (!viewport.contains(event.target)) return;
     event.preventDefault();
     syncViewportMetrics();
     stopMotion();
@@ -1206,7 +2191,6 @@
     const b = cameraBounds(cam.scale);
     const nextX = cam.x - dx;
     const nextY = cam.y - dy;
-    // Soft progressive damping if scrolling past world bounds.
     cam.x = nextX < b.minX ? cam.x - dx * 0.25 : nextX > b.maxX ? cam.x - dx * 0.25 : nextX;
     cam.y = nextY < b.minY ? cam.y - dy * 0.25 : nextY > b.maxY ? cam.y - dy * 0.25 : nextY;
     cam.x = clamp(cam.x, b.minX - vpWidth * 0.35, b.maxX + vpWidth * 0.35);
@@ -1224,5 +2208,5 @@
   }, {passive:false});
 
   window.addEventListener('popstate', () => { applyLocation(); settleHistory(); });
-  rebuildView(); render(); setTheme(theme); applyLocation(true);
+  rebuildView(); render(); setTheme(theme); applyLocation(true); trackInitialLoad();
 })();

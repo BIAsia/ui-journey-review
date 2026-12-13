@@ -103,8 +103,19 @@ async function openPage(path = '/', {width = 900, height = 700, reducedMotion = 
     }
     return prev;
   };
+  const wheelPan = (point, deltaX, deltaY, modifiers = 0) =>
+    mouse('mouseWheel', point, {button:'none', buttons:0, deltaX, deltaY, modifiers});
+  const bringIntoView = async selector => {
+    const delta = await evaluate(`(() => {
+      const r = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect();
+      const v = document.querySelector('.journey-viewport').getBoundingClientRect();
+      return [Math.round((r.left + r.width / 2) - (v.left + v.width / 2)), Math.round((r.top + r.height / 2) - (v.top + v.height / 2))];
+    })()`);
+    const vpCenter = await center('.journey-viewport');
+    if (Math.abs(delta[0]) > 2 || Math.abs(delta[1]) > 2) await wheelPan(vpCenter, delta[0], delta[1]);
+  };
   const page = {
-    send, evaluate, waitFor, center, mouse, camera, waitForSettle,
+    send, evaluate, waitFor, center, mouse, camera, waitForSettle, wheelPan, bringIntoView,
     // A precise mouse drag: press, cross the 4px threshold, move to target, release.
     async drag(from, [dx, dy], options = {}) {
       const to = [from[0] + dx, from[1] + dy];
@@ -122,13 +133,12 @@ async function openPage(path = '/', {width = 900, height = 700, reducedMotion = 
       }
       await mouse('mouseReleased', [from[0] + dx, from[1] + dy], {buttons:0});
     },
-    async click(point) { await mouse('mousePressed', point); await mouse('mouseReleased', point); },
+    async click(point) { await mouse('mousePressed', point); await mouse('mouseReleased', point, {buttons:0}); },
     async key(key, code = key, keyCode = 0, {modifiers = 0} = {}) {
       const text = key === 'Enter' ? '\r' : undefined;
       for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', {type, key, code, windowsVirtualKeyCode:keyCode, modifiers, ...(type === 'keyDown' && text ? {text} : {})});
     },
     pinch: (point, deltaY = -100) => mouse('mouseWheel', point, {button:'none', buttons:0, deltaX:0, deltaY, modifiers:2}),
-    wheelPan: (point, deltaX, deltaY, modifiers = 0) => mouse('mouseWheel', point, {button:'none', buttons:0, deltaX, deltaY, modifiers}),
     search: () => evaluate('location.search'),
     dialogOpen: () => evaluate(`document.querySelector('dialog').open`),
     zoom: () => evaluate(`document.querySelector('.zoom-value').textContent`),
@@ -139,6 +149,10 @@ async function openPage(path = '/', {width = 900, height = 700, reducedMotion = 
     close: () => cdp.send('Target.closeTarget', {targetId}),
   };
   await send('Page.enable');
+  // Keep the suite completely offline and deterministic.
+  await send('Network.enable');
+  await send('Network.setBlockedURLs', {urlPatterns:[{urlPattern:'https://*', block:true}]})
+    .catch(() => send('Network.setBlockedURLs', {urls:['https://*']}));
   await send('Emulation.setDeviceMetricsOverride', {width, height, deviceScaleFactor:1, mobile:false});
   if (reducedMotion) {
     await send('Emulation.setEmulatedMedia', {features:[{name:'prefers-reduced-motion', value:'reduce'}]});
@@ -155,15 +169,10 @@ async function withPage(path, options, run) {
   try { await run(page); } finally { await page.close(); }
 }
 async function atFullSize(page) {
-  await page.click(await page.center('.zoom-value'));
+  await page.evaluate(`document.querySelector('.journey-viewport').focus()`);
+  await page.key('1', 'Digit1', 49);
   await page.waitForSettle();
   assert.equal(await page.zoom(), '100%');
-  // Bring #node-overview cleanly into view (fixture graph is padded to 1600x1400).
-  const rect = await page.evaluate(`(() => { const r = document.querySelector('#node-overview').getBoundingClientRect(); return {left:r.left, top:r.top}; })()`);
-  const vp = await page.evaluate(`(() => { const r = document.querySelector('.journey-viewport').getBoundingClientRect(); return {left:r.left, top:r.top}; })()`);
-  const dx = Math.round((rect.left - vp.left) - 40);
-  const dy = Math.round((rect.top - vp.top) - 40);
-  if (Math.abs(dx) > 2 || Math.abs(dy) > 2) await page.wheelPan([450, 350], dx, dy);
 }
 
 before(async () => {
@@ -173,11 +182,15 @@ before(async () => {
   cpSync(example, source, {recursive:true});
   const journey = JSON.parse(readFileSync(join(source, 'journey.json'), 'utf8'));
   journey.graph.width = 1600; journey.graph.height = 1400;
+  journey.install = 'npx skills add BIAsia/ui-journey-review';
+  journey.repo = 'https://github.com/BIAsia/ui-journey-review';
+  // One capture declared mobile, to cover both card shapes.
+  journey.screens.zoom.platform = 'mobile';
   writeFileSync(join(source, 'journey.json'), JSON.stringify(journey));
   const site = join(work, 'site');
   const built = spawnSync('python3', [join(scripts, 'build.py'), join(source, 'journey.json'), '--output', site], {encoding:'utf8'});
   assert.equal(built.status, 0, built.stderr);
-  const types = {'.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.png':'image/png', '.json':'application/json'};
+  const types = {'.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.png':'image/png', '.json':'application/json', '.woff2':'font/woff2'};
   server = createServer((request, response) => {
     const path = normalize(decodeURIComponent(new URL(request.url, 'http://localhost').pathname)).replace(/^(\.\.[/\\])+/, '');
     const file = join(site, path.endsWith('/') ? `${path}index.html` : path);
@@ -232,7 +245,9 @@ describe('journey viewer interactions', {skip}, () => {
     assert.equal(arch.touchAction, 'none');
     assert.equal(arch.hasStage, false);
     assert.match(arch.transform, /^matrix\(/);
-    // Even while fitted on initial load, dragging in any direction moves 1:1.
+    // Fit to screen, then drag freely in any direction.
+    await page.click(await page.center('.fit-control'));
+    await page.waitForSettle();
     const before = await page.camera();
     await page.drag(await page.center('#node-overview img'), [110, 75]);
     const after = await page.camera();
@@ -241,7 +256,6 @@ describe('journey viewer interactions', {skip}, () => {
   }));
 
   test('pans from a screenshot without enlarging it, then a fresh click enlarges', () => withPage('/', async page => {
-    await atFullSize(page);
     const before = await page.camera();
     assert.equal(await page.evaluate(`document.querySelector('#node-overview img').getAttribute('draggable')`), 'false');
     await page.drag(await page.center('#node-overview img'), [-60, -80]);
@@ -258,7 +272,6 @@ describe('journey viewer interactions', {skip}, () => {
   }));
 
   test('glides with inertial deceleration on a flick and catches mid-flight on press', () => withPage('/', async page => {
-    await atFullSize(page);
     const start = await page.camera();
     await page.flick(await page.center('#node-overview img'), [-120, -60], 5, 14);
     const rightAfterRelease = await page.camera();
@@ -266,8 +279,7 @@ describe('journey viewer interactions', {skip}, () => {
     assert.ok(rightAfterRelease.x < start.x - 100, 'moved during drag');
     assert.ok(settled.x < rightAfterRelease.x - 40, `glided with inertia (${rightAfterRelease.x} -> ${settled.x})`);
     assert.ok(settled.y < rightAfterRelease.y - 20, `glided vertically (${rightAfterRelease.y} -> ${settled.y})`);
-    // Catch mid-flight: a pointerdown during inertia halts motion immediately
-    // and suppresses accidentally opening a screenshot under the catch tap.
+    // Catch mid-flight: a pointerdown during inertia halts motion immediately.
     await page.flick([450, 350], [160, 0], 5, 14);
     await sleep(25);
     const beforeCatch = await page.camera();
@@ -282,14 +294,11 @@ describe('journey viewer interactions', {skip}, () => {
   }));
 
   test('applies rubber-band resistance past soft bounds and springs back on release', () => withPage('/', async page => {
-    await atFullSize(page);
     const from = [200, 300];
-    // Drag way beyond the right soft edge in one gesture.
     await page.mouse('mousePressed', from);
     await page.mouse('mouseMoved', [210, 300]);
     await page.mouse('mouseMoved', [1800, 300]);
     const stretched = await page.camera();
-    // Soft rubber-banding resists well below raw 1600px pull.
     assert.ok(stretched.x > 675, `stretched past soft bound (${stretched.x})`);
     assert.ok(stretched.x < 1200, `rubber-band damped raw pull (${stretched.x})`);
     await page.mouse('mouseReleased', [1800, 300], {buttons:0});
@@ -299,9 +308,7 @@ describe('journey viewer interactions', {skip}, () => {
   }));
 
   test('supports two-finger touch pinch-zoom + pan and 2-to-1 finger handoff', () => withPage('/', async page => {
-    await atFullSize(page);
     const before = await page.camera();
-    // Simulate two-finger touch pinch spreading apart while translating midpoint.
     await page.evaluate(`(() => {
       const vp = document.querySelector('.journey-viewport');
       const fire = (type, id, x, y) => vp.dispatchEvent(new PointerEvent(type, {
@@ -314,7 +321,6 @@ describe('journey viewer interactions', {skip}, () => {
     })()`);
     const duringPinch = await page.camera();
     assert.ok(Math.abs(duringPinch.scale - before.scale * 2) < 0.05, `pinch doubled scale (${before.scale} -> ${duringPinch.scale})`);
-    // Lift finger 2, continue dragging with finger 1 without jump.
     await page.evaluate(`(() => {
       const vp = document.querySelector('.journey-viewport');
       const fire = (type, id, x, y) => vp.dispatchEvent(new PointerEvent(type, {
@@ -325,24 +331,21 @@ describe('journey viewer interactions', {skip}, () => {
       window.dispatchEvent(new PointerEvent('pointerup', {bubbles:true, pointerId:1, pointerType:'touch', clientX:310, clientY:420, buttons:0}));
     })()`);
     const afterHandoff = await page.camera();
-    assert.ok(Math.abs(afterHandoff.scale - duringPinch.scale) < 0.01, 'scale stayed locked after handoff');
-    assert.ok(Math.abs((afterHandoff.x - duringPinch.x) - 60) <= 2, `1-finger handoff dx: ${afterHandoff.x - duringPinch.x}`);
-    assert.ok(Math.abs((afterHandoff.y - duringPinch.y) - 40) <= 2, `1-finger handoff dy: ${afterHandoff.y - duringPinch.y}`);
+    assert.ok(Math.abs(afterHandoff.scale - duringPinch.scale) < 0.01);
+    assert.ok(Math.abs((afterHandoff.x - duringPinch.x) - 60) <= 2);
+    assert.ok(Math.abs((afterHandoff.y - duringPinch.y) - 40) <= 2);
   }));
 
   test('pans in 2D with wheel/trackpad and locks focal point during cursor zoom', () => withPage('/', async page => {
-    await atFullSize(page);
     const before = await page.camera();
     await page.wheelPan([450, 350], 70, 50);
     const panned = await page.camera();
     assert.ok(Math.abs((panned.x - before.x) - (-70)) <= 1);
     assert.ok(Math.abs((panned.y - before.y) - (-50)) <= 1);
-    // Shift + vertical wheel pans horizontally.
     await page.wheelPan([450, 350], 0, 80, 8);
     const shiftPanned = await page.camera();
     assert.ok(Math.abs((shiftPanned.x - panned.x) - (-80)) <= 1);
     assert.ok(Math.abs(shiftPanned.y - panned.y) <= 1);
-    // Zoom anchored on a world point keeps that world point locked under the cursor.
     const cursor = [600, 320];
     const vpRect = await page.evaluate(`(() => { const r = document.querySelector('.journey-viewport').getBoundingClientRect(); return [r.left, r.top]; })()`);
     const worldBefore = [(cursor[0] - vpRect[0] - shiftPanned.x) / shiftPanned.scale, (cursor[1] - vpRect[1] - shiftPanned.y) / shiftPanned.scale];
@@ -350,49 +353,43 @@ describe('journey viewer interactions', {skip}, () => {
     const zoomed = await page.waitForSettle();
     assert.ok(zoomed.scale > shiftPanned.scale + 0.15);
     const screenAfter = [worldBefore[0] * zoomed.scale + zoomed.x + vpRect[0], worldBefore[1] * zoomed.scale + zoomed.y + vpRect[1]];
-    assert.ok(Math.abs(screenAfter[0] - cursor[0]) < 1.5, `cursor X drifted: ${screenAfter[0]} vs ${cursor[0]}`);
-    assert.ok(Math.abs(screenAfter[1] - cursor[1]) < 1.5, `cursor Y drifted: ${screenAfter[1]} vs ${cursor[1]}`);
+    assert.ok(Math.abs(screenAfter[0] - cursor[0]) < 1.5);
+    assert.ok(Math.abs(screenAfter[1] - cursor[1]) < 1.5);
   }));
 
   test('supports middle-mouse and Space+drag panning even over interactive controls', () => withPage('/', async page => {
-    await atFullSize(page);
+    await page.bringIntoView('#node-zoomed .branch-trigger');
     const branchBtn = await page.center('#node-zoomed .branch-trigger');
     const before = await page.camera();
-    // Middle-mouse drag starting directly on the branch button pans without expanding the branch.
     await page.drag(branchBtn, [-70, -40], {button:'middle', buttons:4});
     const afterMid = await page.camera();
     assert.ok(Math.abs((afterMid.x - before.x) - (-70)) <= 2);
-    assert.equal(await page.evaluate(`!!document.querySelector('#node-reset-result')`), false);
-    // Space + left drag also pans over the branch button without clicking it.
+    assert.equal(await page.evaluate(`!!document.querySelector('#node-fit-result')`), false);
     const branchBtn2 = await page.center('#node-zoomed .branch-trigger');
     await page.send('Input.dispatchKeyEvent', {type:'keyDown', key:' ', code:'Space', windowsVirtualKeyCode:32});
     await page.drag(branchBtn2, [50, 30]);
     await page.send('Input.dispatchKeyEvent', {type:'keyUp', key:' ', code:'Space', windowsVirtualKeyCode:32});
     const afterSpace = await page.camera();
     assert.ok(Math.abs((afterSpace.x - afterMid.x) - 50) <= 2);
-    assert.equal(await page.evaluate(`!!document.querySelector('#node-reset-result')`), false);
+    assert.equal(await page.evaluate(`!!document.querySelector('#node-fit-result')`), false);
   }));
 
   test('supports keyboard spatial navigation and respects prefers-reduced-motion', () => withPage('/', {reducedMotion:true}, async page => {
     await page.evaluate(`document.querySelector('.journey-viewport').focus()`);
-    const fitCam = await page.camera();
-    // Key '1' jumps immediately to 100% under reduced motion.
-    await page.key('1', 'Digit1', 49);
-    assert.equal(await page.zoom(), '100%');
     const at100 = await page.camera();
+    assert.equal(await page.zoom(), '100%');
     await page.key('ArrowRight', 'ArrowRight', 39);
     const panned = await page.camera();
     assert.ok(panned.x < at100.x - 100);
     await page.key('+', 'Equal', 187);
     assert.ok((await page.camera()).scale > 1.2);
-    // Key '0' returns immediately to Fit to screen.
     await page.key('0', 'Digit0', 48);
-    const refit = await page.camera();
-    assert.ok(Math.abs(refit.scale - fitCam.scale) < 0.01);
+    assert.ok((await page.camera()).scale < 0.6);
+    await page.key('1', 'Digit1', 49);
+    assert.equal(await page.zoom(), '100%');
   }));
 
   test('keeps keyboard activation after a pan', () => withPage('/', async page => {
-    await atFullSize(page);
     await page.drag(await page.center('#node-overview img'), [-40, -40]);
     await page.evaluate(`document.querySelector('#node-overview .screen-button').focus()`);
     await page.key('Enter', 'Enter', 13);
@@ -410,9 +407,7 @@ describe('journey viewer interactions', {skip}, () => {
   }));
 
   test('returns from the detail through every path to a live canvas', () => withPage('/', async page => {
-    await atFullSize(page);
     const closers = {
-      close: async () => page.click(await page.center("dialog [aria-label='Close screenshot']")),
       escape: () => page.key('Escape', 'Escape', 27),
       backdrop: () => page.click([5, 5]),
       back: () => page.evaluate('history.back()'),
@@ -420,14 +415,14 @@ describe('journey viewer interactions', {skip}, () => {
     const historyLength = await page.evaluate('history.length');
     let listeners;
     for (let round = 0; round < 2; round++) for (const [name, leave] of Object.entries(closers)) {
-      await page.drag([450, 350], [-35, -25]);
+      await page.bringIntoView('#node-overview');
+      await page.drag([450, 350], [-25, -20]);
       const covered = await page.camera();
       await page.click(await page.center('#node-overview img'));
       assert.equal(await page.dialogOpen(), true, name);
       assert.equal(await page.search(), '?detail=overview', name);
       await leave();
       await page.waitFor(`!document.querySelector('dialog').open && location.search === ''`, `${name} to leave the detail`);
-      // A popstate may still be in flight; let it land before checking ownership.
       await sleep(50);
       const restored = await page.camera();
       assert.ok(Math.abs(restored.x - covered.x) <= 1 && Math.abs(restored.y - covered.y) <= 1, `${name}: restored camera`);
@@ -437,29 +432,25 @@ describe('journey viewer interactions', {skip}, () => {
       assert.ok(Math.abs((afterDrag.x - restored.x) - (-20)) <= 1 && Math.abs((afterDrag.y - restored.y) - (-40)) <= 1, `${name}: drag after return`);
       assert.equal(await page.evaluate(`document.querySelector('.journey-viewport').classList.contains('is-panning')`), false, name);
       const before = await page.zoom();
-      await page.pinch(await page.center('#node-zoomed img'));
+      await page.pinch(await page.center('#node-overview img'));
       await page.waitForSettle();
       assert.notEqual(await page.zoom(), before, `${name}: zoom after return`);
       await atFullSize(page);
-      if (round === 0 && name === 'close') listeners = await page.evaluate('window.__listeners');
+      if (round === 0 && name === 'escape') listeners = await page.evaluate('window.__listeners');
     }
     assert.equal(await page.evaluate('window.__listeners'), listeners, 'repeated cycles add no listeners');
     assert.ok(await page.evaluate('history.length') <= historyLength + 1);
-    // Outlast the one-second guard: popstate must already have cleared it.
     await sleep(1100);
     assert.equal(await page.evaluate('window.__fallbacks'), 0);
   }));
 
   test('never pans on hover after a press released elsewhere', () => withPage('/', async page => {
-    await atFullSize(page);
     const before = await page.camera();
     const image = await page.center('#node-overview img');
-    // Released over the zoom controls, then hovering back over the canvas.
     await page.mouse('mousePressed', image);
     await page.mouse('mouseReleased', await page.center('.zoom-controls'), {buttons:0});
     await page.mouse('mouseMoved', [image[0], image[1] - 150], {button:'none', buttons:0});
     assert.deepEqual(await page.camera(), before);
-    // Released outside the window: the next move reports no pressed button.
     await page.mouse('mousePressed', image);
     await page.mouse('mouseMoved', [image[0], image[1] - 150], {button:'none', buttons:0});
     await page.mouse('mouseMoved', [image[0], image[1] - 250], {button:'none', buttons:0});
@@ -473,6 +464,7 @@ describe('journey viewer interactions', {skip}, () => {
     await page.waitForSettle();
     const zoomed = await page.zoom();
     assert.notEqual(zoomed, before);
+    await page.bringIntoView('#node-overview');
     await page.click(await page.center('#node-overview img'));
     const full = '.dialog-image img';
     const width = await page.evaluate(`document.querySelector('${full}').getBoundingClientRect().width`);
@@ -480,12 +472,11 @@ describe('journey viewer interactions', {skip}, () => {
     assert.equal(await page.zoom(), zoomed);
     assert.ok(await page.evaluate(`document.querySelector('${full}').getBoundingClientRect().width`) > width);
     assert.equal(await page.evaluate('visualViewport.scale'), 1);
-    // Drag-to-pan works inside the zoomed detail frame.
     const scrollBefore = await page.evaluate(`(() => { const f = document.querySelector('.dialog-image'); return [f.scrollLeft, f.scrollTop]; })()`);
     await page.drag(await page.center(full), [-60, -40]);
     const scrollAfter = await page.evaluate(`(() => { const f = document.querySelector('.dialog-image'); return [f.scrollLeft, f.scrollTop]; })()`);
     assert.ok(scrollAfter[0] > scrollBefore[0] || scrollAfter[1] > scrollBefore[1], 'detail drag panned zoomed screenshot');
-    await page.click(await page.center("dialog [aria-label='Close screenshot']"));
+    await page.click([5, 5]);
     assert.equal(await page.evaluate(`document.querySelector('${full}').getAttribute('style')`), null);
   }));
 
@@ -502,7 +493,7 @@ describe('journey viewer interactions', {skip}, () => {
     await page.evaluate(`(() => {
       const button = document.querySelector('#node-overview .screen-button');
       button.click();
-      document.querySelector("dialog [aria-label='Close screenshot']").click();
+      document.querySelector('dialog').click();
       button.click();
     })()`);
     await page.waitFor(`document.querySelector('dialog').open && location.search === '?detail=overview'`, 'the reopened detail');
@@ -510,8 +501,6 @@ describe('journey viewer interactions', {skip}, () => {
     assert.equal(await page.search(), '?detail=overview', 'a late close event leaves the reopened detail alone');
     assert.equal(await page.dialogOpen(), true);
     assert.equal(await page.evaluate(`document.querySelector('#screen-dialog-title').textContent`), 'Open the journey');
-    // A native close queues its close event, which can arrive after the next
-    // detail has opened; it must settle only the detail it closed.
     await page.evaluate(`document.querySelector('dialog').close(); document.querySelector('#node-zoomed .screen-button').click()`);
     await page.waitFor(`document.querySelector('dialog').open && location.search === '?detail=zoomed'`, 'the next detail');
     await sleep(100);
@@ -531,11 +520,12 @@ describe('journey viewer interactions', {skip}, () => {
   }));
 
   test('lets a branch action inside the detail own the view and focus', () => withPage('/', async page => {
+    await page.bringIntoView('#node-zoomed');
     await page.click(await page.center('#node-zoomed img'));
     await page.click(await page.center('.dialog-actions button'));
     await page.waitFor(`!document.querySelector('dialog').open && location.search === ''`);
     await page.waitForSettle();
-    assert.equal(await page.evaluate('document.activeElement.id'), 'node-reset-result');
+    assert.equal(await page.evaluate('document.activeElement.id'), 'node-fit-result');
     await sleep(1100);
     assert.equal(await page.evaluate('window.__fallbacks'), 0);
   }));
@@ -545,7 +535,7 @@ describe('journey viewer interactions', {skip}, () => {
     await page.send('Page.reload');
     await page.waitFor(`document.readyState === 'complete' && document.querySelector('dialog')?.open`, 'the restored detail');
     await page.evaluate('window.__sameDocument = true');
-    await page.click(await page.center("dialog [aria-label='Close screenshot']"));
+    await page.click([5, 5]);
     await page.waitFor(`location.search === ''`);
     await sleep(100);
     assert.equal(await page.evaluate('window.__sameDocument === true && window.__backs === 0'), true);
@@ -561,7 +551,7 @@ describe('journey viewer interactions', {skip}, () => {
       const button = document.querySelector('#node-overview .screen-button');
       button.click();
       window.__dropBack = true;
-      document.querySelector("dialog [aria-label='Close screenshot']").click();
+      document.querySelector('dialog').click();
       button.click();
     })()`);
     assert.equal(await page.dialogOpen(), false);
@@ -569,12 +559,264 @@ describe('journey viewer interactions', {skip}, () => {
     assert.equal(await page.evaluate('window.__fallbacks'), 1);
   }));
 
+  test('drives the floating controls, the theme switch and a branch chip', () => withPage('/', async page => {
+    // The self-hosted Mona Sans font loads locally with zero remote requests.
+    assert.equal(await page.evaluate(`!document.querySelector('link[href^="https://"]') && document.fonts.ready.then(() => [...document.fonts].some(face => face.family.includes('Mona Sans') && face.status === 'loaded'))`), true);
+    // The canvas opens at 100% from its top-left corner rather than fitted.
+    assert.equal(await page.zoom(), '100%');
+    const initial = await page.camera();
+    assert.deepEqual([Math.round(initial.x), Math.round(initial.y)], [0, 0]);
+    await page.click(await page.center('.zoom-step[aria-label="Zoom in"]'));
+    await page.waitForSettle();
+    assert.equal(await page.zoom(), '125%');
+    await page.click(await page.center('.zoom-step[aria-label="Zoom out"]'));
+    await page.waitForSettle();
+    assert.equal(await page.zoom(), '100%');
+    // Fit shows the whole 1600×1400 canvas, then follows the window until the reader zooms.
+    await page.click(await page.center('.fit-control'));
+    await page.waitForSettle();
+    const fitted = await page.zoom();
+    assert.ok(parseInt(fitted) < 60, fitted);
+    await page.send('Emulation.setDeviceMetricsOverride', {width:1200, height:900, deviceScaleFactor:1, mobile:false});
+    await page.waitFor(`document.querySelector('.zoom-value').textContent !== '${fitted}'`, 'the fitted canvas to follow the window');
+    await page.click(await page.center('.zoom-step[aria-label="Zoom in"]'));
+    await page.waitForSettle();
+    const zoomed = await page.zoom();
+    await page.send('Emulation.setDeviceMetricsOverride', {width:900, height:700, deviceScaleFactor:1, mobile:false});
+    await sleep(200);
+    assert.equal(await page.zoom(), zoomed);
+    const pressed = () => page.evaluate(`[document.documentElement.dataset.theme, ...[...document.querySelectorAll('.theme-option')].map(button => button.getAttribute('aria-pressed'))].join(' ')`);
+    assert.equal(await pressed(), 'light true false');
+    await page.click(await page.center('.journey-header .theme-option:last-child'));
+    await page.waitFor(`document.documentElement.dataset.theme === 'dark'`, 'dark theme transition');
+    assert.equal(await pressed(), 'dark false true');
+    const chip = '#node-zoomed .branch-trigger';
+    await page.bringIntoView(chip);
+    await page.click(await page.center(chip));
+    await page.waitForSettle();
+    assert.equal(await page.evaluate(`document.querySelector('${chip}').getAttribute('aria-expanded')`), 'true');
+    // Expanded branch renders an in-canvas spatial frame with an inline Collapse control (never polluting the header).
+    const branchUI = await page.evaluate(`(() => ({
+      headerCollapse: document.querySelectorAll('.journey-header .branch-collapse, .header-overflow').length,
+      inCanvasFrame: !!document.querySelector('.journey-canvas .branch-region[data-branch="fit"]'),
+      collapseLabel: document.querySelector('.branch-region .branch-collapse')?.getAttribute('aria-label'),
+      framePointerEvents: getComputedStyle(document.querySelector('.branch-region')).pointerEvents,
+    }))()`);
+    assert.equal(branchUI.headerCollapse, 0, 'header stays clean when branch expands');
+    assert.equal(branchUI.inCanvasFrame, true, 'expanded branch renders inside the canvas');
+    assert.equal(branchUI.collapseLabel, 'Collapse Fit to screen');
+    assert.equal(branchUI.framePointerEvents, 'none', 'empty frame background allows canvas panning');
+    await page.click(await page.center('.branch-region .branch-collapse'));
+    await page.waitForSettle();
+    assert.equal(await page.evaluate(`!!document.querySelector('.branch-region')`), false, 'inline Collapse closes the branch frame');
+    assert.equal(await page.evaluate(`document.querySelector('${chip}').getAttribute('aria-expanded')`), 'false');
+    await page.evaluate(`localStorage.removeItem('journey-theme')`);
+  }));
+
+  test('steps through every screen from the detail within one history entry', () => withPage('/', async page => {
+    await page.click(await page.center('#node-overview img'));
+    const length = await page.evaluate('history.length');
+    const state = () => page.evaluate(`[location.search, document.querySelector('.outline-item[aria-current]').textContent, ...document.querySelectorAll('.detail-step')].map(item => typeof item === 'string' ? item : String(item.disabled)).join(' | ')`);
+    assert.equal(await page.evaluate(`[...document.querySelectorAll('.outline-item')].map(item => item.textContent).join(', ')`), 'Open the journey, Inspect the flow, Return to the overview');
+    assert.equal(await state(), '?detail=overview | Open the journey | true | false');
+    await page.evaluate(`document.head.append(Object.assign(document.createElement('style'), {textContent:'.dialog-actions .branch-trigger { padding-block:14px; line-height:2; }'}))`);
+    const nextAt = await page.center('.detail-step:last-child');
+    await page.click(nextAt);
+    assert.equal(await state(), '?detail=zoomed | Inspect the flow | false | false');
+    assert.deepEqual(await page.center('.detail-step:last-child'), nextAt);
+    await page.evaluate(`document.querySelector('.detail-step:last-child').focus()`);
+    await page.key('Enter', 'Enter', 13);
+    assert.equal(await state(), '?detail=fit-result | Return to the overview | false | true');
+    assert.equal(await page.evaluate(`document.activeElement === document.querySelector('.detail-step')`), true);
+    assert.equal(await page.evaluate(`!!document.querySelector('#node-fit-result')`), true);
+    assert.equal(await page.evaluate('history.length'), length);
+    await page.key('Escape', 'Escape', 27);
+    await page.waitFor(`!document.querySelector('dialog').open && location.search === ''`, 'Escape to close the detail');
+    assert.equal(await page.evaluate(`document.activeElement === document.querySelector('#node-overview .screen-button')`), true);
+  }));
+
+  test('copies the optional header install command and renders the repo link', () => withPage('/', async page => {
+    await page.evaluate(`navigator.clipboard.writeText = text => { window.__copied = text; return Promise.resolve(); }`);
+    await page.click(await page.center('.header-install'));
+    await page.waitFor(`document.querySelector('.header-install-status').textContent === 'Copied'`);
+    assert.equal(await page.evaluate('window.__copied'), 'npx skills add BIAsia/ui-journey-review');
+    assert.deepEqual(await page.evaluate(`(() => { const a = document.querySelector('.header-repo'); return [a.href, a.target, a.rel]; })()`),
+      ['https://github.com/BIAsia/ui-journey-review', '_blank', 'noopener noreferrer']);
+  }));
+
+  test('locates nodes without shifting a canvas that fits across, and collapsing restores the view', () => withPage('/?node=overview', {width:1700, height:1000}, async page => {
+    const canvasLeft = () => page.evaluate(`Math.round(document.querySelector('.journey-canvas').getBoundingClientRect().left)`);
+    const centred = await canvasLeft();
+    await page.evaluate(`history.replaceState(null, '', '?node=zoomed'); dispatchEvent(new PopStateEvent('popstate'))`);
+    await page.waitForSettle();
+    assert.equal(await canvasLeft(), centred, 'the canvas does not jump between located nodes');
+    const at = () => page.evaluate(`Math.round(document.querySelector('#node-zoomed').getBoundingClientRect().left)`);
+    const before = await at();
+    await page.evaluate(`document.querySelector('#node-zoomed .branch-trigger').click()`);
+    await page.waitForSettle();
+    await page.evaluate(`document.querySelector('#node-zoomed .branch-trigger').click()`);
+    await page.waitForSettle();
+    assert.equal(await at(), before);
+  }));
+
+  test('shapes screenshot cards by platform with smooth corners where supported', () => withPage('/', async page => {
+    const shape = selector => page.evaluate(`(() => { const style = getComputedStyle(document.querySelector('${selector}')); const corner = style.cornerTopLeftShape || style.cornerShape || 'round'; return [style.borderTopLeftRadius, corner === 'superellipse(1)' ? 'round' : corner]; })()`);
+    const smooth = await page.evaluate(`CSS.supports('corner-shape: superellipse(1.5)')`);
+    assert.deepEqual(await shape('#node-overview .screen-button'), smooth ? ['20px', 'superellipse(1.5)'] : ['16px', 'round']);
+    assert.deepEqual(await shape('#node-zoomed .screen-button'), smooth ? ['40px', 'superellipse(1.5)'] : ['32px', 'round']);
+    assert.equal((await shape('.zoom-controls'))[1], 'round');
+    await page.click(await page.center('#node-overview img'));
+    assert.equal((await shape('.dialog-image'))[0], smooth ? '20px' : '16px');
+    await page.click(await page.center('.detail-step:last-child'));
+    await page.waitFor(`document.querySelector('.dialog-image img').complete && getComputedStyle(document.querySelector('dialog')).getPropertyValue('--detail-scale') !== ''`);
+    await sleep(50);
+    const scale = await page.evaluate(`Number(getComputedStyle(document.querySelector('dialog')).getPropertyValue('--detail-scale'))`);
+    assert.equal(parseFloat((await shape('.dialog-image'))[0]).toFixed(1), (32 * scale * (smooth ? 1.25 : 1)).toFixed(1));
+  }));
+
+  test('scrubs through screens with the rotary focus wheel, morphs via FLIP, and unifies detail bar buttons', () => withPage('/', {width:1200, height:800}, async page => {
+    // Opening from a canvas card launches a WAAPI FLIP animation on .dialog-image.
+    await page.click(await page.center('#node-overview img'));
+    assert.equal(await page.dialogOpen(), true);
+    const hasOpenAnim = await page.evaluate(`document.querySelector('.dialog-image').getAnimations().length > 0`);
+    assert.equal(hasOpenAnim, true, 'detail open plays shared-element FLIP animation');
+    // Unified bottom bar button geometry: ghost Prev/Next match branch chip radius and height.
+    const btnGeom = await page.evaluate(`(() => {
+      const step = getComputedStyle(document.querySelector('.detail-step'));
+      const chip = getComputedStyle(document.querySelector('#node-zoomed .branch-trigger'));
+      return {
+        stepRadius: step.borderTopLeftRadius,
+        chipRadius: chip.borderTopLeftRadius,
+        stepHeight: document.querySelector('.detail-step').getBoundingClientRect().height,
+      };
+    })()`);
+    assert.equal(btnGeom.stepRadius, btnGeom.chipRadius, 'ghost button radius matches chip radius');
+    assert.equal(Math.round(btnGeom.stepHeight), 36, 'detail step keeps 36px row height');
+    // Left outline stays title-only (no inline description) with a subtle 10% active indicator, and detail clips cleanly at 1x.
+    const wheelState = await page.evaluate(`(() => {
+      const entries = [...document.querySelectorAll('.outline-entry')];
+      const activeBefore = getComputedStyle(document.querySelector('.outline-item[aria-current]'), '::before');
+      return {
+        cursor: getComputedStyle(document.querySelector('.detail-outline')).cursor,
+        transforms: entries.map(el => el.style.transform),
+        opacities: entries.map(el => Number(el.style.opacity)),
+        outlineHasStatus: !!document.querySelector('.detail-outline #detail-status'),
+        indicatorOpacity: Number(activeBefore.opacity),
+        frameOverflow: getComputedStyle(document.querySelector('.dialog-image')).overflow,
+      };
+    })()`);
+    assert.equal(wheelState.cursor, 'default', 'outline avoids ns-resize cursor');
+    assert.equal(wheelState.outlineHasStatus, false, 'left outline hides screen description');
+    assert.ok(Math.abs(wheelState.indicatorOpacity - 0.1) < 0.01, `active indicator uses 10% opacity (got ${wheelState.indicatorOpacity})`);
+    assert.equal(wheelState.frameOverflow, 'hidden', 'detail frame clips corners cleanly at 1x');
+    assert.doesNotMatch(wheelState.transforms[0], /rotateX|scale/, 'no 3D warp on active item');
+    assert.doesNotMatch(wheelState.transforms[1], /rotateX|scale/, 'no 3D warp on neighbour item');
+    assert.equal(wheelState.opacities[0], 1);
+    assert.ok(wheelState.opacities[1] < 1);
+    // Wheel-scrolling over the left outline rapidly scrubs to the next screen.
+    const wheelCenter = await page.center('.detail-outline');
+    await page.wheelPan(wheelCenter, 0, 56);
+    await page.waitFor(`location.search === '?detail=zoomed'`, 'wheel scroll to switch screen');
+    await sleep(220);
+    // Symmetric breathing room both above and below the active item.
+    const gaps = await page.evaluate(`(() => {
+      const r = [...document.querySelectorAll('.outline-entry')].map(el => el.getBoundingClientRect());
+      return {above: r[1].top - r[0].bottom, below: r[2].top - r[1].bottom};
+    })()`);
+    assert.ok(gaps.above >= 10 && gaps.below >= 10 && Math.abs(gaps.above - gaps.below) <= 4, `symmetric gaps: ${JSON.stringify(gaps)}`);
+    // ArrowDown steps further to the branch screen; ArrowUp returns.
+    await page.key('ArrowDown', 'ArrowDown', 40);
+    await page.waitFor(`location.search === '?detail=fit-result'`, 'ArrowDown to advance');
+    await page.key('ArrowUp', 'ArrowUp', 38);
+    await page.waitFor(`location.search === '?detail=zoomed'`, 'ArrowUp to step back');
+    // Closing spawns a transient reverse-FLIP ghost that cleans itself up automatically.
+    await page.key('Escape', 'Escape', 27);
+    await page.waitFor(`!document.querySelector('dialog').open && location.search === ''`);
+    await page.waitFor(`!document.querySelector('.flip-ghost') && !document.querySelector('.flip-veil')`, 'reverse-FLIP ghost cleanup');
+  }));
+
+  test('provides live minimap scrubbing, Cmd+K quick-jump palette, flow edge tracing, and detail swipe-to-dismiss', () => withPage('/', {width:1200, height:800}, async page => {
+    // Self-hosted Mona Sans VF (double-story "a" default, opsz+wght) + pure achromatic gray tokens + uniform control height.
+    const loadHints = await page.evaluate(`(async () => {
+      await document.fonts.ready;
+      const preload = document.querySelector('link[rel="preload"][as="font"]');
+      const remoteLinks = [...document.querySelectorAll('link[href^="https://"]')].map(el => el.href);
+      const htmlStyle = getComputedStyle(document.documentElement);
+      const selectors = ['body', '.journey-title h1', '.header-repo', '.header-install-status', '.zoom-label', '.screen-title', '.screen-state', '.edge-label'];
+      const styles = selectors.map(sel => {
+        const s = getComputedStyle(document.querySelector(sel));
+        return {family: s.fontFamily, features: s.fontFeatureSettings};
+      });
+      const neutralTokens = ['--bg', '--branch-bg', '--surface', '--ink'].map(tok => htmlStyle.getPropertyValue(tok).trim());
+      const monaLoaded = [...document.fonts].some(face => face.family.includes('Mona Sans') && face.status === 'loaded');
+      return {
+        fontPreload: preload?.getAttribute('href'),
+        remoteLinks,
+        monaLoaded,
+        opticalSizing: htmlStyle.fontOpticalSizing,
+        neutralTokens,
+        styles,
+        zoomHeight: Math.round(document.querySelector('.zoom-controls').getBoundingClientRect().height),
+        fitHeight: Math.round(document.querySelector('.fit-control').getBoundingClientRect().height),
+        heroPriority: document.querySelector('#node-overview img')?.getAttribute('fetchpriority'),
+      };
+    })()`);
+    assert.match(loadHints.fontPreload || '', /^mona-sans\.woff2\?v=/);
+    assert.deepEqual(loadHints.remoteLinks, []);
+    assert.equal(loadHints.monaLoaded, true);
+    assert.equal(loadHints.opticalSizing, 'auto');
+    assert.ok(loadHints.neutralTokens.every(v => /^oklch\([\d.]+\s+0\s+0\)$/.test(v)), `pure achromatic grays: ${loadHints.neutralTokens}`);
+    assert.ok(loadHints.styles.every(s => s.family.includes('Mona Sans') && !s.features.includes('ss05')), `native Mona Sans without ss05: ${JSON.stringify(loadHints.styles)}`);
+    assert.equal(loadHints.zoomHeight, 36);
+    assert.equal(loadHints.fitHeight, 36);
+    assert.equal(loadHints.heroPriority, 'high');
+    // Initial loading placeholder renders in static HTML and clears automatically once screenshots finish.
+    const rawHtml = readFileSync(join(work, 'site/index.html'), 'utf8');
+    assert.match(rawHtml, /Loading journey\.\.\./);
+    assert.match(rawHtml, /loader-progress/);
+    await page.waitFor(`!document.querySelector('.journey-loader') && !document.querySelector('#journey').classList.contains('is-loading')`, 'initial loader to dismiss after images load');
+    // Minimap is visible for a 1600x1400 canvas in a 1200x800 viewport, scrubs camera, and toggles with M.
+    assert.equal(await page.evaluate(`document.querySelector('.canvas-minimap').classList.contains('is-hidden')`), false);
+    const beforeMap = await page.camera();
+    const mapRect = await page.evaluate(`(() => { const r = document.querySelector('.canvas-minimap canvas').getBoundingClientRect(); return {left:r.left, top:r.top, width:r.width, height:r.height}; })()`);
+    await page.click([mapRect.left + mapRect.width * 0.85, mapRect.top + mapRect.height * 0.85]);
+    const afterMap = await page.camera();
+    assert.ok(afterMap.x < beforeMap.x - 50 || afterMap.y < beforeMap.y - 50, 'minimap click navigated camera');
+    await page.evaluate(`document.querySelector('.journey-viewport').focus()`);
+    await page.key('m', 'KeyM', 77);
+    assert.equal(await page.evaluate(`document.querySelector('.canvas-minimap').classList.contains('is-hidden')`), true);
+    await page.key('m', 'KeyM', 77);
+    // Flow edge tracing highlights connected edges, matching arrowheads, and edge labels on hover.
+    await page.bringIntoView('#node-overview');
+    await page.mouse('mouseMoved', await page.center('#node-overview img'), {button:'none', buttons:0});
+    assert.equal(await page.evaluate(`(() => {
+      const path = document.querySelector('.connection[data-trace="out"]');
+      const label = document.querySelector('.edge-label[data-trace="1"]');
+      return document.querySelector('.connections').classList.contains('has-trace') &&
+        Boolean(path) && path.getAttribute('marker-end') === 'url(#arrow-neutral-trace)' && Boolean(label);
+    })()`), true);
+    // Quick-Jump Command Palette opens with '/', fuzzy-finds a collapsed branch screen, and flies there.
+    await page.evaluate(`document.querySelector('.journey-viewport').focus()`);
+    await page.key('/', 'Slash', 191);
+    assert.equal(await page.evaluate(`!document.querySelector('.palette-backdrop').hidden`), true);
+    await page.evaluate(`(() => { const i = document.querySelector('.palette-input'); i.value = 'Return'; i.dispatchEvent(new Event('input', {bubbles:true})); })()`);
+    await page.key('Enter', 'Enter', 13);
+    await page.waitForSettle();
+    assert.equal(await page.evaluate(`document.querySelector('.palette-backdrop').hidden`), true);
+    assert.equal(await page.evaluate(`!!document.querySelector('#node-fit-result')`), true, 'palette auto-expanded branch and jumped to screen');
+    // Detail swipe-down-to-dismiss cleanly closes the enlarged screenshot.
+    await page.bringIntoView('#node-overview');
+    await page.click(await page.center('#node-overview img'));
+    assert.equal(await page.dialogOpen(), true);
+    await sleep(450);
+    await page.drag(await page.center('.dialog-image img'), [0, 140]);
+    await page.waitFor(`!document.querySelector('dialog').open && location.search === ''`, 'swipe-down to dismiss detail');
+  }));
+
   test('zooms around the canvas centre for gestures without a pointer position', () => withPage('/', async page => {
-    await atFullSize(page);
     const before = await page.camera();
     const vpCenter = await page.evaluate(`(() => { const v = document.querySelector('.journey-viewport'); return [v.clientWidth / 2, v.clientHeight / 2]; })()`);
     const worldCenterBefore = [(vpCenter[0] - before.x) / before.scale, (vpCenter[1] - before.y) / before.scale];
-    // iOS Safari gesture events report a scale but no clientX/clientY.
     const prevented = await page.evaluate(`[['gesturestart', 1], ['gesturechange', 1.5], ['gestureend', 1.5]].map(([type, scale]) => {
       const event = new Event(type, {bubbles:true, cancelable:true});
       Object.defineProperty(event, 'scale', {value:scale});
