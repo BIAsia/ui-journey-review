@@ -165,16 +165,17 @@ Y_IOS = 72
 MID = 358
 Y_EL = 148
 
-# Opening framing anchor
-node(id='start', kind='text', x=60, y=MID - 52, width=220,
-     title='Your agent shipped UI', state='Diffs prove it compiles, not what users see')
+# Opening framing anchor — concise agent-facing usage guide
+node(id='start', kind='text', x=28, y=MID - 68, width=264,
+     title='For Coding Agents',
+     state='1. npm i ui-journey-review\n2. npx ui-journey-review install-skill\n3. Capture real Light/Dark states → assets/\n4. Run layoutJourney() + buildJourney()')
 
 # =============================================================================
 # PART 1: Native iOS · New User Journey (21 unique states, 42 captures)
 # =============================================================================
 node(id='ios-login', kind='screen', screen='ios-login', x=410, y=Y_IOS, width=200,
      title='Sign in to Offloop', state='Native iOS · Google, GitHub, Dev')
-hline('start', 'ios-login', 280, 410, MID, 'ui-journey-review')
+hline('start', 'ios-login', 292, 410, MID, 'Install & run')
 
 node(id='ios-push-prompt', kind='screen', screen='ios-push-prompt', x=730, y=Y_IOS, width=200,
      title='Push permission prompt', state='Fires right after auth (no primer)')

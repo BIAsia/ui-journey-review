@@ -1,0 +1,27 @@
+# ui-journey-review — Agent Quickstart
+
+Use `ui-journey-review` to turn implemented UI into a navigable user-flow review canvas (real Light/Dark captures, actions, decisions, errors, and collapsible branches).
+
+## 1. Install package & skill
+```sh
+npm i ui-journey-review
+npx ui-journey-review install-skill              # .agents/skills/ui-journey-review
+npx ui-journey-review install-skill --target all # .agents/, .claude/, .cursor/
+```
+Read the bundled `SKILL.md` (`node_modules/ui-journey-review/skills/ui-journey-review/SKILL.md`) before starting a review.
+
+## 2. Capture real evidence
+- Capture real rendered UI (browser, Electron, or native simulator) in both **Light** and **Dark** themes into `assets/*.png`.
+- Cover the shortest main path plus branches where behavior differs: empty, loading, validation/server errors, confirmation modals, and recovery.
+- Never redraw screens, fabricate a second theme, or treat a schematic outline as visual proof. Record unverified gaps explicitly.
+
+## 3. Build & verify
+- Programmatic API (auto-reads PNG/JPEG/WebP dimensions, SHA-256, spine positions, and non-overlapping branch bounds):
+  `import { defineJourney, layoutJourney, buildJourney } from 'ui-journey-review'`
+- CLI:
+  - `npx ui-journey-review validate journey.json`
+  - `npx ui-journey-review build journey.json --output dist/review`
+  - `npx ui-journey-review preview journey.json`
+- Embeddable viewer (Shadow DOM Web Component):
+  `import 'ui-journey-review/viewer'` → `<ui-journey-review>`
+- JSON Schema: `https://unpkg.com/ui-journey-review/src/schema.json`
