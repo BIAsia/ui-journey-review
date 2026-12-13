@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "id": "ui-journey-review",
   "title": "UI Journey Review",
-  "subtitle": "44 real screens · 88 Light/Dark captures · Offloop native iOS & macOS Electron",
+  "subtitle": "Review UI user flows on an interactive pan-and-zoom canvas.",
   "install": "npm i ui-journey-review",
   "repo": "https://github.com/BIAsia/ui-journey-review",
   "platform": "desktop-web",

@@ -102,15 +102,15 @@ function mountJourney(root, data, options = {}) {
   const variantFor = screen => screen.variants?.[theme] || screen;
   // Card shape follows the capture's platform: the screen's own, else the journey's, else a portrait capture is mobile.
   const platformFor = screen => screen.platform || data.platform || (screen.variants?.light?.height > screen.variants?.light?.width ? 'mobile' : 'desktop-web');
-  // Light / Dark as two pressed-state buttons in the header.
+  // Light / Dark as two pressed-state icon buttons in the header.
   function themeSwitch() {
     const option = (value, label, iconName) => {
-      const button = make('button', {class:'control theme-option', type:'button', 'aria-pressed':String(theme === value), onClick:() => { if (theme !== value) setTheme(value, {animate:true}); }}, icon(iconName), label);
+      const button = make('button', {class:'control theme-option', type:'button', 'aria-label':label, title:label, 'aria-pressed':String(theme === value), onClick:() => { if (theme !== value) setTheme(value, {animate:true}); }}, icon(iconName));
       themeButtons.push({button, value});
       return button;
     };
     return make('div', {class:'theme-switch', role:'group', 'aria-label':'Theme'},
-      option('light', 'Light', 'sun'), make('span', {class:'theme-separator', 'aria-hidden':'true'}, '/'), option('dark', 'Dark', 'moon'));
+      option('light', 'Light', 'sun'), option('dark', 'Dark', 'moon'));
   }
   function updateImage(binding) {
     const variant = variantFor(binding.screen);

@@ -99,12 +99,11 @@ button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible,
 .canvas-region { position:relative; display:flex; flex:1; min-height:0; }
 /* Light / Dark: pure opacity-only hover toggle */
 .theme-switch { display:flex; align-items:center; gap:2px; }
-.theme-option { min-height:28px; height:28px; padding:4px 8px; gap:4px; }
+.theme-option { min-width:28px; width:28px; min-height:28px; height:28px; padding:0; }
 .theme-option[aria-pressed="false"] { opacity:.4; }
 .theme-option .icon { transition:transform 260ms var(--spring), color var(--t-fast) ease; }
 .theme-option[aria-pressed="true"] .icon-sun { color:var(--sun); }
 .theme-option[aria-pressed="true"] .icon-moon path { opacity:1; }
-.theme-separator { font-weight:500; font-size:var(--text-sm); line-height:1.35; color:var(--ink-4); }
 
 /* Floating canvas controls: elevated 36px zoom pill and fit button */
 .canvas-controls { position:absolute; right:24px; bottom:24px; display:flex; align-items:center; gap:5px; z-index:2; }
