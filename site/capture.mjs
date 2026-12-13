@@ -86,7 +86,7 @@ function localISO(date = new Date()) {
 }
 
 // The revision is a fingerprint of the runtime and fixture inputs, so it also names uncommitted work.
-const inputs = ['scripts/build.py', 'scripts/journey.js', 'scripts/journey.css',
+const inputs = ['scripts/build.py', 'scripts/journey.js', 'scripts/journey.css', 'scripts/mona-sans.woff2',
   'assets/examples/viewer-walkthrough/journey.json', 'assets/examples/flow-outline/journey.json'];
 const sourceRevision = 'sha256:' + sha(Buffer.concat(inputs.map(path => readFileSync(join(skill, path)))));
 
@@ -110,7 +110,7 @@ try {
   buildFixture('broken', join(examples, 'viewer-walkthrough'));
   writeFileSync(join(work, 'www/broken/journey-data.js'), 'window.JOURNEY = {"schemaVersion":2,"graph":{"nodes":[]}};\n');
 
-  const types = {'.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.png':'image/png', '.json':'application/json'};
+  const types = {'.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.png':'image/png', '.json':'application/json', '.woff2':'font/woff2'};
   server = createServer((request, response) => {
     const path = normalize(decodeURIComponent(new URL(request.url, 'http://localhost').pathname)).replace(/^(\.\.[/\\])+/, '');
     const file = join(work, 'www', path.endsWith('/') ? `${path}index.html` : path);
@@ -167,8 +167,8 @@ try {
       async clickOn(selector) { const at = await center(selector); await mouse('mousePressed', at); await mouse('mouseReleased', at); },
       async hover(selector) { await mouse('mouseMoved', await center(selector), {button:'none', buttons:0, clickCount:0}); await sleep(250); }};
   }
-  // Page loads wait on the typefaces from Google Fonts, which can be slow; allow for it.
-  const loaded = (ready = '.journey-header') => `document.readyState === 'complete' && !!document.querySelector('${ready}') && [...document.images].every(i => i.complete)`;
+  // Wait for the self-hosted Mona Sans font and all images to settle before capturing.
+  const loaded = (ready = '.journey-header') => `document.readyState === 'complete' && !!document.querySelector('${ready}') && !document.querySelector('.journey-loader') && [...document.images].every(i => i.complete)`;
 
   // The hotspot covers the real Fit control inside the zoomed screenshot.
   const probe = await openPage(`${origin}/outline/`, DESKTOP, 'light');

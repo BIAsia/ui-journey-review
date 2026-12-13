@@ -10,9 +10,9 @@ import xml.etree.ElementTree as ET
 from xml.dom import minidom
 
 RUNTIME = Path(__file__).resolve().parent
-# journey.js loads the design's typefaces from Google Fonts without blocking the first paint;
-# offline, the viewer keeps its system font fallback. test_build.py keeps these the only remote origins.
-FONT_ORIGINS = ('https://fonts.googleapis.com', 'https://fonts.gstatic.com')
+# Official GitHub Mona Sans variable font (opsz + wght, native double-story "a", SIL OFL-1.1),
+# self-hosted inside the static export so reviews make zero remote network requests.
+FONT_FILE = 'mona-sans.woff2'
 
 
 def require(condition, message):
@@ -221,7 +221,13 @@ def build(source, output):
         target.parent.mkdir(parents=True, exist_ok=True)
         if image != target.resolve():
             shutil.copyfile(image, target)
-    (output / 'journey.css').write_text(minify_css((RUNTIME / 'journey.css').read_text(encoding='utf-8')), encoding='utf-8')
+    def versioned(name):
+        return name + '?v=' + hashlib.sha256((output / name).read_bytes()).hexdigest()[:12]
+
+    shutil.copyfile(RUNTIME / FONT_FILE, output / FONT_FILE)
+    font_href = versioned(FONT_FILE)
+    css_text = (RUNTIME / 'journey.css').read_text(encoding='utf-8').replace(f'url("{FONT_FILE}")', f'url("{font_href}")')
+    (output / 'journey.css').write_text(minify_css(css_text), encoding='utf-8')
     (output / 'journey.js').write_text(minify_js((RUNTIME / 'journey.js').read_text(encoding='utf-8')), encoding='utf-8')
     lean = runtime_data(data)
     # External scripts and DOM serialization keep content out of inline HTML parsing.
@@ -234,14 +240,10 @@ def build(source, output):
     ET.SubElement(head, 'title').text = data['title']
     ET.SubElement(head, 'link', {'rel': 'icon', 'href': 'data:,'})
 
-    def versioned(name):
-        return name + '?v=' + hashlib.sha256((output / name).read_bytes()).hexdigest()[:12]
-
     css_href = versioned('journey.css')
     data_href = versioned(script)
     js_href = versioned('journey.js')
-    for origin in FONT_ORIGINS:
-        ET.SubElement(head, 'link', {'rel': 'dns-prefetch', 'href': origin})
+    ET.SubElement(head, 'link', {'rel': 'preload', 'href': font_href, 'as': 'font', 'type': 'font/woff2', 'crossorigin': ''})
     ET.SubElement(head, 'link', {'rel': 'stylesheet', 'href': css_href})
     ET.SubElement(head, 'link', {'rel': 'preload', 'href': data_href, 'as': 'script'})
     ET.SubElement(head, 'link', {'rel': 'preload', 'href': js_href, 'as': 'script'})
@@ -264,7 +266,7 @@ def build(source, output):
         element.appendChild(document.createTextNode(''))
     (output / 'index.html').write_bytes(document.toxml(encoding='utf-8'))
     manifest = {'journey': data['id'], 'inputSHA256': hashlib.sha256(source.read_bytes()).hexdigest(),
-                'frameworkSHA256': {name: hashlib.sha256((RUNTIME / name).read_bytes()).hexdigest() for name in ('build.py', 'journey.js', 'journey.css')},
+                'frameworkSHA256': {name: hashlib.sha256((RUNTIME / name).read_bytes()).hexdigest() for name in ('build.py', 'journey.js', 'journey.css', FONT_FILE)},
                 'screenshots': len(files)}
     (output / 'build-manifest.json').write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
     print(f"Built {data['id']}: {len(files)} verified captures → {output / 'index.html'}")

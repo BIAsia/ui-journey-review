@@ -36,7 +36,7 @@ The result is a local static site plus one evidence index with capture provenanc
 
 ## Try the viewer
 
-Requires **Python 3.10+** and a modern browser. No package installation, application backend, or API key is needed for the examples. The viewer requests its typefaces (Inter and Mona Sans) from Google Fonts; offline or when blocked, it renders with system fonts.
+Requires **Python 3.10+** and a modern browser. No package installation, application backend, remote font request, or API key is needed; Mona Sans (SIL OFL-1.1) is bundled directly inside the static export.
 
 From the repository root:
 

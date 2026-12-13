@@ -149,11 +149,10 @@ async function openPage(path = '/', {width = 900, height = 700, reducedMotion = 
     close: () => cdp.send('Target.closeTarget', {targetId}),
   };
   await send('Page.enable');
-  // The viewer's only remote requests are web fonts; keep the suite offline and deterministic.
+  // Keep the suite completely offline and deterministic.
   await send('Network.enable');
-  const fonts = ['fonts.googleapis.com', 'fonts.gstatic.com'];
-  await send('Network.setBlockedURLs', {urlPatterns:fonts.map(host => ({urlPattern:`*://${host}/*`, block:true}))})
-    .catch(() => send('Network.setBlockedURLs', {urls:fonts.map(host => `*://${host}/*`)}));
+  await send('Network.setBlockedURLs', {urlPatterns:[{urlPattern:'https://*', block:true}]})
+    .catch(() => send('Network.setBlockedURLs', {urls:['https://*']}));
   await send('Emulation.setDeviceMetricsOverride', {width, height, deviceScaleFactor:1, mobile:false});
   if (reducedMotion) {
     await send('Emulation.setEmulatedMedia', {features:[{name:'prefers-reduced-motion', value:'reduce'}]});
@@ -191,7 +190,7 @@ before(async () => {
   const site = join(work, 'site');
   const built = spawnSync('python3', [join(scripts, 'build.py'), join(source, 'journey.json'), '--output', site], {encoding:'utf8'});
   assert.equal(built.status, 0, built.stderr);
-  const types = {'.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.png':'image/png', '.json':'application/json'};
+  const types = {'.html':'text/html', '.js':'text/javascript', '.css':'text/css', '.png':'image/png', '.json':'application/json', '.woff2':'font/woff2'};
   server = createServer((request, response) => {
     const path = normalize(decodeURIComponent(new URL(request.url, 'http://localhost').pathname)).replace(/^(\.\.[/\\])+/, '');
     const file = join(site, path.endsWith('/') ? `${path}index.html` : path);
@@ -561,8 +560,8 @@ describe('journey viewer interactions', {skip}, () => {
   }));
 
   test('drives the floating controls, the theme switch and a branch chip', () => withPage('/', async page => {
-    // The font stylesheet stays blocked, so the suite never depends on the network.
-    assert.equal(await page.evaluate(`!!document.querySelector('link[href^="https://fonts.googleapis.com/"]') && [...document.fonts].some(face => face.family.includes('Mona Sans'))`), false);
+    // The self-hosted Mona Sans font loads locally with zero remote requests.
+    assert.equal(await page.evaluate(`!document.querySelector('link[href^="https://"]') && document.fonts.ready.then(() => [...document.fonts].some(face => face.family.includes('Mona Sans') && face.status === 'loaded'))`), true);
     // The canvas opens at 100% from its top-left corner rather than fitted.
     assert.equal(await page.zoom(), '100%');
     const initial = await page.camera();
@@ -730,9 +729,11 @@ describe('journey viewer interactions', {skip}, () => {
   }));
 
   test('provides live minimap scrubbing, Cmd+K quick-jump palette, flow edge tracing, and detail swipe-to-dismiss', () => withPage('/', {width:1200, height:800}, async page => {
-    // Single variable sans-serif (Mona Sans) loaded non-blocking + uniform typography & control height.
-    const loadHints = await page.evaluate(`(() => {
-      const link = document.querySelector('link[href^="https://fonts.googleapis.com/"]');
+    // Self-hosted Mona Sans VF (double-story "a" default, opsz+wght) + pure achromatic gray tokens + uniform control height.
+    const loadHints = await page.evaluate(`(async () => {
+      await document.fonts.ready;
+      const preload = document.querySelector('link[rel="preload"][as="font"]');
+      const remoteLinks = [...document.querySelectorAll('link[href^="https://"]')].map(el => el.href);
       const htmlStyle = getComputedStyle(document.documentElement);
       const selectors = ['body', '.journey-title h1', '.header-repo', '.header-install-status', '.zoom-label', '.screen-title', '.screen-state', '.edge-label'];
       const styles = selectors.map(sel => {
@@ -740,9 +741,11 @@ describe('journey viewer interactions', {skip}, () => {
         return {family: s.fontFamily, features: s.fontFeatureSettings};
       });
       const neutralTokens = ['--bg', '--branch-bg', '--surface', '--ink'].map(tok => htmlStyle.getPropertyValue(tok).trim());
+      const monaLoaded = [...document.fonts].some(face => face.family.includes('Mona Sans') && face.status === 'loaded');
       return {
-        fontMedia: link?.media,
-        fontHref: link?.href,
+        fontPreload: preload?.getAttribute('href'),
+        remoteLinks,
+        monaLoaded,
         opticalSizing: htmlStyle.fontOpticalSizing,
         neutralTokens,
         styles,
@@ -751,9 +754,9 @@ describe('journey viewer interactions', {skip}, () => {
         heroPriority: document.querySelector('#node-overview img')?.getAttribute('fetchpriority'),
       };
     })()`);
-    assert.equal(loadHints.fontMedia, 'print');
-    assert.match(loadHints.fontHref, /Mona\+Sans:wght@400\.\.600/);
-    assert.doesNotMatch(loadHints.fontHref, /Inter/);
+    assert.match(loadHints.fontPreload || '', /^mona-sans\.woff2\?v=/);
+    assert.deepEqual(loadHints.remoteLinks, []);
+    assert.equal(loadHints.monaLoaded, true);
     assert.equal(loadHints.opticalSizing, 'auto');
     assert.ok(loadHints.neutralTokens.every(v => /^oklch\([\d.]+\s+0\s+0\)$/.test(v)), `pure achromatic grays: ${loadHints.neutralTokens}`);
     assert.ok(loadHints.styles.every(s => s.family.includes('Mona Sans') && !s.features.includes('ss05')), `native Mona Sans without ss05: ${JSON.stringify(loadHints.styles)}`);

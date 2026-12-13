@@ -67,11 +67,6 @@
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
   document.title = data.title;
-  // Load Mona Sans variable font (wght 400..600) off the critical path via
-  // media="print" swap so slow/blocked networks never stall load.
-  const fontLink = make('link', {rel:'stylesheet', media:'print', href:'https://fonts.googleapis.com/css2?family=Mona+Sans:wght@400..600&display=swap'});
-  fontLink.addEventListener('load', () => { fontLink.media = 'all'; });
-  document.head.append(fontLink);
   // The pill shows only "Zoom"; the current scale stays available to assistive technology.
   const zoomValue = make('span', {class:'sr-only zoom-value', id:'zoom-value'}, '100%');
   const zoomOut = make('button', {class:'zoom-step', type:'button', 'aria-label':'Zoom out', title:'Zoom out', 'aria-describedby':'zoom-value'}, icon('minus'));

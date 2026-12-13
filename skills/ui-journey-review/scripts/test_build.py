@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from html.parser import HTMLParser
 
-from build import FONT_ORIGINS, build, validate
+from build import FONT_FILE, build, validate
 
 EXAMPLE = Path(__file__).parent.parent / 'assets/examples/viewer-walkthrough/journey.json'
 # The project's intro site is built with this viewer; it is absent from an installed skill.
@@ -55,22 +55,17 @@ class JourneyBuildTests(unittest.TestCase):
                     if element_tag != tag:
                         continue
                     name = attributes[attribute].split('?')[0]
-                    if name.startswith(FONT_ORIGINS):
-                        continue
                     if not name.startswith('data:'):
-                        self.assertTrue((output / name).is_file())
+                        self.assertTrue((output / name).is_file(), name)
+            self.assertTrue((output / FONT_FILE).is_file())
             self.assertNotIn('@import', (output / 'journey.css').read_text())
             self.assertEqual(len(list((output / 'assets').iterdir())), 4)
 
-    def test_runtime_contacts_only_the_font_origins(self):
+    def test_runtime_makes_no_remote_requests(self):
         runtime = Path(__file__).parent
         source = (runtime / 'journey.js').read_text() + (runtime / 'journey.css').read_text()
         urls = re.findall(r"""https?://[^\s'"`)]+""", source)
-        self.assertTrue(urls)
-        for url in urls:
-            if url == 'http://www.w3.org/2000/svg':
-                continue
-            self.assertTrue(url.startswith(FONT_ORIGINS), url)
+        self.assertEqual(urls, ['http://www.w3.org/2000/svg'])
 
     def test_platform_must_be_known(self):
         validate({**self.data, 'platform': 'mobile'}, EXAMPLE.parent)
