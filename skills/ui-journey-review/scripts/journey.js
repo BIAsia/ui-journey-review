@@ -286,7 +286,7 @@
   const cam = {x:0, y:0, scale:1};
   let fitting = false;
   let vpWidth = 0, vpHeight = 0, vpLeft = 0, vpTop = 0;
-  let lastZoomText = '', lastZoomOutDisabled = null, lastZoomInDisabled = null, lastUiScale = 0;
+  let lastZoomText = '', lastZoomOutDisabled = null, lastZoomInDisabled = null;
   const branchRegionRects = new Map();
 
   function syncViewportMetrics() {
@@ -682,11 +682,6 @@
       y = Math.round(y * dpr) / dpr;
     }
     canvas.style.transform = `matrix(${cam.scale},0,0,${cam.scale},${x},${y})`;
-    const uiScale = +(1 / clamp(cam.scale, 0.45, 1)).toFixed(3);
-    if (uiScale !== lastUiScale) {
-      canvas.style.setProperty('--branch-ui-scale', String(uiScale));
-      lastUiScale = uiScale;
-    }
     const pct = `${Math.round(cam.scale * 100)}%`;
     if (pct !== lastZoomText) { zoomValue.textContent = pct; lastZoomText = pct; }
     const outDisabled = cam.scale <= MIN_SCALE + 1e-4;
@@ -1557,12 +1552,11 @@
       branchRegionRects.set(branch.id, {x:rx, y:ry, width:rw, height:rh});
       const screenCount = branch.nodes.filter(n => n.kind === 'screen').length;
       const countText = screenCount ? `${screenCount} ${screenCount === 1 ? 'screen' : 'screens'}` : `${branch.nodes.length} items`;
-      const maxScale = clamp((rw - 48) / 280, 1, 2).toFixed(3);
       const region = make('section', {
         class:'branch-region smooth-corners',
         'data-branch':branch.id,
         'aria-label':branch.title,
-        style:`left:${rx}px;top:${ry}px;width:${rw}px;height:${rh}px;--branch-max-scale:${maxScale};`,
+        style:`left:${rx}px;top:${ry}px;width:${rw}px;height:${rh}px;`,
       },
         make('div', {class:'branch-region-bar'},
           make('span', {class:'branch-region-title'},

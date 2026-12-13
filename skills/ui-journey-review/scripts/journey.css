@@ -223,11 +223,11 @@ button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible,
 
 .branch-region { position:absolute; pointer-events:none; --smooth-corner-radius:var(--radius-lg); background:var(--branch-bg); transition:background-color var(--t-base) var(--ease); }
 .branch-region-bar { position:absolute; left:16px; right:12px; top:12px; z-index:2; display:flex; align-items:center; justify-content:space-between; gap:12px; pointer-events:none; }
-.branch-region-title { display:inline-flex; align-items:baseline; gap:8px; padding:5px 4px; color:var(--ink-2); font-weight:500; font-size:var(--text-sm); line-height:1.35; white-space:nowrap; transform-origin:left top; transform:scale(min(var(--branch-ui-scale, 1), var(--branch-max-scale, 2))); }
+.branch-region-title { display:inline-flex; align-items:baseline; gap:8px; padding:5px 4px; color:var(--ink-2); font-weight:500; font-size:var(--text-md); line-height:1.45; white-space:nowrap; }
 .branch-region-title strong { font-weight:500; color:var(--ink); }
-.branch-region-count { font-weight:400; font-size:var(--text-xs); line-height:1.35; color:var(--ink-3); }
-.branch-collapse { pointer-events:auto; min-width:28px; width:28px; min-height:28px; height:28px; padding:0; border-radius:999px; color:var(--ink-3); transform-origin:right top; transform:scale(min(var(--branch-ui-scale, 1), var(--branch-max-scale, 2))); transition:color var(--t-fast) ease, opacity var(--t-fast) ease, transform var(--t-fast) var(--ease); }
-.branch-collapse:active:not(:disabled) { transform:scale(calc(min(var(--branch-ui-scale, 1), var(--branch-max-scale, 2)) * .92)); }
+.branch-region-count { font-weight:400; font-size:var(--text-xs); line-height:1.45; color:var(--ink-3); }
+.branch-collapse { pointer-events:auto; min-width:28px; width:28px; min-height:28px; height:28px; padding:0; border-radius:999px; color:var(--ink-3); transition:color var(--t-fast) ease, opacity var(--t-fast) ease, transform var(--t-fast) var(--ease); }
+.branch-collapse:active:not(:disabled) { transform:scale(.92); }
 
 /* Hover effects gated to fine pointers: ghost controls use pure opacity/color shifts (no background box). */
 @media (hover: hover) and (pointer: fine) {
