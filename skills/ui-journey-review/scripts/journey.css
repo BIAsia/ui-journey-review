@@ -10,11 +10,11 @@
  --sun:#ffbb00;
  --focus:#6b97ff;
  /* Derived neutral scale (automatically adapts to dark theme with zero hue bias) */
- --ink-2:color-mix(in srgb, var(--ink) 60%, transparent);
+ --ink-2:color-mix(in srgb, var(--ink) 70%, transparent);
  --ink-3:color-mix(in srgb, var(--ink) 40%, transparent);
  --ink-4:color-mix(in srgb, var(--ink) 12%, transparent);
- --fill:color-mix(in srgb, var(--ink) 5%, transparent);
- --fill-hover:color-mix(in srgb, var(--ink) 9%, transparent);
+ --fill:color-mix(in srgb, var(--ink) 3%, transparent);
+ --fill-hover:color-mix(in srgb, var(--ink) 5.5%, transparent);
  --line:color-mix(in srgb, var(--ink) 12%, transparent);
  --line-hover:color-mix(in srgb, var(--ink) 28%, transparent);
  --connector:color-mix(in srgb, var(--ink) 30%, transparent);
