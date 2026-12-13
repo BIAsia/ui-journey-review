@@ -1,7 +1,7 @@
 {
   "name": "ui-journey-review",
   "version": "0.1.2",
-  "description": "Review AI-built user flows as an interactive pan-and-zoom canvas — zero-dependency CLI, Node/TS API, Web Component, and Agent Skill.",
+  "description": "Interactive pan-and-zoom canvas for reviewing UI user flows — zero-dependency CLI, Node/TS API, and Shadow DOM Web Component.",
   "type": "module",
   "license": "MIT",
   "author": "BIAsia",
@@ -20,8 +20,6 @@
     "canvas",
     "web-component",
     "screenshots",
-    "ai-agent",
-    "agent-skill",
     "playwright",
     "visual-testing"
   ],
@@ -41,7 +39,7 @@
       "default": "./src/viewer/index.js"
     },
     "./viewer.css": "./src/viewer/viewer.css",
-    "./mona-sans.woff2": "./skills/ui-journey-review/scripts/mona-sans.woff2",
+    "./mona-sans.woff2": "./src/viewer/mona-sans.woff2",
     "./schema.json": "./src/schema.json",
     "./package.json": "./package.json"
   },
@@ -50,13 +48,6 @@
   ],
   "files": [
     "src",
-    "skills/ui-journey-review/SKILL.md",
-    "skills/ui-journey-review/agents",
-    "skills/ui-journey-review/references",
-    "skills/ui-journey-review/scripts/build.py",
-    "skills/ui-journey-review/scripts/journey.js",
-    "skills/ui-journey-review/scripts/journey.css",
-    "skills/ui-journey-review/scripts/mona-sans.woff2",
     "README.md",
     "LICENSE"
   ],

@@ -3,7 +3,7 @@
   "id": "ui-journey-review",
   "title": "UI Journey Review",
   "subtitle": "44 real screens · 88 Light/Dark captures · Offloop native iOS & macOS Electron",
-  "install": "npx skills add BIAsia/ui-journey-review",
+  "install": "npm i ui-journey-review",
   "repo": "https://github.com/BIAsia/ui-journey-review",
   "platform": "desktop-web",
   "screens": {
@@ -1865,7 +1865,7 @@
             358
           ]
         ],
-        "label": "$ui-journey-review",
+        "label": "ui-journey-review",
         "labelAt": [
           345,
           336
@@ -2150,7 +2150,7 @@
             358
           ]
         ],
-        "label": "build.py",
+        "label": "ui-journey-review build",
         "labelAt": [
           8105,
           336

@@ -5,7 +5,6 @@ import { fileURLToPath } from 'node:url';
 
 const SRC_DIR = path.dirname(fileURLToPath(import.meta.url));
 const VIEWER_DIR = path.join(SRC_DIR, 'viewer');
-const SKILL_SCRIPTS_DIR = path.resolve(SRC_DIR, '../skills/ui-journey-review/scripts');
 const FONT_FILE = 'mona-sans.woff2';
 const PLATFORMS = new Set(['desktop-web', 'mobile']);
 const RASTER_EXTS = new Set(['.png', '.jpg', '.jpeg', '.webp']);
@@ -363,7 +362,7 @@ function renderHtml({ title, cssHref, fontHref, dataHref, jsHref, preloads }) {
 export async function buildJourney(options) {
   requireCond(options && options.output, 'output directory is required');
   const outputDir = path.resolve(options.output);
-  requireCond(!isSubPath(outputDir, SRC_DIR) && !isSubPath(outputDir, SKILL_SCRIPTS_DIR), 'Export outside the framework source directory');
+  requireCond(!isSubPath(outputDir, SRC_DIR), 'Export outside the framework source directory');
 
   let data;
   let baseDir;
@@ -396,15 +395,20 @@ export async function buildJourney(options) {
     return `${name}?v=${sha256(bytes).slice(0, 12)}`;
   };
 
-  const fontSrcPath = path.join(SKILL_SCRIPTS_DIR, FONT_FILE);
-  const cssSrcPath = path.join(SKILL_SCRIPTS_DIR, 'journey.css');
-  const jsSrcPath = path.join(SKILL_SCRIPTS_DIR, 'journey.js');
+  const fontSrcPath = path.join(VIEWER_DIR, FONT_FILE);
+  const cssSrcPath = path.join(VIEWER_DIR, 'viewer.css');
+  const jsSrcPath = path.join(VIEWER_DIR, 'runtime.js');
 
   await copyFile(fontSrcPath, path.join(outputDir, FONT_FILE));
   const fontHref = await versioned(FONT_FILE);
 
-  const rawCss = await readFile(cssSrcPath, 'utf-8');
-  const rawJs = await readFile(jsSrcPath, 'utf-8');
+  const rawCss = (await readFile(cssSrcPath, 'utf-8')).replace(/\/\* @standalone-(?:start|end) \*\/\r?\n?/g, '');
+  const runtimeSource = await readFile(jsSrcPath, 'utf-8');
+  const rawJs =
+    '(() => {\n' +
+    runtimeSource.replace('export function mountJourney(', 'function mountJourney(') +
+    "\n  mountJourney(document.getElementById('journey'), window.JOURNEY, { standalone: true });\n" +
+    '})();\n';
   await writeFile(path.join(outputDir, 'journey.css'), minifyCss(rawCss.replaceAll(`url("${FONT_FILE}")`, `url("${fontHref}")`)), 'utf-8');
   await writeFile(path.join(outputDir, 'journey.js'), minifyJs(rawJs), 'utf-8');
 
@@ -438,8 +442,8 @@ export async function buildJourney(options) {
     inputSHA256: sha256(inputBytes),
     frameworkSHA256: {
       'builder.js': sha256(builderBytes),
-      'journey.js': sha256(jsBytes),
-      'journey.css': sha256(cssBytes),
+      'runtime.js': sha256(jsBytes),
+      'viewer.css': sha256(cssBytes),
       [FONT_FILE]: sha256(fontBytes),
     },
     screenshots: files.size,

@@ -174,7 +174,7 @@ node(id='start', kind='text', x=60, y=MID - 52, width=220,
 # =============================================================================
 node(id='ios-login', kind='screen', screen='ios-login', x=410, y=Y_IOS, width=200,
      title='Sign in to Offloop', state='Native iOS · Google, GitHub, Dev')
-hline('start', 'ios-login', 280, 410, MID, '$ui-journey-review')
+hline('start', 'ios-login', 280, 410, MID, 'ui-journey-review')
 
 node(id='ios-push-prompt', kind='screen', screen='ios-push-prompt', x=730, y=Y_IOS, width=200,
      title='Push permission prompt', state='Fires right after auth (no primer)')
@@ -294,7 +294,7 @@ hline('el-local-agent-dm', 'el-device-picker', 7440, 7590, MID, 'Run on')
 # Closing anchor
 node(id='exported', kind='text', x=8180, y=MID - 52, width=230,
      title='One static folder', state='88 real captures · Zero backend · Share anywhere')
-hline('el-device-picker', 'exported', 8030, 8180, MID, 'build.py')
+hline('el-device-picker', 'exported', 8030, 8180, MID, 'ui-journey-review build')
 
 # Electron Branches (3 non-overlapping spatial frames below the Electron spine)
 # Branch 5: x = 3424 .. 4426 (w = 1002, 128px clear of Branch 4)
@@ -356,7 +356,7 @@ data = {
     'id': 'ui-journey-review',
     'title': 'UI Journey Review',
     'subtitle': '44 real screens · 88 Light/Dark captures · Offloop native iOS & macOS Electron',
-    'install': 'npx skills add BIAsia/ui-journey-review',
+    'install': 'npm i ui-journey-review',
     'repo': 'https://github.com/BIAsia/ui-journey-review',
     'platform': 'desktop-web',
     'screens': screens,

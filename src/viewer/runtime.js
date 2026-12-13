@@ -32,7 +32,7 @@ export function mountJourney(root, data, options = {}) {
     element.append(...children);
     return element;
   };
-  // Oreo icons from the design, drawn in currentColor.
+  // Minimal stroke icons drawn in currentColor.
   const line = {fill:'none', stroke:'currentColor', 'stroke-linecap':'round', 'stroke-linejoin':'round'};
   const ICONS = {
     minus: [14, [['path', {...line, d:'M3.79167 7H10.2083'}]]],

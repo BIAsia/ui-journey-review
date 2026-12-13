@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { readFile, writeFile } from 'node:fs/promises';
+import { copyFile, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -46,12 +46,18 @@ export async function syncRuntime({ check = false } = {}) {
         throw new Error(`Out of sync: ${path.relative(ROOT, targetPath)}. Run "npm run sync".`);
       }
     }
+    const fontA = await readFile(path.join(VIEWER_DIR, 'mona-sans.woff2'));
+    const fontB = await readFile(path.join(SKILL_DIR, 'mona-sans.woff2')).catch(() => Buffer.alloc(0));
+    if (!fontA.equals(fontB)) {
+      throw new Error('Out of sync: skills/ui-journey-review/scripts/mona-sans.woff2. Run "npm run sync".');
+    }
     return;
   }
 
   for (const [targetPath, content] of targets) {
     await writeFile(targetPath, content, 'utf-8');
   }
+  await copyFile(path.join(VIEWER_DIR, 'mona-sans.woff2'), path.join(SKILL_DIR, 'mona-sans.woff2'));
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);

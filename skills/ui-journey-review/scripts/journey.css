@@ -73,7 +73,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible,
 .icon { display:block; flex-shrink:0; }
 .header-install-status,.branch-region-count,.palette-hint,.zoom-value,.loader-progress { font-variant-numeric:tabular-nums; }
 
-/* Initial loading overlay (Figma 30:855): quiet canvas with top-left "Loading journey... NN%". */
+/* Initial loading overlay: quiet canvas with top-left "Loading journey... NN%". */
 .journey-loader { position:fixed; inset:0; z-index:30; background:var(--bg); pointer-events:none; }
 .ujr-root.is-embedded .journey-loader { position:absolute; }
 .loader-label { font-weight:500; font-size:var(--text-sm); line-height:20px; color:var(--ink); margin:0; }
@@ -177,7 +177,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible,
 .flip-ghost { position:fixed; margin:0; padding:0; overflow:hidden; pointer-events:none; z-index:9999; background:var(--bg); border:.5px solid var(--line); box-shadow:var(--shadow-sm); transform-origin:center center; will-change:transform, opacity; }
 .flip-ghost img { display:block; width:100%; height:100%; object-fit:cover; }
 .flip-veil { position:fixed; inset:0; pointer-events:none; z-index:9998; background:color-mix(in srgb, var(--bg) 90%, transparent); will-change:opacity; }
-/* Detail bottom bar: compact 200px Prev/Next pair (Figma 14:2745); branch chips float cleanly above without shifting buttons. */
+/* Detail bottom bar: compact 200px Prev/Next pair; branch chips float cleanly above without shifting buttons. */
 .detail-bar { position:absolute; left:50%; bottom:24px; z-index:2; transform:translateX(-50%); display:flex; align-items:center; justify-content:space-between; width:200px; height:var(--control-h); }
 .detail-bar .dialog-actions { position:absolute; left:50%; bottom:calc(100% + 10px); transform:translateX(-50%); display:flex; justify-content:center; align-items:center; gap:8px; }
 .detail-bar .dialog-actions:empty { display:none; }

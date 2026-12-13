@@ -63,7 +63,7 @@ describe('Embedded <ui-journey-review> Web Component & runtime sync', () => {
 <body>
   <h1 id="host-heading">Host Application</h1>
   <div id="embed-slot">
-    <ui-journey-review id="viewer" font-url="/skills/ui-journey-review/scripts/mona-sans.woff2"></ui-journey-review>
+    <ui-journey-review id="viewer" font-url="/src/viewer/mona-sans.woff2"></ui-journey-review>
   </div>
   <script type="module">
     import '/src/viewer/index.js';
