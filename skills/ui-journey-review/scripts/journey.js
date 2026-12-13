@@ -275,8 +275,10 @@
   const BOUND_OMEGA = 0.015;        // Critically damped boundary spring (rad/ms)
   const ZOOM_OMEGA = 0.022;         // Snappy focal-locked log-zoom spring
   const PAN_OMEGA = 0.018;          // Keyboard/impulse pan spring
-  const WHEEL_OMEGA = 0.022;        // Rotary focus wheel spring (rad/ms)
-  const WHEEL_DECEL = 0.994;        // Rotary wheel inertia decay
+  const WHEEL_FOLLOW_K = 0.032;     // Direct first-order tracking during scroll (zero overshoot)
+  const WHEEL_SETTLE_K = 0.020;     // Weighted zero-bounce settle to detent / clicked item
+  const WHEEL_RUBBER = 0.45;        // Tight, grounded overscroll resistance at list ends (~8px max)
+  const WHEEL_DECEL = 0.990;        // Calm drag-flick decay
   const LN_WHEEL_DECEL = Math.log(WHEEL_DECEL);
   const FLING_MIN_SPEED = 0.08;     // px/ms threshold to launch inertial glide
   const MAX_FLING_SPEED = 4.5;      // px/ms ceiling
@@ -316,11 +318,11 @@
 
   // Apple WWDC "Designing Fluid Interfaces" non-linear rubber-band & exact inverse.
   function rubberBand(overflow, dim) {
-    const d = Math.max(dim, 1);
+    const d = Math.max(dim, 0.001);
     return (overflow * d * RUBBER_COEFF) / (d + RUBBER_COEFF * overflow);
   }
   function unrubberBand(offset, dim) {
-    const d = Math.max(dim, 1);
+    const d = Math.max(dim, 0.001);
     const clamped = Math.min(offset, d * 0.94);
     return (clamped * d) / (RUBBER_COEFF * (d - clamped));
   }
@@ -356,7 +358,8 @@
     rawTarget: 0,
     activeH: 22,
     curActiveH: 22,
-    syncOnSpring: false,
+    syncOnGlide: false,
+    settleK: WHEEL_SETTLE_K,
     mode: 'idle',
     raf: 0,
     last: 0,
@@ -405,22 +408,23 @@
     }
   }
 
-  function springWheelTo(targetIndex, {animate = true, initialVel = wheel.vel} = {}) {
+  function springWheelTo(targetIndex, {animate = true} = {}) {
     const target = clamp(targetIndex, 0, maxWheelIndex());
     wheel.target = target;
     wheel.rawTarget = target;
     clearTimeout(wheel.snapTimer);
     wheel.snapTimer = 0;
-    if (!animate || reducedMotion.matches || (Math.abs(wheel.pos - target) < 0.002 && Math.abs(initialVel) < 0.0005 && Math.abs(wheel.curActiveH - wheel.activeH) < 0.5)) {
+    if (!animate || reducedMotion.matches || (Math.abs(wheel.pos - target) < 0.002 && Math.abs(wheel.curActiveH - wheel.activeH) < 0.5)) {
       stopWheelMotion();
       wheel.pos = target;
       wheel.curActiveH = wheel.activeH;
       renderWheel();
       return;
     }
-    wheel.mode = 'spring';
-    wheel.syncOnSpring = false;
-    wheel.vel = initialVel;
+    wheel.mode = 'glide';
+    wheel.syncOnGlide = false;
+    wheel.settleK = WHEEL_SETTLE_K;
+    wheel.vel = 0;
     wheel.last = performance.now();
     scheduleWheelFrame();
   }
@@ -431,28 +435,30 @@
     const dt = clamp(now - wheel.last, 1, 32);
     wheel.last = now;
     const maxIdx = maxWheelIndex();
-    wheel.curActiveH += (wheel.activeH - wheel.curActiveH) * (1 - Math.exp(-0.018 * dt));
+    wheel.curActiveH += (wheel.activeH - wheel.curActiveH) * (1 - Math.exp(-0.022 * dt));
 
     if (wheel.mode === 'inertia') {
       const out = wheel.pos < 0 || wheel.pos > maxIdx;
       if (out) {
         const edge = clamp(wheel.pos, 0, maxIdx);
-        [wheel.pos, wheel.vel] = stepSpring(wheel.pos, wheel.vel, edge, WHEEL_OMEGA, dt);
-        if (Math.abs(wheel.pos - edge) < 0.004 && Math.abs(wheel.vel) < 0.0004) {
-          wheel.pos = edge; wheel.vel = 0; wheel.mode = 'idle';
-        }
+        wheel.mode = 'glide';
+        wheel.target = wheel.rawTarget = edge;
+        wheel.settleK = WHEEL_SETTLE_K;
+        wheel.syncOnGlide = false;
+        wheel.vel = 0;
       } else {
         const decay = Math.pow(WHEEL_DECEL, dt);
         wheel.pos += wheel.vel * (decay - 1) / LN_WHEEL_DECEL;
         wheel.vel *= decay;
         syncDetailToWheelIndex(wheel.pos);
-        if (Math.abs(wheel.vel) < 0.0028) {
+        if (Math.abs(wheel.vel) < 0.0022) {
           const target = clamp(Math.round(wheel.pos), 0, maxIdx);
           syncDetailToWheelIndex(target);
-          wheel.mode = 'spring';
-          wheel.syncOnSpring = false;
-          wheel.target = target;
-          wheel.rawTarget = target;
+          wheel.mode = 'glide';
+          wheel.syncOnGlide = false;
+          wheel.settleK = WHEEL_SETTLE_K;
+          wheel.target = wheel.rawTarget = target;
+          wheel.vel = 0;
         }
       }
       renderWheel();
@@ -460,12 +466,13 @@
       return;
     }
 
-    if (wheel.mode === 'spring') {
-      [wheel.pos, wheel.vel] = stepSpring(wheel.pos, wheel.vel, wheel.target, WHEEL_OMEGA, dt);
-      if (wheel.syncOnSpring) syncDetailToWheelIndex(wheel.pos);
-      if (Math.abs(wheel.pos - wheel.target) < 0.002 && Math.abs(wheel.vel) < 0.0003 && Math.abs(wheel.curActiveH - wheel.activeH) < 0.5) {
+    if (wheel.mode === 'glide') {
+      // First-order exponential ease: weighted, silky, and mathematically zero-overshoot.
+      const alpha = 1 - Math.exp(-wheel.settleK * dt);
+      wheel.pos += (wheel.target - wheel.pos) * alpha;
+      if (wheel.syncOnGlide) syncDetailToWheelIndex(wheel.pos);
+      if (Math.abs(wheel.pos - wheel.target) < 0.002 && Math.abs(wheel.curActiveH - wheel.activeH) < 0.5) {
         wheel.pos = wheel.target;
-        wheel.vel = 0;
         wheel.curActiveH = wheel.activeH;
         wheel.mode = 'idle';
       }
@@ -478,10 +485,11 @@
     clearTimeout(wheel.snapTimer);
     const maxIdx = maxWheelIndex();
     if (wheel.mode === 'idle') wheel.rawTarget = wheel.pos;
-    wheel.rawTarget += deltaIndex;
+    // Clamp excess overscroll so scrolling hard against an end never accumulates debt.
+    wheel.rawTarget = clamp(wheel.rawTarget + deltaIndex, -0.9, maxIdx + 0.9);
     const raw = wheel.rawTarget;
-    if (raw < 0) wheel.target = -rubberBand(-raw, 1.8);
-    else if (raw > maxIdx) wheel.target = maxIdx + rubberBand(raw - maxIdx, 1.8);
+    if (raw < 0) wheel.target = -rubberBand(-raw, WHEEL_RUBBER);
+    else if (raw > maxIdx) wheel.target = maxIdx + rubberBand(raw - maxIdx, WHEEL_RUBBER);
     else wheel.target = raw;
     if (reducedMotion.matches) {
       const detent = clamp(Math.round(wheel.target), 0, maxIdx);
@@ -491,9 +499,10 @@
       renderWheel();
       return;
     }
-    wheel.syncOnSpring = true;
-    if (wheel.mode !== 'spring') {
-      wheel.mode = 'spring';
+    wheel.syncOnGlide = true;
+    wheel.settleK = WHEEL_FOLLOW_K;
+    if (wheel.mode !== 'glide') {
+      wheel.mode = 'glide';
       wheel.last = performance.now();
     }
     scheduleWheelFrame();
@@ -501,22 +510,23 @@
       wheel.snapTimer = 0;
       const detent = clamp(Math.round(wheel.target), 0, maxWheelIndex());
       wheel.target = wheel.rawTarget = detent;
-      wheel.syncOnSpring = true;
-      if (wheel.mode !== 'spring') {
-        wheel.mode = 'spring';
+      wheel.syncOnGlide = true;
+      wheel.settleK = WHEEL_SETTLE_K;
+      if (wheel.mode !== 'glide') {
+        wheel.mode = 'glide';
         wheel.last = performance.now();
       }
       scheduleWheelFrame();
-    }, 80);
+    }, 105);
   }
 
-  // Direct pointer drag-scrub on the left focus wheel with inertial flick + magnetic detent.
+  // Direct pointer drag-scrub on the left focus list with calm inertia + zero-bounce detent.
   outline.addEventListener('pointerdown', event => {
     if (!dialog.open || (event.pointerType === 'mouse' && event.button !== 0)) return;
     stopWheelMotion();
     wheel.suppressClick = false;
     const maxIdx = maxWheelIndex();
-    const rawPos = wheel.pos < 0 ? -unrubberBand(-wheel.pos, 2.2) : wheel.pos > maxIdx ? maxIdx + unrubberBand(wheel.pos - maxIdx, 2.2) : wheel.pos;
+    const rawPos = wheel.pos < 0 ? -unrubberBand(-wheel.pos, WHEEL_RUBBER) : wheel.pos > maxIdx ? maxIdx + unrubberBand(wheel.pos - maxIdx, WHEEL_RUBBER) : wheel.pos;
     wheel.scrub = {id:event.pointerId, startY:event.clientY, lastY:event.clientY, rawPos, active:false};
     wheel.samples = [{y:event.clientY, t:performance.now()}];
   });
@@ -533,11 +543,10 @@
     event.preventDefault();
     const dy = event.clientY - s.lastY;
     s.lastY = event.clientY;
-    // Dragging down pulls earlier items down toward center; dragging up spins forward.
     s.rawPos -= dy / 36;
     const maxIdx = maxWheelIndex();
-    if (s.rawPos < 0) wheel.pos = -rubberBand(-s.rawPos, 2.2);
-    else if (s.rawPos > maxIdx) wheel.pos = maxIdx + rubberBand(s.rawPos - maxIdx, 2.2);
+    if (s.rawPos < 0) wheel.pos = -rubberBand(-s.rawPos, WHEEL_RUBBER);
+    else if (s.rawPos > maxIdx) wheel.pos = maxIdx + rubberBand(s.rawPos - maxIdx, WHEEL_RUBBER);
     else wheel.pos = s.rawPos;
     const now = event.timeStamp || performance.now();
     wheel.samples.push({y:event.clientY, t:now});
@@ -559,7 +568,7 @@
     let vel = 0;
     if (wheel.samples.length >= 3 && now - wheel.samples.at(-1).t < 85) {
       const dt = wheel.samples.at(-1).t - wheel.samples[0].t;
-      if (dt >= 16) vel = clamp(-((wheel.samples.at(-1).y - wheel.samples[0].y) / 36) / dt, -0.045, 0.045);
+      if (dt >= 16) vel = clamp(-((wheel.samples.at(-1).y - wheel.samples[0].y) / 36) / dt, -0.025, 0.025);
     }
     wheel.samples.length = 0;
     if (!reducedMotion.matches && Math.abs(vel) > 0.003) {
@@ -570,7 +579,7 @@
     } else {
       const detent = clamp(Math.round(wheel.pos), 0, maxWheelIndex());
       syncDetailToWheelIndex(detent);
-      springWheelTo(detent, {animate:true, initialVel:0});
+      springWheelTo(detent, {animate:true});
     }
   };
   outline.addEventListener('pointerup', endWheelScrub);
