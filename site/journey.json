@@ -2,509 +2,1687 @@
   "schemaVersion": 2,
   "id": "ui-journey-review",
   "title": "UI Journey Review",
-  "subtitle": "Real product flows, not AI diffs · Offloop iOS & macOS",
+  "subtitle": "44 real screens · 88 Light/Dark captures · Offloop native iOS & macOS Electron",
   "install": "npx skills add BIAsia/ui-journey-review",
   "repo": "https://github.com/BIAsia/ui-journey-review",
   "platform": "desktop-web",
   "screens": {
-    "ios-welcome": {
-      "title": "Welcome to Offloop (empty entry)",
+    "ios-login": {
+      "title": "Sign in to Offloop",
       "platform": "mobile",
       "variants": {
         "light": {
-          "src": "assets/ios-welcome-light.png",
-          "width": 780,
-          "height": 1688,
-          "sha256": "74d141748547a01120604cbf43d2b19ccc6d6c582c061f2919720adecee1b45b",
+          "src": "assets/ios-login-light.png",
+          "width": 804,
+          "height": 1748,
+          "sha256": "a2839a764a4fe8b4809290e79d79b5c5042707a74eb5964a75f8b7eb5c97aedc",
           "provenance": {
-            "sourceRevision": "offloop-case-study-2026-12",
-            "device": "iPhone viewport, 390 x 844 CSS pixels at 2x",
-            "runtime": "Chrome (headless) via DevTools protocol",
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
+            "runtime": "iOS 27.0 Simulator (Offloop.app)",
             "locale": "en",
-            "captureDate": "2026-12-13T10:51:00+08:00",
-            "fixture": true,
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
             "theme": "light",
-            "capture": "Real Offloop iOS onboarding entry screen with synthetic fixture inputs"
+            "capture": "Native SwiftUI LoginView with Google, GitHub, and collapsed Developer sign-in"
           }
         },
         "dark": {
-          "src": "assets/ios-welcome-dark.png",
-          "width": 780,
-          "height": 1688,
-          "sha256": "089eedfb6ea66afa7bca0cae296122b2e68c251f0c5fe9e72aaf047e38f6888f",
+          "src": "assets/ios-login-dark.png",
+          "width": 804,
+          "height": 1748,
+          "sha256": "8156843138c017cc1fb0c7661844739b78f196a128f2e9db4ab2be1a4f7026db",
           "provenance": {
-            "sourceRevision": "offloop-case-study-2026-12",
-            "device": "iPhone viewport, 390 x 844 CSS pixels at 2x",
-            "runtime": "Chrome (headless) via DevTools protocol",
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
+            "runtime": "iOS 27.0 Simulator (Offloop.app)",
             "locale": "en",
-            "captureDate": "2026-12-13T10:51:00+08:00",
-            "fixture": true,
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
             "theme": "dark",
-            "capture": "Real Offloop iOS onboarding entry screen with synthetic fixture inputs"
+            "capture": "Native SwiftUI LoginView with Google, GitHub, and collapsed Developer sign-in"
           }
         }
       }
     },
-    "ios-email": {
-      "title": "Welcome to Offloop (email entered)",
+    "ios-oauth-alert": {
+      "title": "OAuth consent alert",
       "platform": "mobile",
       "variants": {
         "light": {
-          "src": "assets/ios-email-ready-light.png",
-          "width": 780,
-          "height": 1688,
-          "sha256": "fd9b14686ddfccdb27057b9796d15069905ff2facb054bc631e9ef60e956e743",
+          "src": "assets/ios-oauth-alert-light.png",
+          "width": 804,
+          "height": 1748,
+          "sha256": "00563acf6c686e0747ed63ae1d4fa9c6ed92b7666aa86395f041f83bc3d668ae",
           "provenance": {
-            "sourceRevision": "offloop-case-study-2026-12",
-            "device": "iPhone viewport, 390 x 844 CSS pixels at 2x",
-            "runtime": "Chrome (headless) via DevTools protocol",
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
+            "runtime": "iOS 27.0 Simulator (Offloop.app)",
             "locale": "en",
-            "captureDate": "2026-12-13T10:51:00+08:00",
-            "fixture": true,
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
             "theme": "light",
-            "capture": "Real Offloop iOS onboarding screen with synthetic email entered"
+            "capture": "Native iOS ASWebAuthenticationSession consent prompt for offloop.org"
           }
         },
         "dark": {
-          "src": "assets/ios-email-ready-dark.png",
-          "width": 780,
-          "height": 1688,
-          "sha256": "dc4aa8dd6a386133020d479680fb7628d75815c8a9a38ae164419b6df99704c9",
+          "src": "assets/ios-oauth-alert-dark.png",
+          "width": 804,
+          "height": 1748,
+          "sha256": "bb3021b74eb307b3b8e3a2d0f6f9a5d1b077c5d72bd3e5818499769cc454d23e",
           "provenance": {
-            "sourceRevision": "offloop-case-study-2026-12",
-            "device": "iPhone viewport, 390 x 844 CSS pixels at 2x",
-            "runtime": "Chrome (headless) via DevTools protocol",
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
+            "runtime": "iOS 27.0 Simulator (Offloop.app)",
             "locale": "en",
-            "captureDate": "2026-12-13T10:51:00+08:00",
-            "fixture": true,
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
             "theme": "dark",
-            "capture": "Real Offloop iOS onboarding screen with synthetic email entered"
+            "capture": "Native iOS ASWebAuthenticationSession consent prompt for offloop.org"
           }
         }
       }
     },
-    "ios-invite-empty": {
-      "title": "Enter invite code (empty)",
+    "ios-dev-expanded": {
+      "title": "Developer sign-in expanded",
       "platform": "mobile",
       "variants": {
         "light": {
-          "src": "assets/ios-invite-empty-light.png",
-          "width": 780,
-          "height": 1688,
-          "sha256": "0cf0507d26fe055feca7bf6ffce3804f47000a4c65689d41b1e424e51103839f",
+          "src": "assets/ios-dev-expanded-light.png",
+          "width": 804,
+          "height": 1748,
+          "sha256": "465fc06834e9baf29c9ca467d80ba804c88b5c8d9f9982063a19d32608eb4355",
           "provenance": {
-            "sourceRevision": "offloop-case-study-2026-12",
-            "device": "iPhone viewport, 390 x 844 CSS pixels at 2x",
-            "runtime": "Chrome (headless) via DevTools protocol",
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
+            "runtime": "iOS 27.0 Simulator (Offloop.app)",
             "locale": "en",
-            "captureDate": "2026-12-13T10:51:00+08:00",
-            "fixture": true,
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
             "theme": "light",
-            "capture": "Real Offloop iOS invite-code gate screen"
+            "capture": "Developer sign-in disclosure showing API server, JWT token, and callback code"
           }
         },
         "dark": {
-          "src": "assets/ios-invite-empty-dark.png",
-          "width": 780,
-          "height": 1688,
-          "sha256": "df9f3949a9cf3e8b78b36257e431ba02b2aff38902cdb12e34c03fc3a8996e4b",
+          "src": "assets/ios-dev-expanded-dark.png",
+          "width": 804,
+          "height": 1748,
+          "sha256": "16df83cdf15002730eec6120aef2a73a4cfed6363c433ca2f2212f605f43b657",
           "provenance": {
-            "sourceRevision": "offloop-case-study-2026-12",
-            "device": "iPhone viewport, 390 x 844 CSS pixels at 2x",
-            "runtime": "Chrome (headless) via DevTools protocol",
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
+            "runtime": "iOS 27.0 Simulator (Offloop.app)",
             "locale": "en",
-            "captureDate": "2026-12-13T10:51:00+08:00",
-            "fixture": true,
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
             "theme": "dark",
-            "capture": "Real Offloop iOS invite-code gate screen"
+            "capture": "Developer sign-in disclosure showing API server, JWT token, and callback code"
           }
         }
       }
     },
-    "ios-invite-filled": {
-      "title": "Enter invite code (6 characters filled)",
+    "ios-dev-empty-token": {
+      "title": "Blank token validation error",
       "platform": "mobile",
       "variants": {
         "light": {
-          "src": "assets/ios-invite-filled-light.png",
-          "width": 780,
-          "height": 1688,
-          "sha256": "e4ec55b028224362c58f878f8f40067405d74f0550ab7d44eeb9e4975f8b0e96",
+          "src": "assets/ios-dev-empty-token-light.png",
+          "width": 804,
+          "height": 1748,
+          "sha256": "6dd8e03369815ab630a2ecff70df9b1f5f9ca4a492c180077fc98dc4851b8247",
           "provenance": {
-            "sourceRevision": "offloop-case-study-2026-12",
-            "device": "iPhone viewport, 390 x 844 CSS pixels at 2x",
-            "runtime": "Chrome (headless) via DevTools protocol",
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
+            "runtime": "iOS 27.0 Simulator (Offloop.app)",
             "locale": "en",
-            "captureDate": "2026-12-13T10:51:00+08:00",
-            "fixture": true,
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
             "theme": "light",
-            "capture": "Real Offloop iOS invite-code gate with synthetic 6-character code"
+            "capture": "Local validation error showing hardcoded Chinese copy in English LoginView"
           }
         },
         "dark": {
-          "src": "assets/ios-invite-filled-dark.png",
-          "width": 780,
-          "height": 1688,
-          "sha256": "ddcb463a36dcd17ce2e4fd4a9cc4a358298150bd1a491152a40d16ac528c074a",
+          "src": "assets/ios-dev-empty-token-dark.png",
+          "width": 804,
+          "height": 1748,
+          "sha256": "a4487ff547bfe58753793dba1faa1a9004b142a1c21feb6eb37ab745272feec3",
           "provenance": {
-            "sourceRevision": "offloop-case-study-2026-12",
-            "device": "iPhone viewport, 390 x 844 CSS pixels at 2x",
-            "runtime": "Chrome (headless) via DevTools protocol",
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
+            "runtime": "iOS 27.0 Simulator (Offloop.app)",
             "locale": "en",
-            "captureDate": "2026-12-13T10:51:00+08:00",
-            "fixture": true,
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
             "theme": "dark",
-            "capture": "Real Offloop iOS invite-code gate with synthetic 6-character code"
+            "capture": "Local validation error showing hardcoded Chinese copy in English LoginView"
           }
         }
       }
     },
-    "ios-expired": {
-      "title": "Verification link expired",
+    "ios-dev-empty-code": {
+      "title": "Blank code validation error",
       "platform": "mobile",
       "variants": {
         "light": {
-          "src": "assets/ios-verify-expired-light.png",
-          "width": 780,
-          "height": 1688,
-          "sha256": "40680b40f667e016e3d1ec71e91d23bdaf088fab8fed375e4016733ddf78d5fc",
+          "src": "assets/ios-dev-empty-code-light.png",
+          "width": 804,
+          "height": 1748,
+          "sha256": "103ddb2e74626e0da8a88131bfcc9280b1dfb7598ecd6333a8d9d6db61dbbe39",
           "provenance": {
-            "sourceRevision": "offloop-case-study-2026-12",
-            "device": "iPhone viewport, 390 x 844 CSS pixels at 2x",
-            "runtime": "Chrome (headless) via DevTools protocol",
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
+            "runtime": "iOS 27.0 Simulator (Offloop.app)",
             "locale": "en",
-            "captureDate": "2026-12-13T10:51:00+08:00",
-            "fixture": true,
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
             "theme": "light",
-            "capture": "Real Offloop iOS expired verification-link recovery screen"
+            "capture": "Local validation error for empty OAuth callback code"
           }
         },
         "dark": {
-          "src": "assets/ios-verify-expired-dark.png",
-          "width": 780,
-          "height": 1688,
-          "sha256": "dc8fb5c90533e9c615b2f0a08f1cd6102e083736e8118369bbc7c25add4231f6",
+          "src": "assets/ios-dev-empty-code-dark.png",
+          "width": 804,
+          "height": 1748,
+          "sha256": "600eada9d5ded86c08242398beca11398b8c8143d282b5395ab4e1c5e4566f53",
           "provenance": {
-            "sourceRevision": "offloop-case-study-2026-12",
-            "device": "iPhone viewport, 390 x 844 CSS pixels at 2x",
-            "runtime": "Chrome (headless) via DevTools protocol",
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
+            "runtime": "iOS 27.0 Simulator (Offloop.app)",
             "locale": "en",
-            "captureDate": "2026-12-13T10:51:00+08:00",
-            "fixture": true,
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
             "theme": "dark",
-            "capture": "Real Offloop iOS expired verification-link recovery screen"
+            "capture": "Local validation error for empty OAuth callback code"
           }
         }
       }
     },
-    "ios-forgot": {
-      "title": "Reset your password",
+    "ios-dev-401-error": {
+      "title": "HTTP 401 authentication error",
       "platform": "mobile",
       "variants": {
         "light": {
-          "src": "assets/ios-forgot-password-light.png",
-          "width": 780,
-          "height": 1688,
-          "sha256": "de6475585e20037339c54ccad3652811119677adbf98ab6f68ca4365df30cbe2",
+          "src": "assets/ios-dev-401-error-light.png",
+          "width": 804,
+          "height": 1748,
+          "sha256": "07536a9a0f82520efef2f1424041854af403019d8123a7d5eb6a0e25f4d5eb67",
           "provenance": {
-            "sourceRevision": "offloop-case-study-2026-12",
-            "device": "iPhone viewport, 390 x 844 CSS pixels at 2x",
-            "runtime": "Chrome (headless) via DevTools protocol",
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
+            "runtime": "iOS 27.0 Simulator (Offloop.app)",
             "locale": "en",
-            "captureDate": "2026-12-13T10:51:00+08:00",
-            "fixture": true,
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
             "theme": "light",
-            "capture": "Real Offloop iOS password recovery screen"
+            "capture": "Server HTTP 401 banner surfacing raw JSON error string"
           }
         },
         "dark": {
-          "src": "assets/ios-forgot-password-dark.png",
-          "width": 780,
-          "height": 1688,
-          "sha256": "f37b62dfe39107dc4cf29b60b504d2e1eff48641a436aebb7e7be7a17da572b5",
+          "src": "assets/ios-dev-401-error-dark.png",
+          "width": 804,
+          "height": 1748,
+          "sha256": "c729a3b84646377121777791d6aa54238e16529d4665df3d0a147861aafdf288",
           "provenance": {
-            "sourceRevision": "offloop-case-study-2026-12",
-            "device": "iPhone viewport, 390 x 844 CSS pixels at 2x",
-            "runtime": "Chrome (headless) via DevTools protocol",
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
+            "runtime": "iOS 27.0 Simulator (Offloop.app)",
             "locale": "en",
-            "captureDate": "2026-12-13T10:51:00+08:00",
-            "fixture": true,
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
             "theme": "dark",
-            "capture": "Real Offloop iOS password recovery screen"
+            "capture": "Server HTTP 401 banner surfacing raw JSON error string"
           }
         }
       }
     },
-    "ios-waitlist": {
-      "title": "Waitlist confirmation (#42)",
+    "ios-push-prompt": {
+      "title": "Push notification permission",
       "platform": "mobile",
       "variants": {
         "light": {
-          "src": "assets/ios-waitlist-joined-light.png",
-          "width": 780,
-          "height": 1688,
-          "sha256": "56b8b41c3e1d8025c5209a49d7f4374cc4950251667a3ba30a9848d1c5dd1770",
+          "src": "assets/ios-push-prompt-light.png",
+          "width": 804,
+          "height": 1748,
+          "sha256": "c0fe6c496e4bfa1641cbffaf432df4978f16e257b4a6384a317da04ffc6283dd",
           "provenance": {
-            "sourceRevision": "offloop-case-study-2026-12",
-            "device": "iPhone viewport, 390 x 844 CSS pixels at 2x",
-            "runtime": "Chrome (headless) via DevTools protocol",
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
+            "runtime": "iOS 27.0 Simulator (Offloop.app)",
             "locale": "en",
-            "captureDate": "2026-12-13T10:51:00+08:00",
-            "fixture": true,
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
             "theme": "light",
-            "capture": "Real Offloop iOS waitlist confirmation screen with synthetic queue rank"
+            "capture": "System notification permission alert triggered immediately after first sign-in"
           }
         },
         "dark": {
-          "src": "assets/ios-waitlist-joined-dark.png",
-          "width": 780,
-          "height": 1688,
-          "sha256": "5b09e966a9a3acec9d24e575eb23c0a0231308a5a5a703a233f814af835235bd",
+          "src": "assets/ios-push-prompt-dark.png",
+          "width": 804,
+          "height": 1748,
+          "sha256": "bc2033b84c9151df659865aa7bca8802e59fca54a0eebf19baff2b88e8b44aa5",
           "provenance": {
-            "sourceRevision": "offloop-case-study-2026-12",
-            "device": "iPhone viewport, 390 x 844 CSS pixels at 2x",
-            "runtime": "Chrome (headless) via DevTools protocol",
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
+            "runtime": "iOS 27.0 Simulator (Offloop.app)",
             "locale": "en",
-            "captureDate": "2026-12-13T10:51:00+08:00",
-            "fixture": true,
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
             "theme": "dark",
-            "capture": "Real Offloop iOS waitlist confirmation screen with synthetic queue rank"
+            "capture": "System notification permission alert triggered immediately after first sign-in"
           }
         }
       }
     },
-    "mac-device": {
-      "title": "Mac permissions & local execution",
+    "ios-home-empty": {
+      "title": "First-run empty workspace",
+      "platform": "mobile",
+      "variants": {
+        "light": {
+          "src": "assets/ios-home-empty-light.png",
+          "width": 804,
+          "height": 1748,
+          "sha256": "7fe07c8b20bd7588996b43c047d449cab9277fd5ce9de4f8cf563d5afd2f0dad",
+          "provenance": {
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
+            "runtime": "iOS 27.0 Simulator (Offloop.app)",
+            "locale": "en",
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
+            "theme": "light",
+            "capture": "Empty workspace with 0 channels, onboarding cards, and ComposerBar"
+          }
+        },
+        "dark": {
+          "src": "assets/ios-home-empty-dark.png",
+          "width": 804,
+          "height": 1748,
+          "sha256": "473870505c543115df0d7d78b967329f0404dbd8d4e30ab3b09a5e977ac5535a",
+          "provenance": {
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
+            "runtime": "iOS 27.0 Simulator (Offloop.app)",
+            "locale": "en",
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
+            "theme": "dark",
+            "capture": "Empty workspace with 0 channels, onboarding cards, and ComposerBar"
+          }
+        }
+      }
+    },
+    "ios-home-error": {
+      "title": "Sidebar fetch error banner",
+      "platform": "mobile",
+      "variants": {
+        "light": {
+          "src": "assets/ios-home-error-light.png",
+          "width": 804,
+          "height": 1748,
+          "sha256": "2b581d595e690f535ddd59e8d705eeec803eadb765d6e82b2958cd41ff3a49c5",
+          "provenance": {
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
+            "runtime": "iOS 27.0 Simulator (Offloop.app)",
+            "locale": "en",
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
+            "theme": "light",
+            "capture": "Orange warning status row inside Unread messages after channel fetch failure"
+          }
+        },
+        "dark": {
+          "src": "assets/ios-home-error-dark.png",
+          "width": 804,
+          "height": 1748,
+          "sha256": "38a385970a3d10a0834e6471f6b998cbf64106771aea9fc45396e65aebb45c01",
+          "provenance": {
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
+            "runtime": "iOS 27.0 Simulator (Offloop.app)",
+            "locale": "en",
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
+            "theme": "dark",
+            "capture": "Orange warning status row inside Unread messages after channel fetch failure"
+          }
+        }
+      }
+    },
+    "ios-home-caught-up": {
+      "title": "Caught up (0 unread)",
+      "platform": "mobile",
+      "variants": {
+        "light": {
+          "src": "assets/ios-home-caught-up-light.png",
+          "width": 804,
+          "height": 1748,
+          "sha256": "fe57d91b58352217d7d12dfc18d97a0531fb22dd9acc82cc58c9e8953653a65b",
+          "provenance": {
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
+            "runtime": "iOS 27.0 Simulator (Offloop.app)",
+            "locale": "en",
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
+            "theme": "light",
+            "capture": "Workspace home with Recent chats and empty Unread messages state"
+          }
+        },
+        "dark": {
+          "src": "assets/ios-home-caught-up-dark.png",
+          "width": 804,
+          "height": 1748,
+          "sha256": "fce93f4d5ddda3dec742d0e7596c2fda8a0847fcc97d4a1822332ede2510ddea",
+          "provenance": {
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
+            "runtime": "iOS 27.0 Simulator (Offloop.app)",
+            "locale": "en",
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
+            "theme": "dark",
+            "capture": "Workspace home with Recent chats and empty Unread messages state"
+          }
+        }
+      }
+    },
+    "ios-home-populated": {
+      "title": "Populated workspace home",
+      "platform": "mobile",
+      "variants": {
+        "light": {
+          "src": "assets/ios-home-populated-light.png",
+          "width": 804,
+          "height": 1748,
+          "sha256": "8db3850df017ad5764b93fbc6e9019cfc7dca73868f7993264cd97d597b218f5",
+          "provenance": {
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
+            "runtime": "iOS 27.0 Simulator (Offloop.app)",
+            "locale": "en",
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
+            "theme": "light",
+            "capture": "Workspace home with onboarding cards, Recent chats, and @mention badges"
+          }
+        },
+        "dark": {
+          "src": "assets/ios-home-populated-dark.png",
+          "width": 804,
+          "height": 1748,
+          "sha256": "9ee7bf829f0d59603b70758a984ddf87cb66e41093314ed0ffc1d617a8fc789c",
+          "provenance": {
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
+            "runtime": "iOS 27.0 Simulator (Offloop.app)",
+            "locale": "en",
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
+            "theme": "dark",
+            "capture": "Workspace home with onboarding cards, Recent chats, and @mention badges"
+          }
+        }
+      }
+    },
+    "ios-home-tasks": {
+      "title": "Needs confirmation tasks",
+      "platform": "mobile",
+      "variants": {
+        "light": {
+          "src": "assets/ios-home-tasks-light.png",
+          "width": 804,
+          "height": 1748,
+          "sha256": "44cde6000305d8ebe1c45c3e7917b5154f47ab45dc5a7d97ae9803fb245123e1",
+          "provenance": {
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
+            "runtime": "iOS 27.0 Simulator (Offloop.app)",
+            "locale": "en",
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
+            "theme": "light",
+            "capture": "Workspace home scrolled to Needs confirmation attention task list"
+          }
+        },
+        "dark": {
+          "src": "assets/ios-home-tasks-dark.png",
+          "width": 804,
+          "height": 1748,
+          "sha256": "b2750e6977d521e019c6390c3f1ad0651a37e16fb85b7671a8099f77b9833221",
+          "provenance": {
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
+            "runtime": "iOS 27.0 Simulator (Offloop.app)",
+            "locale": "en",
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
+            "theme": "dark",
+            "capture": "Workspace home scrolled to Needs confirmation attention task list"
+          }
+        }
+      }
+    },
+    "ios-search-sheet": {
+      "title": "Channels search sheet",
+      "platform": "mobile",
+      "variants": {
+        "light": {
+          "src": "assets/ios-search-sheet-light.png",
+          "width": 804,
+          "height": 1748,
+          "sha256": "8b01a8ba4fa1610592d151c1c4325d9504570c3e89d5b11709c36ce5773b6cfa",
+          "provenance": {
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
+            "runtime": "iOS 27.0 Simulator (Offloop.app)",
+            "locale": "en",
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
+            "theme": "light",
+            "capture": "SearchSheet with All/Recent tabs and hierarchical channel tree"
+          }
+        },
+        "dark": {
+          "src": "assets/ios-search-sheet-dark.png",
+          "width": 804,
+          "height": 1748,
+          "sha256": "7f3ad3dbf619469b8338733ed78b517c7e55e33a88ff24e3b1e2f0ce8cd6f517",
+          "provenance": {
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
+            "runtime": "iOS 27.0 Simulator (Offloop.app)",
+            "locale": "en",
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
+            "theme": "dark",
+            "capture": "SearchSheet with All/Recent tabs and hierarchical channel tree"
+          }
+        }
+      }
+    },
+    "ios-search-empty": {
+      "title": "Search — no matching channels",
+      "platform": "mobile",
+      "variants": {
+        "light": {
+          "src": "assets/ios-search-empty-light.png",
+          "width": 804,
+          "height": 1748,
+          "sha256": "5c339571eb055ef34f816befda32ac8c4fb34e5bc60d9e7989c2ac707bdb6afd",
+          "provenance": {
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
+            "runtime": "iOS 27.0 Simulator (Offloop.app)",
+            "locale": "en",
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
+            "theme": "light",
+            "capture": "SearchSheet empty state when query matches zero channels"
+          }
+        },
+        "dark": {
+          "src": "assets/ios-search-empty-dark.png",
+          "width": 804,
+          "height": 1748,
+          "sha256": "2f078cf2746362e0fcea85495702831269eda3546cb9ad1ccc7ff7d1a1c8d5e8",
+          "provenance": {
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
+            "runtime": "iOS 27.0 Simulator (Offloop.app)",
+            "locale": "en",
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
+            "theme": "dark",
+            "capture": "SearchSheet empty state when query matches zero channels"
+          }
+        }
+      }
+    },
+    "ios-workspace-settings": {
+      "title": "Workspace settings sheet",
+      "platform": "mobile",
+      "variants": {
+        "light": {
+          "src": "assets/ios-workspace-settings-light.png",
+          "width": 804,
+          "height": 1748,
+          "sha256": "23f31f4d5fe462b97502b28bcc0d1f8372622f9c5b9e1823d7925727cdf7a761",
+          "provenance": {
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
+            "runtime": "iOS 27.0 Simulator (Offloop.app)",
+            "locale": "en",
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
+            "theme": "light",
+            "capture": "Liquid Glass Workspace half-sheet with switcher, Theme, and Log out"
+          }
+        },
+        "dark": {
+          "src": "assets/ios-workspace-settings-dark.png",
+          "width": 804,
+          "height": 1748,
+          "sha256": "d23f9512fb5c26d97f176295a0cfe43d7c08a1c3a78625b94b7a4328948fc282",
+          "provenance": {
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
+            "runtime": "iOS 27.0 Simulator (Offloop.app)",
+            "locale": "en",
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
+            "theme": "dark",
+            "capture": "Liquid Glass Workspace half-sheet with switcher, Theme, and Log out"
+          }
+        }
+      }
+    },
+    "ios-theme-picker": {
+      "title": "Theme selection sub-screen",
+      "platform": "mobile",
+      "variants": {
+        "light": {
+          "src": "assets/ios-theme-picker-light.png",
+          "width": 804,
+          "height": 1748,
+          "sha256": "e04ca5d60620b1a9186cc7ae969f4cc6febc3f69d33bd096b0d5d9365222ba00",
+          "provenance": {
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
+            "runtime": "iOS 27.0 Simulator (Offloop.app)",
+            "locale": "en",
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
+            "theme": "light",
+            "capture": "ThemeSelectionView with System, Light, and Dark options"
+          }
+        },
+        "dark": {
+          "src": "assets/ios-theme-picker-dark.png",
+          "width": 804,
+          "height": 1748,
+          "sha256": "b01df498856da6dbf81cfe22b580915875d30139c13d08beab6d5d28befdea65",
+          "provenance": {
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
+            "runtime": "iOS 27.0 Simulator (Offloop.app)",
+            "locale": "en",
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
+            "theme": "dark",
+            "capture": "ThemeSelectionView with System, Light, and Dark options"
+          }
+        }
+      }
+    },
+    "ios-task-detail": {
+      "title": "Task detail sheet (TASK-412)",
+      "platform": "mobile",
+      "variants": {
+        "light": {
+          "src": "assets/ios-task-detail-light.png",
+          "width": 804,
+          "height": 1748,
+          "sha256": "928ae0a3a6a7b4dff14bc75e583b124fcc5ba50ee377859abb13b93546e5a673",
+          "provenance": {
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
+            "runtime": "iOS 27.0 Simulator (Offloop.app)",
+            "locale": "en",
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
+            "theme": "light",
+            "capture": "TaskDetailSheet showing In Review status, assignee Claude Code, and source context"
+          }
+        },
+        "dark": {
+          "src": "assets/ios-task-detail-dark.png",
+          "width": 804,
+          "height": 1748,
+          "sha256": "b8007720e2990248ab161f5ca52dfcc8170cc00ece0292277714a70b93a69b09",
+          "provenance": {
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
+            "runtime": "iOS 27.0 Simulator (Offloop.app)",
+            "locale": "en",
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
+            "theme": "dark",
+            "capture": "TaskDetailSheet showing In Review status, assignee Claude Code, and source context"
+          }
+        }
+      }
+    },
+    "ios-channel-transcript": {
+      "title": "Channel transcript (Welcome & Setup)",
+      "platform": "mobile",
+      "variants": {
+        "light": {
+          "src": "assets/ios-channel-transcript-light.png",
+          "width": 804,
+          "height": 1748,
+          "sha256": "ebf5635ff1e2dd6b03863b229db09bc022cb0be7e5ed8f03e4b69b6eade423cc",
+          "provenance": {
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
+            "runtime": "iOS 27.0 Simulator (Offloop.app)",
+            "locale": "en",
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
+            "theme": "light",
+            "capture": "Native SwiftUI channel transcript with Loopie markdown checklist and reactions"
+          }
+        },
+        "dark": {
+          "src": "assets/ios-channel-transcript-dark.png",
+          "width": 804,
+          "height": 1748,
+          "sha256": "f99a31e292de3b4b127023699bb6824266f2e0ec9a25b1ecd798a2faa84a7172",
+          "provenance": {
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
+            "runtime": "iOS 27.0 Simulator (Offloop.app)",
+            "locale": "en",
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
+            "theme": "dark",
+            "capture": "Native SwiftUI channel transcript with Loopie markdown checklist and reactions"
+          }
+        }
+      }
+    },
+    "ios-channel-thread": {
+      "title": "Thread reply sheet",
+      "platform": "mobile",
+      "variants": {
+        "light": {
+          "src": "assets/ios-channel-thread-light.png",
+          "width": 804,
+          "height": 1748,
+          "sha256": "dca3b7a935dae73e599eb7592dc7cb5e015c5db596435fd9a693f3887b2edc7e",
+          "provenance": {
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
+            "runtime": "iOS 27.0 Simulator (Offloop.app)",
+            "locale": "en",
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
+            "theme": "light",
+            "capture": "ChannelThreadSheet showing root message and agent checklist reply"
+          }
+        },
+        "dark": {
+          "src": "assets/ios-channel-thread-dark.png",
+          "width": 804,
+          "height": 1748,
+          "sha256": "4faff9122cc2e40c8b7439e6cc5265290e6fe67880e5d18765a38d5dab5351b1",
+          "provenance": {
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
+            "runtime": "iOS 27.0 Simulator (Offloop.app)",
+            "locale": "en",
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
+            "theme": "dark",
+            "capture": "ChannelThreadSheet showing root message and agent checklist reply"
+          }
+        }
+      }
+    },
+    "ios-channel-files": {
+      "title": "Channel files sheet",
+      "platform": "mobile",
+      "variants": {
+        "light": {
+          "src": "assets/ios-channel-files-light.png",
+          "width": 804,
+          "height": 1748,
+          "sha256": "0233ca17f8375dc1ce2e93ad1edfe96543d21c27041f2ac5884e0f7c116d50b8",
+          "provenance": {
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
+            "runtime": "iOS 27.0 Simulator (Offloop.app)",
+            "locale": "en",
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
+            "theme": "light",
+            "capture": "ChannelFilesSheet listing shared onboarding PDF and architecture diagram"
+          }
+        },
+        "dark": {
+          "src": "assets/ios-channel-files-dark.png",
+          "width": 804,
+          "height": 1748,
+          "sha256": "21d6174320ddbe9acc55b16f2123112d5e467c813beae468fedf5364a6bb56a8",
+          "provenance": {
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
+            "runtime": "iOS 27.0 Simulator (Offloop.app)",
+            "locale": "en",
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
+            "theme": "dark",
+            "capture": "ChannelFilesSheet listing shared onboarding PDF and architecture diagram"
+          }
+        }
+      }
+    },
+    "ios-composer-mentions": {
+      "title": "Composer @ mention panel",
+      "platform": "mobile",
+      "variants": {
+        "light": {
+          "src": "assets/ios-composer-mentions-light.png",
+          "width": 804,
+          "height": 1748,
+          "sha256": "34d9abc9f107adbcaf84bdb6fac468dc67fb9a82b00866b6a45f8cb424bcfaa9",
+          "provenance": {
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
+            "runtime": "iOS 27.0 Simulator (Offloop.app)",
+            "locale": "en",
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
+            "theme": "light",
+            "capture": "MentionSuggestionPanel with All, People, Agents, and Channels filters"
+          }
+        },
+        "dark": {
+          "src": "assets/ios-composer-mentions-dark.png",
+          "width": 804,
+          "height": 1748,
+          "sha256": "2782bdaa0464aa0fa14a8737fc76f6f596f9ddca28b4fb2a1d3ca7971b0d1436",
+          "provenance": {
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
+            "runtime": "iOS 27.0 Simulator (Offloop.app)",
+            "locale": "en",
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
+            "theme": "dark",
+            "capture": "MentionSuggestionPanel with All, People, Agents, and Channels filters"
+          }
+        }
+      }
+    },
+    "el-desktop": {
+      "title": "Settings → Desktop",
       "platform": "desktop-web",
       "variants": {
         "light": {
-          "src": "assets/mac-device-light.png",
-          "width": 1488,
-          "height": 866,
-          "sha256": "e26be4c13817100dc81a872eaa7bfa261470d186d12d307172de8d793eb2d091",
+          "src": "assets/el-desktop-light.png",
+          "width": 1600,
+          "height": 1025,
+          "sha256": "06a84ca9ef1ba989a150617cfb29b2daabb74d40b74fddeff0b551df823d30d9",
           "provenance": {
-            "sourceRevision": "offloop-case-study-2026-12",
-            "device": "Desktop Electron window, 744 x 433 CSS pixels at 2x",
-            "runtime": "Chrome (headless) via DevTools protocol",
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "Offloop Desktop Electron (macOS 27.0.1, 1280 x 820 @ Retina)",
+            "runtime": "macOS Electron (Offloop Dev.app + live Relay)",
             "locale": "en",
-            "captureDate": "2026-12-13T10:51:00+08:00",
-            "fixture": true,
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
             "theme": "light",
-            "capture": "Real Offloop macOS Electron permissions onboarding screen"
+            "capture": "Electron Desktop settings with startup, menu bar, Computer Use permissions, and workspaces"
           }
         },
         "dark": {
-          "src": "assets/mac-device-dark.png",
-          "width": 1488,
-          "height": 866,
-          "sha256": "136e9ade246302f30c4be541e2667ef25d6928ea35a8f630f8bc06b181ea8d2d",
+          "src": "assets/el-desktop-dark.png",
+          "width": 1600,
+          "height": 1025,
+          "sha256": "1f464d280152de838594065a14d1269236b4d7a2c6769a78b46af832dd7eafb7",
           "provenance": {
-            "sourceRevision": "offloop-case-study-2026-12",
-            "device": "Desktop Electron window, 744 x 433 CSS pixels at 2x",
-            "runtime": "Chrome (headless) via DevTools protocol",
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "Offloop Desktop Electron (macOS 27.0.1, 1280 x 820 @ Retina)",
+            "runtime": "macOS Electron (Offloop Dev.app + live Relay)",
             "locale": "en",
-            "captureDate": "2026-12-13T10:51:00+08:00",
-            "fixture": true,
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
             "theme": "dark",
-            "capture": "Real Offloop macOS Electron permissions onboarding screen"
+            "capture": "Electron Desktop settings with startup, menu bar, Computer Use permissions, and workspaces"
           }
         }
       }
     },
-    "mac-detect": {
-      "title": "Bring your local agents (entry)",
+    "el-disconnect-modal": {
+      "title": "Disconnect workspace modal",
       "platform": "desktop-web",
       "variants": {
         "light": {
-          "src": "assets/mac-detect-light.png",
-          "width": 1488,
-          "height": 866,
-          "sha256": "e2a9241de95178a85d3d0fdd9b83f5f3445a8b7c8bb4c5c10e6a9c42c15734ae",
+          "src": "assets/el-disconnect-modal-light.png",
+          "width": 1600,
+          "height": 1025,
+          "sha256": "949543cfa106ce0d6306f9f6f77e298dab5d2a08fc128e3ff040f0eba155d006",
           "provenance": {
-            "sourceRevision": "offloop-case-study-2026-12",
-            "device": "Desktop Electron window, 744 x 433 CSS pixels at 2x",
-            "runtime": "Chrome (headless) via DevTools protocol",
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "Offloop Desktop Electron (macOS 27.0.1, 1280 x 820 @ Retina)",
+            "runtime": "macOS Electron (Offloop Dev.app + live Relay)",
             "locale": "en",
-            "captureDate": "2026-12-13T10:51:00+08:00",
-            "fixture": true,
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
             "theme": "light",
-            "capture": "Real Offloop macOS Electron local-agent detection entry screen"
+            "capture": "Confirmation modal for disconnecting a workspace from this computer"
           }
         },
         "dark": {
-          "src": "assets/mac-detect-dark.png",
-          "width": 1488,
-          "height": 866,
-          "sha256": "be90b38af5caf59ae67484d8a16c7a29b2380e50eea3b46db5ce0a53ee968cf5",
+          "src": "assets/el-disconnect-modal-dark.png",
+          "width": 1600,
+          "height": 1025,
+          "sha256": "acd4a00becd98e1d396dc09ca43b39a5c7037af2615a897a06d7ef6b6f353b0c",
           "provenance": {
-            "sourceRevision": "offloop-case-study-2026-12",
-            "device": "Desktop Electron window, 744 x 433 CSS pixels at 2x",
-            "runtime": "Chrome (headless) via DevTools protocol",
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "Offloop Desktop Electron (macOS 27.0.1, 1280 x 820 @ Retina)",
+            "runtime": "macOS Electron (Offloop Dev.app + live Relay)",
             "locale": "en",
-            "captureDate": "2026-12-13T10:51:00+08:00",
-            "fixture": true,
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
             "theme": "dark",
-            "capture": "Real Offloop macOS Electron local-agent detection entry screen"
+            "capture": "Confirmation modal for disconnecting a workspace from this computer"
           }
         }
       }
     },
-    "mac-scanned": {
-      "title": "Local agents discovered (Claude Code + Codex)",
+    "el-computers": {
+      "title": "Settings → Computers",
       "platform": "desktop-web",
       "variants": {
         "light": {
-          "src": "assets/mac-scanned-light.png",
-          "width": 1488,
-          "height": 866,
-          "sha256": "12a44fbafb3ec07939cf2a2a27e39650c620d061924ecf6191cbc2bda1a540a2",
+          "src": "assets/el-computers-light.png",
+          "width": 1600,
+          "height": 1025,
+          "sha256": "6c5c057b0658f035d2a1d143e4425d508943d3c275e258e47991c44a3d265e8f",
           "provenance": {
-            "sourceRevision": "offloop-case-study-2026-12",
-            "device": "Desktop Electron window, 744 x 433 CSS pixels at 2x",
-            "runtime": "Chrome (headless) via DevTools protocol",
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "Offloop Desktop Electron (macOS 27.0.1, 1280 x 820 @ Retina)",
+            "runtime": "macOS Electron (Offloop Dev.app + live Relay)",
             "locale": "en",
-            "captureDate": "2026-12-13T10:51:00+08:00",
-            "fixture": true,
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
             "theme": "light",
-            "capture": "Real Offloop macOS Electron Relay discovery results showing Claude Code and Codex"
+            "capture": "Computers list showing Mona MBP and discovered local agents (Codex, Claude Code, Antigravity)"
           }
         },
         "dark": {
-          "src": "assets/mac-scanned-dark.png",
-          "width": 1488,
-          "height": 866,
-          "sha256": "abf2008f8da3e7f138ba1c0a2650dfa3c373cfe05d300bc815bb984278083fb3",
+          "src": "assets/el-computers-dark.png",
+          "width": 1600,
+          "height": 1025,
+          "sha256": "cfac5d2c435aae982ad3099a736ed49503a7643089c713b9aaecd8936765274e",
           "provenance": {
-            "sourceRevision": "offloop-case-study-2026-12",
-            "device": "Desktop Electron window, 744 x 433 CSS pixels at 2x",
-            "runtime": "Chrome (headless) via DevTools protocol",
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "Offloop Desktop Electron (macOS 27.0.1, 1280 x 820 @ Retina)",
+            "runtime": "macOS Electron (Offloop Dev.app + live Relay)",
             "locale": "en",
-            "captureDate": "2026-12-13T10:51:00+08:00",
-            "fixture": true,
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
             "theme": "dark",
-            "capture": "Real Offloop macOS Electron Relay discovery results showing Claude Code and Codex"
+            "capture": "Computers list showing Mona MBP and discovered local agents (Codex, Claude Code, Antigravity)"
           }
         }
       }
     },
-    "mac-claude": {
-      "title": "Register local agent (Claude Code)",
+    "el-computer-detail": {
+      "title": "Computer detail (Mona MBP)",
       "platform": "desktop-web",
       "variants": {
         "light": {
-          "src": "assets/mac-register-claude-light.png",
-          "width": 800,
-          "height": 904,
-          "sha256": "51c7939d27c4954830b2dd74a1641ac6794109f05dc3cb6d06d5670d22a26a70",
+          "src": "assets/el-computer-detail-light.png",
+          "width": 1600,
+          "height": 1025,
+          "sha256": "5474fd49620f2c39e52ed7ca887bcc4d3624b038d47247d06f0f7fe14ffb1276",
           "provenance": {
-            "sourceRevision": "offloop-case-study-2026-12",
-            "device": "Desktop Electron modal, 400 x 452 CSS pixels at 2x",
-            "runtime": "Chrome (headless) via DevTools protocol",
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "Offloop Desktop Electron (macOS 27.0.1, 1280 x 820 @ Retina)",
+            "runtime": "macOS Electron (Offloop Dev.app + live Relay)",
             "locale": "en",
-            "captureDate": "2026-12-13T10:51:00+08:00",
-            "fixture": true,
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
             "theme": "light",
-            "capture": "Real Offloop macOS Electron agent registration modal for Claude Code"
+            "capture": "Device status, hardware Mac17,9, authorized agents selector, and 6 computer-use capabilities"
           }
         },
         "dark": {
-          "src": "assets/mac-register-claude-dark.png",
-          "width": 800,
-          "height": 904,
-          "sha256": "9d8024c2cc0b7d8c726a05d6fc0c530ea16077747968b2c9ff9695a2a0475770",
+          "src": "assets/el-computer-detail-dark.png",
+          "width": 1600,
+          "height": 1025,
+          "sha256": "e8a90208f69ca94b4daf28c5413d619c2daeb5d12ece347366976b9c6b49b559",
           "provenance": {
-            "sourceRevision": "offloop-case-study-2026-12",
-            "device": "Desktop Electron modal, 400 x 452 CSS pixels at 2x",
-            "runtime": "Chrome (headless) via DevTools protocol",
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "Offloop Desktop Electron (macOS 27.0.1, 1280 x 820 @ Retina)",
+            "runtime": "macOS Electron (Offloop Dev.app + live Relay)",
             "locale": "en",
-            "captureDate": "2026-12-13T10:51:00+08:00",
-            "fixture": true,
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
             "theme": "dark",
-            "capture": "Real Offloop macOS Electron agent registration modal for Claude Code"
+            "capture": "Device status, hardware Mac17,9, authorized agents selector, and 6 computer-use capabilities"
           }
         }
       }
     },
-    "mac-invalid": {
-      "title": "Register local agent validation error",
+    "el-remove-modal": {
+      "title": "Remove computer modal",
       "platform": "desktop-web",
       "variants": {
         "light": {
-          "src": "assets/mac-register-invalid-light.png",
-          "width": 800,
-          "height": 1016,
-          "sha256": "a6b14ee5bc39c7388bd90a73790808a74c5e8514b22275d9b1409ea1a4f7d040",
+          "src": "assets/el-remove-modal-light.png",
+          "width": 1600,
+          "height": 1025,
+          "sha256": "e20b35ad74855df452ab62c62d8adc3817d3ae5cf9afe51ff1c6d65283cb20e2",
           "provenance": {
-            "sourceRevision": "offloop-case-study-2026-12",
-            "device": "Desktop Electron modal, 400 x 508 CSS pixels at 2x",
-            "runtime": "Chrome (headless) via DevTools protocol",
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "Offloop Desktop Electron (macOS 27.0.1, 1280 x 820 @ Retina)",
+            "runtime": "macOS Electron (Offloop Dev.app + live Relay)",
             "locale": "en",
-            "captureDate": "2026-12-13T10:51:00+08:00",
-            "fixture": true,
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
             "theme": "light",
-            "capture": "Real Offloop macOS Electron agent registration modal showing inline handle validation error"
+            "capture": "Destructive confirmation dialog before unlinking this Mac from all workspaces"
           }
         },
         "dark": {
-          "src": "assets/mac-register-invalid-dark.png",
-          "width": 800,
-          "height": 1016,
-          "sha256": "d9b41ef76051898e03c28a9b056b0c4c5f04b97a4b4cb68b37934fe21d752609",
+          "src": "assets/el-remove-modal-dark.png",
+          "width": 1600,
+          "height": 1025,
+          "sha256": "8fff9d7b7743710d71f5213db787777ecf169913c9e754840e1c5a9011c0727b",
           "provenance": {
-            "sourceRevision": "offloop-case-study-2026-12",
-            "device": "Desktop Electron modal, 400 x 508 CSS pixels at 2x",
-            "runtime": "Chrome (headless) via DevTools protocol",
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "Offloop Desktop Electron (macOS 27.0.1, 1280 x 820 @ Retina)",
+            "runtime": "macOS Electron (Offloop Dev.app + live Relay)",
             "locale": "en",
-            "captureDate": "2026-12-13T10:51:00+08:00",
-            "fixture": true,
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
             "theme": "dark",
-            "capture": "Real Offloop macOS Electron agent registration modal showing inline handle validation error"
+            "capture": "Destructive confirmation dialog before unlinking this Mac from all workspaces"
           }
         }
       }
     },
-    "mac-codex": {
-      "title": "Register local agent (Codex, signed out)",
+    "el-agent-claude": {
+      "title": "Local agent: Claude Code (Mona MBP)",
       "platform": "desktop-web",
       "variants": {
         "light": {
-          "src": "assets/mac-register-codex-light.png",
-          "width": 800,
-          "height": 904,
-          "sha256": "3f0e99dd094f645e639c069a272d5bf34f3bfd4719018052e11fd79caffad091",
+          "src": "assets/el-agent-claude-light.png",
+          "width": 1600,
+          "height": 1025,
+          "sha256": "7f8f584a57dc41178b0a5dc4622cd2de8817766179a9a9520c5f61974942aa01",
           "provenance": {
-            "sourceRevision": "offloop-case-study-2026-12",
-            "device": "Desktop Electron modal, 400 x 452 CSS pixels at 2x",
-            "runtime": "Chrome (headless) via DevTools protocol",
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "Offloop Desktop Electron (macOS 27.0.1, 1280 x 820 @ Retina)",
+            "runtime": "macOS Electron (Offloop Dev.app + live Relay)",
             "locale": "en",
-            "captureDate": "2026-12-13T10:51:00+08:00",
-            "fixture": true,
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
             "theme": "light",
-            "capture": "Real Offloop macOS Electron agent registration modal for signed-out Codex"
+            "capture": "Claude Code runtime update CTA, Ultra plan status, Reauthorize, Computer access, and Delete"
           }
         },
         "dark": {
-          "src": "assets/mac-register-codex-dark.png",
-          "width": 800,
-          "height": 904,
-          "sha256": "f2324b1eaaf65eabda0b139d6c035fadeb5acb2b11c48c46181602945583586e",
+          "src": "assets/el-agent-claude-dark.png",
+          "width": 1600,
+          "height": 1025,
+          "sha256": "197141f127fb3219c95ebdced90ab415126c29d8f507ad395de2510c9a75bd30",
           "provenance": {
-            "sourceRevision": "offloop-case-study-2026-12",
-            "device": "Desktop Electron modal, 400 x 452 CSS pixels at 2x",
-            "runtime": "Chrome (headless) via DevTools protocol",
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "Offloop Desktop Electron (macOS 27.0.1, 1280 x 820 @ Retina)",
+            "runtime": "macOS Electron (Offloop Dev.app + live Relay)",
             "locale": "en",
-            "captureDate": "2026-12-13T10:51:00+08:00",
-            "fixture": true,
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
             "theme": "dark",
-            "capture": "Real Offloop macOS Electron agent registration modal for signed-out Codex"
+            "capture": "Claude Code runtime update CTA, Ultra plan status, Reauthorize, Computer access, and Delete"
+          }
+        }
+      }
+    },
+    "el-delete-agent-modal": {
+      "title": "Delete local agent modal",
+      "platform": "desktop-web",
+      "variants": {
+        "light": {
+          "src": "assets/el-delete-agent-modal-light.png",
+          "width": 1600,
+          "height": 1025,
+          "sha256": "5a207701e00732470bc8e87cfc3d79759ea982a7da64aaab84a6593abb204805",
+          "provenance": {
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "Offloop Desktop Electron (macOS 27.0.1, 1280 x 820 @ Retina)",
+            "runtime": "macOS Electron (Offloop Dev.app + live Relay)",
+            "locale": "en",
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
+            "theme": "light",
+            "capture": "Confirmation dialog warning that local CLI stays installed while workspace agent is removed"
+          }
+        },
+        "dark": {
+          "src": "assets/el-delete-agent-modal-dark.png",
+          "width": 1600,
+          "height": 1025,
+          "sha256": "d07708aea842c9990fa9ae4739e85b448cc565d7a0c2e9cb504178cd87a3c699",
+          "provenance": {
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "Offloop Desktop Electron (macOS 27.0.1, 1280 x 820 @ Retina)",
+            "runtime": "macOS Electron (Offloop Dev.app + live Relay)",
+            "locale": "en",
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
+            "theme": "dark",
+            "capture": "Confirmation dialog warning that local CLI stays installed while workspace agent is removed"
+          }
+        }
+      }
+    },
+    "el-agent-codex": {
+      "title": "Local agent: Codex on Mona MBP2",
+      "platform": "desktop-web",
+      "variants": {
+        "light": {
+          "src": "assets/el-agent-codex-light.png",
+          "width": 1600,
+          "height": 1025,
+          "sha256": "e32ed0a448f366d7031072bcd1289473f41a89b820d2bcff8030a2e4f8c256be",
+          "provenance": {
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "Offloop Desktop Electron (macOS 27.0.1, 1280 x 820 @ Retina)",
+            "runtime": "macOS Electron (Offloop Dev.app + live Relay)",
+            "locale": "en",
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
+            "theme": "light",
+            "capture": "Codex runtime update CTA, Pro plan, and live 7-day quota meter (100% left)"
+          }
+        },
+        "dark": {
+          "src": "assets/el-agent-codex-dark.png",
+          "width": 1600,
+          "height": 1025,
+          "sha256": "0b4fad70252b85bcea74ee15ab425aad4c3159728da86430be03df85a1a6265d",
+          "provenance": {
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "Offloop Desktop Electron (macOS 27.0.1, 1280 x 820 @ Retina)",
+            "runtime": "macOS Electron (Offloop Dev.app + live Relay)",
+            "locale": "en",
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
+            "theme": "dark",
+            "capture": "Codex runtime update CTA, Pro plan, and live 7-day quota meter (100% left)"
+          }
+        }
+      }
+    },
+    "el-agent-antigravity": {
+      "title": "Local agent: Antigravity (Mona MBP)",
+      "platform": "desktop-web",
+      "variants": {
+        "light": {
+          "src": "assets/el-agent-antigravity-light.png",
+          "width": 1600,
+          "height": 1025,
+          "sha256": "8553e5808cdd47a4cd0c551bee94f57328a44f4fdd183de746548ae8b02fea55",
+          "provenance": {
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "Offloop Desktop Electron (macOS 27.0.1, 1280 x 820 @ Retina)",
+            "runtime": "macOS Electron (Offloop Dev.app + live Relay)",
+            "locale": "en",
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
+            "theme": "light",
+            "capture": "Antigravity runtime update CTA, Google AI Ultra, and four 5-hour/7-day quota meters"
+          }
+        },
+        "dark": {
+          "src": "assets/el-agent-antigravity-dark.png",
+          "width": 1600,
+          "height": 1025,
+          "sha256": "bc6f85cfb375aa88b408ee811b54b0e85383d5d07c53fc19292629334a329a7b",
+          "provenance": {
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "Offloop Desktop Electron (macOS 27.0.1, 1280 x 820 @ Retina)",
+            "runtime": "macOS Electron (Offloop Dev.app + live Relay)",
+            "locale": "en",
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
+            "theme": "dark",
+            "capture": "Antigravity runtime update CTA, Google AI Ultra, and four 5-hour/7-day quota meters"
+          }
+        }
+      }
+    },
+    "el-settings-agents": {
+      "title": "Settings → Agents",
+      "platform": "desktop-web",
+      "variants": {
+        "light": {
+          "src": "assets/el-settings-agents-light.png",
+          "width": 1600,
+          "height": 1025,
+          "sha256": "d8878bdb70c9905130403df5f87a5134eaa9dcb47bbabc05722b1c1c7cc8c7d6",
+          "provenance": {
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "Offloop Desktop Electron (macOS 27.0.1, 1280 x 820 @ Retina)",
+            "runtime": "macOS Electron (Offloop Dev.app + live Relay)",
+            "locale": "en",
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
+            "theme": "light",
+            "capture": "Workspace default token source and model/reasoning effort configuration"
+          }
+        },
+        "dark": {
+          "src": "assets/el-settings-agents-dark.png",
+          "width": 1600,
+          "height": 1025,
+          "sha256": "03a466032cc26ff43493141728b1ae8725e13308c3d669809e97850cbcb0ad28",
+          "provenance": {
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "Offloop Desktop Electron (macOS 27.0.1, 1280 x 820 @ Retina)",
+            "runtime": "macOS Electron (Offloop Dev.app + live Relay)",
+            "locale": "en",
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
+            "theme": "dark",
+            "capture": "Workspace default token source and model/reasoning effort configuration"
+          }
+        }
+      }
+    },
+    "el-model-accounts": {
+      "title": "Settings → Model accounts",
+      "platform": "desktop-web",
+      "variants": {
+        "light": {
+          "src": "assets/el-model-accounts-light.png",
+          "width": 1600,
+          "height": 1025,
+          "sha256": "00058a9c683125709868468482b53599fa183d37132a5d6ae53ef4d7cfc34bc5",
+          "provenance": {
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "Offloop Desktop Electron (macOS 27.0.1, 1280 x 820 @ Retina)",
+            "runtime": "macOS Electron (Offloop Dev.app + live Relay)",
+            "locale": "en",
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
+            "theme": "light",
+            "capture": "Workspace model accounts panel with Add account CTA"
+          }
+        },
+        "dark": {
+          "src": "assets/el-model-accounts-dark.png",
+          "width": 1600,
+          "height": 1025,
+          "sha256": "8a8ed5c8703bcff05ce7f4219c8ce9948ba0d5fda7db03cdb685279ef03b83cc",
+          "provenance": {
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "Offloop Desktop Electron (macOS 27.0.1, 1280 x 820 @ Retina)",
+            "runtime": "macOS Electron (Offloop Dev.app + live Relay)",
+            "locale": "en",
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
+            "theme": "dark",
+            "capture": "Workspace model accounts panel with Add account CTA"
+          }
+        }
+      }
+    },
+    "el-agents-directory": {
+      "title": "Workspace Agents directory",
+      "platform": "desktop-web",
+      "variants": {
+        "light": {
+          "src": "assets/el-agents-directory-light.png",
+          "width": 1600,
+          "height": 1025,
+          "sha256": "6775070f5adee6807bb711502548c17c22fb6b5bd3c3e47fb413c2274bef1bb6",
+          "provenance": {
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "Offloop Desktop Electron (macOS 27.0.1, 1280 x 820 @ Retina)",
+            "runtime": "macOS Electron (Offloop Dev.app + live Relay)",
+            "locale": "en",
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
+            "theme": "light",
+            "capture": "My Agents roster listing all Local Agents alongside Workspace Agents and Discover"
+          }
+        },
+        "dark": {
+          "src": "assets/el-agents-directory-dark.png",
+          "width": 1600,
+          "height": 1025,
+          "sha256": "c8131f2fd6e9d83f72a84c67c60493087738bede4b276c541e70fcd88cad0f18",
+          "provenance": {
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "Offloop Desktop Electron (macOS 27.0.1, 1280 x 820 @ Retina)",
+            "runtime": "macOS Electron (Offloop Dev.app + live Relay)",
+            "locale": "en",
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
+            "theme": "dark",
+            "capture": "My Agents roster listing all Local Agents alongside Workspace Agents and Discover"
+          }
+        }
+      }
+    },
+    "el-profile-claude": {
+      "title": "Claude Code profile overview",
+      "platform": "desktop-web",
+      "variants": {
+        "light": {
+          "src": "assets/el-profile-claude-light.png",
+          "width": 1600,
+          "height": 1025,
+          "sha256": "24c58d3fe9c8cdfea83b2ca6e3cb7717bb652549dc25b6313ea77c27f0b9b922",
+          "provenance": {
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "Offloop Desktop Electron (macOS 27.0.1, 1280 x 820 @ Retina)",
+            "runtime": "macOS Electron (Offloop Dev.app + live Relay)",
+            "locale": "en",
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
+            "theme": "light",
+            "capture": "Agent detail showing Ready · Mona MBP, Computer specs, 15 Skills, and 5 Authorizations"
+          }
+        },
+        "dark": {
+          "src": "assets/el-profile-claude-dark.png",
+          "width": 1600,
+          "height": 1025,
+          "sha256": "4d676c1cb9de29325fdcedff90fbc231af1679b996a9b72f50694819aba41b49",
+          "provenance": {
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "Offloop Desktop Electron (macOS 27.0.1, 1280 x 820 @ Retina)",
+            "runtime": "macOS Electron (Offloop Dev.app + live Relay)",
+            "locale": "en",
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
+            "theme": "dark",
+            "capture": "Agent detail showing Ready · Mona MBP, Computer specs, 15 Skills, and 5 Authorizations"
+          }
+        }
+      }
+    },
+    "el-profile-edit": {
+      "title": "Edit Local Agent",
+      "platform": "desktop-web",
+      "variants": {
+        "light": {
+          "src": "assets/el-profile-edit-light.png",
+          "width": 1600,
+          "height": 1025,
+          "sha256": "8b122d7be4ff2a83e48adad982b2e1962a9e75921c09f3d7298c1fffef02c8fb",
+          "provenance": {
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "Offloop Desktop Electron (macOS 27.0.1, 1280 x 820 @ Retina)",
+            "runtime": "macOS Electron (Offloop Dev.app + live Relay)",
+            "locale": "en",
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
+            "theme": "light",
+            "capture": "Identity, Instructions, Public profile, and Runtime & routing editor for Claude Code"
+          }
+        },
+        "dark": {
+          "src": "assets/el-profile-edit-dark.png",
+          "width": 1600,
+          "height": 1025,
+          "sha256": "077e9e8230715c90c4a5077028a3b67eb2f9b4cf5032d11944fce65365a83d61",
+          "provenance": {
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "Offloop Desktop Electron (macOS 27.0.1, 1280 x 820 @ Retina)",
+            "runtime": "macOS Electron (Offloop Dev.app + live Relay)",
+            "locale": "en",
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
+            "theme": "dark",
+            "capture": "Identity, Instructions, Public profile, and Runtime & routing editor for Claude Code"
+          }
+        }
+      }
+    },
+    "el-profile-antigravity": {
+      "title": "Antigravity profile overview",
+      "platform": "desktop-web",
+      "variants": {
+        "light": {
+          "src": "assets/el-profile-antigravity-light.png",
+          "width": 1600,
+          "height": 1025,
+          "sha256": "d4c9e963158da0435eb1a759c1f55ceaa9bc5759777e56c878e68aec25b7ef33",
+          "provenance": {
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "Offloop Desktop Electron (macOS 27.0.1, 1280 x 820 @ Retina)",
+            "runtime": "macOS Electron (Offloop Dev.app + live Relay)",
+            "locale": "en",
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
+            "theme": "light",
+            "capture": "Agent detail overview for Antigravity (Mona MBP)"
+          }
+        },
+        "dark": {
+          "src": "assets/el-profile-antigravity-dark.png",
+          "width": 1600,
+          "height": 1025,
+          "sha256": "b1544e3338bdd86dd19af8f844999c10e2ea0e1270854f5d5fb16f4302f2fa2a",
+          "provenance": {
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "Offloop Desktop Electron (macOS 27.0.1, 1280 x 820 @ Retina)",
+            "runtime": "macOS Electron (Offloop Dev.app + live Relay)",
+            "locale": "en",
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
+            "theme": "dark",
+            "capture": "Agent detail overview for Antigravity (Mona MBP)"
+          }
+        }
+      }
+    },
+    "el-channel-chat": {
+      "title": "Channel chat + failed run Retry",
+      "platform": "desktop-web",
+      "variants": {
+        "light": {
+          "src": "assets/el-channel-chat-light.png",
+          "width": 1600,
+          "height": 1025,
+          "sha256": "bb74120edec62844d407f5efc18cc4f9469e177e5f6d46d3a65cec76220d9d73",
+          "provenance": {
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "Offloop Desktop Electron (macOS 27.0.1, 1280 x 820 @ Retina)",
+            "runtime": "macOS Electron (Offloop Dev.app + live Relay)",
+            "locale": "en",
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
+            "theme": "light",
+            "capture": "Channel workspace with Local agents sidebar and failed execution inline Retry action"
+          }
+        },
+        "dark": {
+          "src": "assets/el-channel-chat-dark.png",
+          "width": 1600,
+          "height": 1025,
+          "sha256": "cb6056fbed4dfe6b5e85f2920ffebb2e4c79a29ed6a901428093b63ec285b31f",
+          "provenance": {
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "Offloop Desktop Electron (macOS 27.0.1, 1280 x 820 @ Retina)",
+            "runtime": "macOS Electron (Offloop Dev.app + live Relay)",
+            "locale": "en",
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
+            "theme": "dark",
+            "capture": "Channel workspace with Local agents sidebar and failed execution inline Retry action"
+          }
+        }
+      }
+    },
+    "el-local-agent-dm": {
+      "title": "Direct chat with Claude Code",
+      "platform": "desktop-web",
+      "variants": {
+        "light": {
+          "src": "assets/el-local-agent-dm-light.png",
+          "width": 1600,
+          "height": 1025,
+          "sha256": "8390f36522eb7406248959117689d664b6730742bb49d5ddf21845de0f436342",
+          "provenance": {
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "Offloop Desktop Electron (macOS 27.0.1, 1280 x 820 @ Retina)",
+            "runtime": "macOS Electron (Offloop Dev.app + live Relay)",
+            "locale": "en",
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
+            "theme": "light",
+            "capture": "Direct channel with local agent Claude Code (Mona MBP) selected from sidebar"
+          }
+        },
+        "dark": {
+          "src": "assets/el-local-agent-dm-dark.png",
+          "width": 1600,
+          "height": 1025,
+          "sha256": "6ee200b46b01b6ef828721456e5e5e7481152cdfbd4b1d2e3f67144040a8dcfd",
+          "provenance": {
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "Offloop Desktop Electron (macOS 27.0.1, 1280 x 820 @ Retina)",
+            "runtime": "macOS Electron (Offloop Dev.app + live Relay)",
+            "locale": "en",
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
+            "theme": "dark",
+            "capture": "Direct channel with local agent Claude Code (Mona MBP) selected from sidebar"
+          }
+        }
+      }
+    },
+    "el-local-agent-files": {
+      "title": "Local Agent Files tab",
+      "platform": "desktop-web",
+      "variants": {
+        "light": {
+          "src": "assets/el-local-agent-files-light.png",
+          "width": 1600,
+          "height": 1025,
+          "sha256": "8982c3277b22c59a516735c0c2ce7c47767d6b4701bc3d9e934ab6ec7353abe2",
+          "provenance": {
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "Offloop Desktop Electron (macOS 27.0.1, 1280 x 820 @ Retina)",
+            "runtime": "macOS Electron (Offloop Dev.app + live Relay)",
+            "locale": "en",
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
+            "theme": "light",
+            "capture": "Files tab inside direct chat with Claude Code (Mona MBP)"
+          }
+        },
+        "dark": {
+          "src": "assets/el-local-agent-files-dark.png",
+          "width": 1600,
+          "height": 1025,
+          "sha256": "e30291e282a317b72e476476c08cb202db5044f1c41f42c140f7d0f21fe7e7a4",
+          "provenance": {
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "Offloop Desktop Electron (macOS 27.0.1, 1280 x 820 @ Retina)",
+            "runtime": "macOS Electron (Offloop Dev.app + live Relay)",
+            "locale": "en",
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
+            "theme": "dark",
+            "capture": "Files tab inside direct chat with Claude Code (Mona MBP)"
+          }
+        }
+      }
+    },
+    "el-device-picker": {
+      "title": "Execution device picker popover",
+      "platform": "desktop-web",
+      "variants": {
+        "light": {
+          "src": "assets/el-device-picker-light.png",
+          "width": 1600,
+          "height": 1025,
+          "sha256": "8a9b30e8925ce57c26ea3bb880aec38495bb5dc589b767af2f1f17d2b873c4c1",
+          "provenance": {
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "Offloop Desktop Electron (macOS 27.0.1, 1280 x 820 @ Retina)",
+            "runtime": "macOS Electron (Offloop Dev.app + live Relay)",
+            "locale": "en",
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
+            "theme": "light",
+            "capture": "Composer Run on selector choosing between Mona MBP (Current) and Cloud"
+          }
+        },
+        "dark": {
+          "src": "assets/el-device-picker-dark.png",
+          "width": 1600,
+          "height": 1025,
+          "sha256": "c6a5dbc959c754829afa5bf0cf6dc1ac11a332ec576fb557b1fe4f32673e6c94",
+          "provenance": {
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "Offloop Desktop Electron (macOS 27.0.1, 1280 x 820 @ Retina)",
+            "runtime": "macOS Electron (Offloop Dev.app + live Relay)",
+            "locale": "en",
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
+            "theme": "dark",
+            "capture": "Composer Run on selector choosing between Mona MBP (Current) and Cloud"
+          }
+        }
+      }
+    },
+    "el-channel-mention": {
+      "title": "Composer @ mention picker",
+      "platform": "desktop-web",
+      "variants": {
+        "light": {
+          "src": "assets/el-channel-mention-light.png",
+          "width": 1600,
+          "height": 1025,
+          "sha256": "f0c6a237b2aa93880c3f714e84082a57a78c7054dcb2545a1ead02aeaba1783c",
+          "provenance": {
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "Offloop Desktop Electron (macOS 27.0.1, 1280 x 820 @ Retina)",
+            "runtime": "macOS Electron (Offloop Dev.app + live Relay)",
+            "locale": "en",
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
+            "theme": "light",
+            "capture": "In-channel composer @ mention popover"
+          }
+        },
+        "dark": {
+          "src": "assets/el-channel-mention-dark.png",
+          "width": 1600,
+          "height": 1025,
+          "sha256": "271a4f907c833fd9222d5409ab73923add8d4dc07011f7d52f95c57f3707ed43",
+          "provenance": {
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "Offloop Desktop Electron (macOS 27.0.1, 1280 x 820 @ Retina)",
+            "runtime": "macOS Electron (Offloop Dev.app + live Relay)",
+            "locale": "en",
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
+            "theme": "dark",
+            "capture": "In-channel composer @ mention popover"
+          }
+        }
+      }
+    },
+    "el-command-search": {
+      "title": "⌘K Command Search (empty)",
+      "platform": "desktop-web",
+      "variants": {
+        "light": {
+          "src": "assets/el-command-search-light.png",
+          "width": 1600,
+          "height": 1025,
+          "sha256": "15631eb0e27e54f09cdddd91a78aac0cad4e514771bc805752a8f179dd4a4482",
+          "provenance": {
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "Offloop Desktop Electron (macOS 27.0.1, 1280 x 820 @ Retina)",
+            "runtime": "macOS Electron (Offloop Dev.app + live Relay)",
+            "locale": "en",
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
+            "theme": "light",
+            "capture": "Global command search modal before typing a query"
+          }
+        },
+        "dark": {
+          "src": "assets/el-command-search-dark.png",
+          "width": 1600,
+          "height": 1025,
+          "sha256": "042368a4203d20845babfab2ff3fd17be90393fd5c0a7752169a8b0d18335d55",
+          "provenance": {
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "Offloop Desktop Electron (macOS 27.0.1, 1280 x 820 @ Retina)",
+            "runtime": "macOS Electron (Offloop Dev.app + live Relay)",
+            "locale": "en",
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
+            "theme": "dark",
+            "capture": "Global command search modal before typing a query"
+          }
+        }
+      }
+    },
+    "el-command-results": {
+      "title": "⌘K Command Search (\"Claude\")",
+      "platform": "desktop-web",
+      "variants": {
+        "light": {
+          "src": "assets/el-command-results-light.png",
+          "width": 1600,
+          "height": 1025,
+          "sha256": "bfca0887dbab5cf857c8a3b47255d5a475591eebf456ca3a101fd1a5a12dc9f3",
+          "provenance": {
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "Offloop Desktop Electron (macOS 27.0.1, 1280 x 820 @ Retina)",
+            "runtime": "macOS Electron (Offloop Dev.app + live Relay)",
+            "locale": "en",
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
+            "theme": "light",
+            "capture": "Global command search results matching local Claude Code agents"
+          }
+        },
+        "dark": {
+          "src": "assets/el-command-results-dark.png",
+          "width": 1600,
+          "height": 1025,
+          "sha256": "55f6f28519d339c5cf446a3c245a60ad667c503d2eeed1842f218035d1bbcc48",
+          "provenance": {
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "Offloop Desktop Electron (macOS 27.0.1, 1280 x 820 @ Retina)",
+            "runtime": "macOS Electron (Offloop Dev.app + live Relay)",
+            "locale": "en",
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
+            "theme": "dark",
+            "capture": "Global command search results matching local Claude Code agents"
+          }
+        }
+      }
+    },
+    "el-about-desktop": {
+      "title": "About Offloop Desktop",
+      "platform": "desktop-web",
+      "variants": {
+        "light": {
+          "src": "assets/el-about-desktop-light.png",
+          "width": 1600,
+          "height": 1025,
+          "sha256": "5abe4ff7ef77c93d18d8c645760b2f2494d74c07948a73d84198f3d9fd647111",
+          "provenance": {
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "Offloop Desktop Electron (macOS 27.0.1, 1280 x 820 @ Retina)",
+            "runtime": "macOS Electron (Offloop Dev.app + live Relay)",
+            "locale": "en",
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
+            "theme": "light",
+            "capture": "Electron About page showing version, macOS 27.0.1, and update status"
+          }
+        },
+        "dark": {
+          "src": "assets/el-about-desktop-dark.png",
+          "width": 1600,
+          "height": 1025,
+          "sha256": "5d0a7235b0faed97ebc9490ec9a8668faca78520fbc8f69da540a6726999bf04",
+          "provenance": {
+            "sourceRevision": "offloop-real-captures-2026-12",
+            "device": "Offloop Desktop Electron (macOS 27.0.1, 1280 x 820 @ Retina)",
+            "runtime": "macOS Electron (Offloop Dev.app + live Relay)",
+            "locale": "en",
+            "captureDate": "2026-12-13T13:38:00+08:00",
+            "fixture": false,
+            "theme": "dark",
+            "capture": "Electron About page showing version, macOS 27.0.1, and update status"
           }
         }
       }
     }
   },
   "graph": {
-    "width": 4810,
-    "height": 1406,
+    "width": 8490,
+    "height": 1996,
     "nodes": [
       {
         "id": "start",
@@ -516,24 +1694,24 @@
         "state": "Diffs prove it compiles, not what users see"
       },
       {
-        "id": "ios-welcome",
+        "id": "ios-login",
         "kind": "screen",
-        "screen": "ios-welcome",
+        "screen": "ios-login",
         "x": 410,
         "y": 72,
         "width": 200,
-        "title": "Welcome to Offloop",
-        "state": "iOS entry · Google or email"
+        "title": "Sign in to Offloop",
+        "state": "Native iOS · Google, GitHub, Dev"
       },
       {
-        "id": "ios-email",
+        "id": "ios-push-prompt",
         "kind": "screen",
-        "screen": "ios-email",
+        "screen": "ios-push-prompt",
         "x": 730,
         "y": 72,
         "width": 200,
-        "title": "Email entered",
-        "state": "Continue enables with valid email"
+        "title": "Push permission prompt",
+        "state": "Fires right after auth (no primer)"
       },
       {
         "id": "ios-gate",
@@ -541,110 +1719,142 @@
         "x": 1050,
         "y": 320,
         "width": 180,
-        "title": "Invite code\nrequired?"
+        "title": "Workspace\nready?"
       },
       {
-        "id": "ios-invite-empty",
+        "id": "ios-home-populated",
         "kind": "screen",
-        "screen": "ios-invite-empty",
+        "screen": "ios-home-populated",
         "x": 1360,
         "y": 72,
         "width": 200,
-        "title": "Enter invite code",
-        "state": "6-character workspace invite"
+        "title": "Workspace home",
+        "state": "Onboarding cards, chats & @1"
       },
       {
-        "id": "ios-invite-filled",
+        "id": "ios-search-sheet",
         "kind": "screen",
-        "screen": "ios-invite-filled",
-        "x": 1690,
+        "screen": "ios-search-sheet",
+        "x": 1710,
         "y": 72,
         "width": 200,
-        "title": "Code ready",
-        "state": "Six chars filled · Continue ready"
+        "title": "Explore channels",
+        "state": "All / Recent tabs + nested tree"
       },
       {
-        "id": "ios-expired",
+        "id": "ios-workspace-settings",
         "kind": "screen",
-        "screen": "ios-expired",
-        "x": 1040,
-        "y": 768,
+        "screen": "ios-workspace-settings",
+        "x": 2200,
+        "y": 72,
         "width": 200,
-        "title": "Link expired",
-        "state": "Offers Start again or Back to sign in"
+        "title": "Workspace settings",
+        "state": "Liquid Glass switcher & Log out"
       },
       {
-        "id": "mac-device",
+        "id": "ios-channel-transcript",
         "kind": "screen",
-        "screen": "mac-device",
-        "x": 2050,
-        "y": 161,
+        "screen": "ios-channel-transcript",
+        "x": 2580,
+        "y": 72,
+        "width": 200,
+        "title": "Welcome & Setup",
+        "state": "Loopie checklist, thread & 👍"
+      },
+      {
+        "id": "el-desktop",
+        "kind": "screen",
+        "screen": "el-desktop",
+        "x": 3460,
+        "y": 148,
         "width": 440,
-        "title": "Grant Mac permissions",
-        "state": "macOS Electron setup · permissions & local device"
+        "title": "Settings → Desktop",
+        "state": "Computer use permissions, menu bar & workspaces"
       },
       {
-        "id": "mac-detect",
+        "id": "el-computers",
         "kind": "screen",
-        "screen": "mac-detect",
-        "x": 2630,
-        "y": 161,
+        "screen": "el-computers",
+        "x": 4050,
+        "y": 148,
         "width": 440,
-        "title": "Bring your local agents",
-        "state": "Ready to probe local Relay · Dark theme exposes a contrast bug"
+        "title": "Settings → Computers",
+        "state": "Mona MBP + Codex, Claude Code & Antigravity"
       },
       {
-        "id": "mac-scanned",
+        "id": "el-computer-detail",
         "kind": "screen",
-        "screen": "mac-scanned",
-        "x": 3210,
-        "y": 161,
+        "screen": "el-computer-detail",
+        "x": 4640,
+        "y": 148,
         "width": 440,
-        "title": "Local agents discovered",
-        "state": "Claude Code & Codex · Dark theme exposes a real contrast bug"
+        "title": "Computer detail (Mona MBP)",
+        "state": "Ready · Mac17,9 · 6 computer-use capabilities"
       },
       {
-        "id": "mac-gate",
-        "kind": "decision",
-        "x": 3780,
-        "y": 320,
-        "width": 180,
-        "title": "Handle valid\non confirm?"
-      },
-      {
-        "id": "mac-claude",
+        "id": "el-agent-claude",
         "kind": "screen",
-        "screen": "mac-claude",
-        "x": 4090,
-        "y": 125,
-        "width": 290,
-        "title": "Confirm Claude Code",
-        "state": "Pre-filled name, @handle, and workspace"
+        "screen": "el-agent-claude",
+        "x": 5230,
+        "y": 148,
+        "width": 440,
+        "title": "Claude Code (Mona MBP)",
+        "state": "Runtime 2.1.222 → 2.1.346 · Ultra · Authorize"
       },
       {
-        "id": "mac-invalid",
+        "id": "el-agents-directory",
         "kind": "screen",
-        "screen": "mac-invalid",
-        "x": 4090,
-        "y": 660,
-        "width": 290,
-        "title": "Handle validation error",
-        "state": "Blocks submit inline until @handle matches [a-z0-9-]"
+        "screen": "el-agents-directory",
+        "x": 5820,
+        "y": 148,
+        "width": 440,
+        "title": "Workspace Agents directory",
+        "state": "My Agents with all Local Agents + Discover"
+      },
+      {
+        "id": "el-profile-claude",
+        "kind": "screen",
+        "screen": "el-profile-claude",
+        "x": 6410,
+        "y": 148,
+        "width": 440,
+        "title": "Claude Code profile",
+        "state": "Ready · Mona MBP · 15 Skills · 5 Authorizations"
+      },
+      {
+        "id": "el-local-agent-dm",
+        "kind": "screen",
+        "screen": "el-local-agent-dm",
+        "x": 7000,
+        "y": 148,
+        "width": 440,
+        "title": "Direct chat with Claude Code",
+        "state": "Local agents sidebar + My Agent direct channel"
+      },
+      {
+        "id": "el-device-picker",
+        "kind": "screen",
+        "screen": "el-device-picker",
+        "x": 7590,
+        "y": 148,
+        "width": 440,
+        "title": "Run on Mona MBP / Cloud",
+        "state": "Composer execution target popover"
       },
       {
         "id": "exported",
         "kind": "text",
-        "x": 4510,
+        "x": 8180,
         "y": 306,
-        "width": 220,
+        "width": 230,
         "title": "One static folder",
-        "state": "Zero backend, zero remote requests, share anywhere"
+        "state": "88 real captures · Zero backend · Share anywhere"
       }
     ],
     "edges": [
       {
         "from": "start",
-        "to": "ios-welcome",
+        "to": "ios-login",
         "points": [
           [
             292,
@@ -662,8 +1872,8 @@
         ]
       },
       {
-        "from": "ios-welcome",
-        "to": "ios-email",
+        "from": "ios-login",
+        "to": "ios-push-prompt",
         "points": [
           [
             622,
@@ -674,14 +1884,14 @@
             358
           ]
         ],
-        "label": "Enter email",
+        "label": "Google OAuth",
         "labelAt": [
           670,
           336
         ]
       },
       {
-        "from": "ios-email",
+        "from": "ios-push-prompt",
         "to": "ios-gate",
         "points": [
           [
@@ -693,7 +1903,7 @@
             358
           ]
         ],
-        "label": "Continue",
+        "label": "Allow / Skip",
         "labelAt": [
           990,
           336
@@ -701,7 +1911,7 @@
       },
       {
         "from": "ios-gate",
-        "to": "ios-invite-empty",
+        "to": "ios-home-populated",
         "points": [
           [
             1242,
@@ -712,217 +1922,237 @@
             358
           ]
         ],
-        "label": "Pending invite",
+        "label": "Populated",
         "labelAt": [
           1295,
           336
         ]
       },
       {
-        "from": "ios-invite-empty",
-        "to": "ios-invite-filled",
+        "from": "ios-home-populated",
+        "to": "ios-search-sheet",
         "points": [
           [
             1572,
             358
           ],
           [
-            1678,
+            1698,
             358
           ]
         ],
-        "label": "Enter 6 chars",
+        "label": "Search icon",
         "labelAt": [
-          1625,
+          1635,
           336
         ]
       },
       {
-        "from": "ios-email",
-        "to": "ios-expired",
+        "from": "ios-search-sheet",
+        "to": "ios-workspace-settings",
         "points": [
           [
-            942,
-            480
-          ],
-          [
-            1140,
-            480
-          ],
-          [
-            1140,
-            756
-          ]
-        ],
-        "label": "Expired link",
-        "labelAt": [
-          1045,
-          458
-        ],
-        "tone": "error"
-      },
-      {
-        "from": "ios-expired",
-        "to": "ios-email",
-        "points": [
-          [
-            1028,
-            1020
-          ],
-          [
-            972,
-            1020
-          ],
-          [
-            972,
-            540
-          ],
-          [
-            942,
-            540
-          ]
-        ],
-        "label": "Start again",
-        "labelAt": [
-          972,
-          840
-        ]
-      },
-      {
-        "from": "ios-invite-filled",
-        "to": "mac-device",
-        "points": [
-          [
-            1902,
+            1922,
             358
           ],
           [
-            2038,
+            2188,
             358
           ]
         ],
-        "label": "Continue on Mac",
+        "label": "Workspace gear",
         "labelAt": [
-          1970,
+          2055,
           336
         ]
       },
       {
-        "from": "mac-device",
-        "to": "mac-detect",
+        "from": "ios-workspace-settings",
+        "to": "ios-channel-transcript",
         "points": [
           [
-            2502,
+            2412,
             358
           ],
           [
-            2618,
+            2568,
             358
           ]
         ],
-        "label": "Next step",
+        "label": "Open channel",
         "labelAt": [
-          2560,
+          2490,
           336
         ]
       },
       {
-        "from": "mac-detect",
-        "to": "mac-scanned",
+        "from": "ios-channel-transcript",
+        "to": "el-desktop",
         "points": [
           [
-            3082,
+            2792,
             358
           ],
           [
-            3198,
+            3448,
             358
           ]
         ],
-        "label": "Detect local agents",
+        "label": "Open macOS Electron app",
         "labelAt": [
-          3140,
+          3120,
           336
         ]
       },
       {
-        "from": "mac-scanned",
-        "to": "mac-gate",
+        "from": "el-desktop",
+        "to": "el-computers",
         "points": [
           [
-            3662,
+            3912,
             358
           ],
           [
-            3768,
+            4038,
             358
           ]
         ],
-        "label": "Add to Offloop",
+        "label": "Open Computers",
         "labelAt": [
-          3715,
+          3975,
           336
         ]
       },
       {
-        "from": "mac-gate",
-        "to": "mac-claude",
+        "from": "el-computers",
+        "to": "el-computer-detail",
         "points": [
           [
-            3972,
+            4502,
             358
           ],
           [
-            4078,
+            4628,
             358
           ]
         ],
-        "label": "Valid draft",
+        "label": "Inspect Mac",
         "labelAt": [
-          4025,
+          4565,
           336
         ]
       },
       {
-        "from": "mac-gate",
-        "to": "mac-invalid",
+        "from": "el-computer-detail",
+        "to": "el-agent-claude",
         "points": [
           [
-            3870,
-            408
+            5092,
+            358
           ],
           [
-            3870,
-            913
-          ],
-          [
-            4078,
-            913
+            5218,
+            358
           ]
         ],
-        "label": "Invalid @handle",
+        "label": "Local agent",
         "labelAt": [
-          3974,
-          891
-        ],
-        "tone": "error"
+          5155,
+          336
+        ]
       },
       {
-        "from": "mac-claude",
+        "from": "el-agent-claude",
+        "to": "el-agents-directory",
+        "points": [
+          [
+            5682,
+            358
+          ],
+          [
+            5808,
+            358
+          ]
+        ],
+        "label": "Open Agents",
+        "labelAt": [
+          5745,
+          336
+        ]
+      },
+      {
+        "from": "el-agents-directory",
+        "to": "el-profile-claude",
+        "points": [
+          [
+            6272,
+            358
+          ],
+          [
+            6398,
+            358
+          ]
+        ],
+        "label": "Select agent",
+        "labelAt": [
+          6335,
+          336
+        ]
+      },
+      {
+        "from": "el-profile-claude",
+        "to": "el-local-agent-dm",
+        "points": [
+          [
+            6862,
+            358
+          ],
+          [
+            6988,
+            358
+          ]
+        ],
+        "label": "Chat",
+        "labelAt": [
+          6925,
+          336
+        ]
+      },
+      {
+        "from": "el-local-agent-dm",
+        "to": "el-device-picker",
+        "points": [
+          [
+            7452,
+            358
+          ],
+          [
+            7578,
+            358
+          ]
+        ],
+        "label": "Run on",
+        "labelAt": [
+          7515,
+          336
+        ]
+      },
+      {
+        "from": "el-device-picker",
         "to": "exported",
         "points": [
           [
-            4392,
+            8042,
             358
           ],
           [
-            4498,
+            8168,
             358
           ]
         ],
         "label": "build.py",
         "labelAt": [
-          4445,
+          8105,
           336
         ]
       }
@@ -930,42 +2160,72 @@
   },
   "branches": [
     {
-      "id": "ios-recovery",
-      "from": "ios-welcome",
-      "title": "iOS · Recovery & waitlist",
-      "action": "Explore recovery & waitlist",
+      "id": "ios-auth-branch",
+      "from": "ios-login",
+      "title": "iOS · Auth & error states",
+      "action": "Explore OAuth & sign-in errors",
       "bounds": {
-        "x": 370,
+        "x": 374,
         "y": 696,
-        "width": 550,
-        "height": 630
+        "width": 752,
+        "height": 1220
       },
       "nodes": [
         {
-          "id": "ios-forgot",
+          "id": "ios-oauth-alert",
           "kind": "screen",
-          "screen": "ios-forgot",
+          "screen": "ios-oauth-alert",
           "x": 410,
           "y": 768,
           "width": 200,
-          "title": "Reset password",
-          "state": "Sends a reset link without exposing account status"
+          "title": "OAuth consent alert",
+          "state": "Native ASWebAuthenticationSession prompt for offloop.org"
         },
         {
-          "id": "ios-waitlist",
+          "id": "ios-dev-expanded",
           "kind": "screen",
-          "screen": "ios-waitlist",
-          "x": 680,
+          "screen": "ios-dev-expanded",
+          "x": 650,
           "y": 768,
           "width": 200,
-          "title": "Waitlist rank (#42)",
-          "state": "Shows queue position with inline Retry on failure"
+          "title": "Developer sign-in",
+          "state": "API server, JWT token, and OAuth callback code fields"
+        },
+        {
+          "id": "ios-dev-401-error",
+          "kind": "screen",
+          "screen": "ios-dev-401-error",
+          "x": 890,
+          "y": 768,
+          "width": 200,
+          "title": "HTTP 401 server error",
+          "state": "Surfaces raw JSON error payload in red banner"
+        },
+        {
+          "id": "ios-dev-empty-token",
+          "kind": "screen",
+          "screen": "ios-dev-empty-token",
+          "x": 410,
+          "y": 1348,
+          "width": 200,
+          "title": "Blank token error",
+          "state": "Real bug: Chinese validation copy inside English UI"
+        },
+        {
+          "id": "ios-dev-empty-code",
+          "kind": "screen",
+          "screen": "ios-dev-empty-code",
+          "x": 650,
+          "y": 1348,
+          "width": 200,
+          "title": "Blank code error",
+          "state": "Real bug: Chinese validation copy inside English UI"
         }
       ],
       "edges": [
         {
-          "from": "ios-welcome",
-          "to": "ios-forgot",
+          "from": "ios-login",
+          "to": "ios-oauth-alert",
           "points": [
             [
               510,
@@ -976,55 +2236,472 @@
               756
             ]
           ],
-          "label": "Forgot password",
+          "label": "Auth & errors",
           "labelAt": [
             510,
-            672
+            671
+          ],
+          "tone": "error"
+        }
+      ]
+    },
+    {
+      "id": "ios-home-branch",
+      "from": "ios-home-populated",
+      "title": "iOS · Home & task states",
+      "action": "Explore empty, error & task states",
+      "bounds": {
+        "x": 1324,
+        "y": 696,
+        "width": 752,
+        "height": 1220
+      },
+      "nodes": [
+        {
+          "id": "ios-home-empty",
+          "kind": "screen",
+          "screen": "ios-home-empty",
+          "x": 1360,
+          "y": 768,
+          "width": 200,
+          "title": "Empty workspace (0 channels)",
+          "state": "First-run empty card with onboarding prompts"
+        },
+        {
+          "id": "ios-home-error",
+          "kind": "screen",
+          "screen": "ios-home-error",
+          "x": 1600,
+          "y": 768,
+          "width": 200,
+          "title": "Sidebar fetch error",
+          "state": "Orange warning banner inside Unread messages"
+        },
+        {
+          "id": "ios-home-caught-up",
+          "kind": "screen",
+          "screen": "ios-home-caught-up",
+          "x": 1840,
+          "y": 768,
+          "width": 200,
+          "title": "Caught up (0 unread)",
+          "state": "Recent chats populated; Unread shows caught up"
+        },
+        {
+          "id": "ios-home-tasks",
+          "kind": "screen",
+          "screen": "ios-home-tasks",
+          "x": 1360,
+          "y": 1348,
+          "width": 200,
+          "title": "Needs confirmation",
+          "state": "Home scrolled to pending approval tasks"
+        },
+        {
+          "id": "ios-task-detail",
+          "kind": "screen",
+          "screen": "ios-task-detail",
+          "x": 1600,
+          "y": 1348,
+          "width": 200,
+          "title": "Task detail (TASK-412)",
+          "state": "In Review · Claude Code (Mona MBP) · Source link"
+        },
+        {
+          "id": "ios-search-empty",
+          "kind": "screen",
+          "screen": "ios-search-empty",
+          "x": 1840,
+          "y": 1348,
+          "width": 200,
+          "title": "Search — no matches",
+          "state": "Empty state when channel search finds nothing"
+        }
+      ],
+      "edges": [
+        {
+          "from": "ios-home-populated",
+          "to": "ios-home-empty",
+          "points": [
+            [
+              1460,
+              642
+            ],
+            [
+              1460,
+              756
+            ]
+          ],
+          "label": "Home states",
+          "labelAt": [
+            1460,
+            671
           ]
         }
       ]
     },
     {
-      "id": "mac-codex",
-      "from": "mac-scanned",
-      "title": "Electron · Signed-out agent",
-      "action": "Explore Codex registration",
+      "id": "ios-prefs-branch",
+      "from": "ios-workspace-settings",
+      "title": "iOS · Appearance",
+      "action": "Explore Theme picker",
       "bounds": {
-        "x": 3245,
-        "y": 608,
-        "width": 370,
-        "height": 528
+        "x": 2164,
+        "y": 696,
+        "width": 272,
+        "height": 640
       },
       "nodes": [
         {
-          "id": "mac-codex",
+          "id": "ios-theme-picker",
           "kind": "screen",
-          "screen": "mac-codex",
-          "x": 3285,
-          "y": 680,
-          "width": 290,
-          "title": "Add Codex (signed out)",
-          "state": "Confirms identity first; vendor sign-in follows on submit"
+          "screen": "ios-theme-picker",
+          "x": 2200,
+          "y": 768,
+          "width": 200,
+          "title": "Theme picker",
+          "state": "System / Light / Dark (bug: local state only)"
         }
       ],
       "edges": [
         {
-          "from": "mac-scanned",
-          "to": "mac-codex",
+          "from": "ios-workspace-settings",
+          "to": "ios-theme-picker",
           "points": [
             [
-              3430,
-              550
+              2300,
+              642
             ],
             [
-              3430,
-              668
+              2300,
+              756
             ]
           ],
-          "label": "Add Codex",
+          "label": "Theme",
           "labelAt": [
-            3430,
-            582
+            2300,
+            671
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ios-channel-branch",
+      "from": "ios-channel-transcript",
+      "title": "iOS · Channel sheets & composer",
+      "action": "Explore thread, files & @mentions",
+      "bounds": {
+        "x": 2544,
+        "y": 696,
+        "width": 752,
+        "height": 640
+      },
+      "nodes": [
+        {
+          "id": "ios-channel-thread",
+          "kind": "screen",
+          "screen": "ios-channel-thread",
+          "x": 2580,
+          "y": 768,
+          "width": 200,
+          "title": "Thread reply sheet",
+          "state": "Root message + agent setup checklist reply"
+        },
+        {
+          "id": "ios-channel-files",
+          "kind": "screen",
+          "screen": "ios-channel-files",
+          "x": 2820,
+          "y": 768,
+          "width": 200,
+          "title": "Channel files sheet",
+          "state": "Half-sheet listing shared PDF & PNG assets"
+        },
+        {
+          "id": "ios-composer-mentions",
+          "kind": "screen",
+          "screen": "ios-composer-mentions",
+          "x": 3060,
+          "y": 768,
+          "width": 200,
+          "title": "Composer @ mentions",
+          "state": "All / People / Agents / Channels suggestion bar"
+        }
+      ],
+      "edges": [
+        {
+          "from": "ios-channel-transcript",
+          "to": "ios-channel-thread",
+          "points": [
+            [
+              2680,
+              642
+            ],
+            [
+              2680,
+              756
+            ]
+          ],
+          "label": "In-channel sheets",
+          "labelAt": [
+            2680,
+            671
+          ]
+        }
+      ]
+    },
+    {
+      "id": "el-safety-branch",
+      "from": "el-desktop",
+      "title": "Electron · Safety modals & About",
+      "action": "Explore disconnect, remove & delete modals",
+      "bounds": {
+        "x": 3424,
+        "y": 618,
+        "width": 1002,
+        "height": 920
+      },
+      "nodes": [
+        {
+          "id": "el-disconnect-modal",
+          "kind": "screen",
+          "screen": "el-disconnect-modal",
+          "x": 3460,
+          "y": 690,
+          "width": 440,
+          "title": "Disconnect workspace modal",
+          "state": "Also reveals translucent light-mode dialog backdrop bug"
+        },
+        {
+          "id": "el-remove-modal",
+          "kind": "screen",
+          "screen": "el-remove-modal",
+          "x": 3950,
+          "y": 690,
+          "width": 440,
+          "title": "Remove computer modal",
+          "state": "Warns that local agents will not return automatically"
+        },
+        {
+          "id": "el-delete-agent-modal",
+          "kind": "screen",
+          "screen": "el-delete-agent-modal",
+          "x": 3460,
+          "y": 1120,
+          "width": 440,
+          "title": "Delete local agent modal",
+          "state": "Removes from workspace while keeping local CLI intact"
+        },
+        {
+          "id": "el-about-desktop",
+          "kind": "screen",
+          "screen": "el-about-desktop",
+          "x": 3950,
+          "y": 1120,
+          "width": 440,
+          "title": "About Offloop Desktop",
+          "state": "macOS 27.0.1, build version, and update check"
+        }
+      ],
+      "edges": [
+        {
+          "from": "el-desktop",
+          "to": "el-disconnect-modal",
+          "points": [
+            [
+              3680,
+              560
+            ],
+            [
+              3680,
+              678
+            ]
+          ],
+          "label": "Safety & system",
+          "labelAt": [
+            3680,
+            591
+          ],
+          "tone": "error"
+        }
+      ]
+    },
+    {
+      "id": "el-agents-branch",
+      "from": "el-computer-detail",
+      "title": "Electron · Multi-agent runtimes & accounts",
+      "action": "Explore Codex, Antigravity & accounts",
+      "bounds": {
+        "x": 4604,
+        "y": 618,
+        "width": 1492,
+        "height": 920
+      },
+      "nodes": [
+        {
+          "id": "el-agent-codex",
+          "kind": "screen",
+          "screen": "el-agent-codex",
+          "x": 4640,
+          "y": 690,
+          "width": 440,
+          "title": "Codex on Mona MBP2",
+          "state": "Update 0.177.4 · Pro plan · 7-day limit 100% left"
+        },
+        {
+          "id": "el-agent-antigravity",
+          "kind": "screen",
+          "screen": "el-agent-antigravity",
+          "x": 5130,
+          "y": 690,
+          "width": 440,
+          "title": "Antigravity (Mona MBP)",
+          "state": "Google AI Ultra · 4 live 5-hour / 7-day quota bars"
+        },
+        {
+          "id": "el-profile-antigravity",
+          "kind": "screen",
+          "screen": "el-profile-antigravity",
+          "x": 5620,
+          "y": 690,
+          "width": 440,
+          "title": "Antigravity profile",
+          "state": "Workspace profile with Mona MBP specs & skills"
+        },
+        {
+          "id": "el-settings-agents",
+          "kind": "screen",
+          "screen": "el-settings-agents",
+          "x": 4640,
+          "y": 1120,
+          "width": 440,
+          "title": "Settings → Agents",
+          "state": "Workspace default token source and model effort"
+        },
+        {
+          "id": "el-model-accounts",
+          "kind": "screen",
+          "screen": "el-model-accounts",
+          "x": 5130,
+          "y": 1120,
+          "width": 440,
+          "title": "Settings → Model accounts",
+          "state": "Connected provider accounts and Add account entry"
+        }
+      ],
+      "edges": [
+        {
+          "from": "el-computer-detail",
+          "to": "el-agent-codex",
+          "points": [
+            [
+              4860,
+              560
+            ],
+            [
+              4860,
+              678
+            ]
+          ],
+          "label": "Other local agents",
+          "labelAt": [
+            4860,
+            591
+          ]
+        }
+      ]
+    },
+    {
+      "id": "el-chat-branch",
+      "from": "el-profile-claude",
+      "title": "Electron · Edit, Channel tools & ⌘K Search",
+      "action": "Explore edit, retry, files & search",
+      "bounds": {
+        "x": 6374,
+        "y": 618,
+        "width": 1492,
+        "height": 920
+      },
+      "nodes": [
+        {
+          "id": "el-profile-edit",
+          "kind": "screen",
+          "screen": "el-profile-edit",
+          "x": 6410,
+          "y": 690,
+          "width": 440,
+          "title": "Edit Local Agent",
+          "state": "Name, Description, Instructions, Public profile & routing"
+        },
+        {
+          "id": "el-channel-chat",
+          "kind": "screen",
+          "screen": "el-channel-chat",
+          "x": 6900,
+          "y": 690,
+          "width": 440,
+          "title": "Channel chat + failed Retry",
+          "state": "Local agents sidebar + failed run inline Retry CTA"
+        },
+        {
+          "id": "el-local-agent-files",
+          "kind": "screen",
+          "screen": "el-local-agent-files",
+          "x": 7390,
+          "y": 690,
+          "width": 440,
+          "title": "Local Agent Files tab",
+          "state": "Files view inside direct chat with Claude Code"
+        },
+        {
+          "id": "el-channel-mention",
+          "kind": "screen",
+          "screen": "el-channel-mention",
+          "x": 6410,
+          "y": 1120,
+          "width": 440,
+          "title": "Composer @ mention",
+          "state": "In-channel @ mention picker popover"
+        },
+        {
+          "id": "el-command-search",
+          "kind": "screen",
+          "screen": "el-command-search",
+          "x": 6900,
+          "y": 1120,
+          "width": 440,
+          "title": "⌘K Search (empty)",
+          "state": "Global command search before entering query"
+        },
+        {
+          "id": "el-command-results",
+          "kind": "screen",
+          "screen": "el-command-results",
+          "x": 7390,
+          "y": 1120,
+          "width": 440,
+          "title": "⌘K Search (\"Claude\")",
+          "state": "Live command search matching local agents"
+        }
+      ],
+      "edges": [
+        {
+          "from": "el-profile-claude",
+          "to": "el-profile-edit",
+          "points": [
+            [
+              6630,
+              560
+            ],
+            [
+              6630,
+              678
+            ]
+          ],
+          "label": "Edit & chat tools",
+          "labelAt": [
+            6630,
+            591
           ]
         }
       ]
@@ -1032,9 +2709,10 @@
   ],
   "nodeAliases": {
     "what": "start",
-    "ios": "ios-welcome",
-    "mac": "mac-device",
-    "electron": "mac-device",
+    "ios": "ios-login",
+    "mac": "el-desktop",
+    "electron": "el-desktop",
+    "local-agents": "el-computers",
     "use": "exported"
   }
 }

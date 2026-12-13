@@ -1,7 +1,9 @@
-"""Lay out the intro site as a real cross-platform product review (Offloop iOS + macOS Electron).
+"""Lay out the intro site as a comprehensive real-product cross-platform review:
+  1) Native iOS new-user journey (21 states × Light/Dark = 42 captures from Offloop.app on iPhone 17 Pro, iOS 27.0)
+  2) macOS Electron in-product Local Agent journey (23 states × Light/Dark = 46 captures from Offloop Dev.app + live Relay)
 
-Reads verified light/dark PNG captures directly from site/assets/, computes exact dimensions
-and SHA-256 digests, and writes site/journey.json. Run from the repository root:
+Total: 44 unique real product screens · 88 verified Light/Dark Retina captures · 7 collapsible branches.
+Run from the repository root:
     python3 site/layout.py site/journey.json
 """
 import hashlib
@@ -12,7 +14,6 @@ from pathlib import Path
 
 out = Path(sys.argv[1])
 site_dir = out.parent
-assets_dir = site_dir / 'assets'
 
 
 def png_info(path: Path):
@@ -21,10 +22,10 @@ def png_info(path: Path):
     return w, h, hashlib.sha256(data).hexdigest()
 
 
-def make_screen(file_stem: str, title: str, platform: str, device: str, capture_note: str):
+def make_screen(stem: str, title: str, platform: str, device: str, capture_note: str):
     variants = {}
     for theme in ('light', 'dark'):
-        rel = f'assets/{file_stem}-{theme}.png'
+        rel = f'assets/{stem}-{theme}.png'
         w, h, digest = png_info(site_dir / rel)
         variants[theme] = {
             'src': rel,
@@ -32,12 +33,12 @@ def make_screen(file_stem: str, title: str, platform: str, device: str, capture_
             'height': h,
             'sha256': digest,
             'provenance': {
-                'sourceRevision': 'offloop-case-study-2026-12',
+                'sourceRevision': 'offloop-real-captures-2026-12',
                 'device': device,
-                'runtime': 'Chrome (headless) via DevTools protocol',
+                'runtime': 'iOS 27.0 Simulator (Offloop.app)' if platform == 'mobile' else 'macOS Electron (Offloop Dev.app + live Relay)',
                 'locale': 'en',
-                'captureDate': '2026-12-13T10:51:00+08:00',
-                'fixture': True,
+                'captureDate': '2026-12-13T13:38:00+08:00',
+                'fixture': False,
                 'theme': theme,
                 'capture': capture_note,
             },
@@ -45,41 +46,66 @@ def make_screen(file_stem: str, title: str, platform: str, device: str, capture_
     return {'title': title, 'platform': platform, 'variants': variants}
 
 
-IOS_DEV = 'iPhone viewport, 390 x 844 CSS pixels at 2x'
-MAC_WIDE = 'Desktop Electron window, 744 x 433 CSS pixels at 2x'
-MAC_MODAL = 'Desktop Electron modal, 400 x 452 CSS pixels at 2x'
-MAC_MODAL_ERR = 'Desktop Electron modal, 400 x 508 CSS pixels at 2x'
+IOS_DEV = 'iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)'
+MAC_DEV = 'Offloop Desktop Electron (macOS 27.0.1, 1280 x 820 @ Retina)'
 
-screens = {
-    'ios-welcome': make_screen('ios-welcome', 'Welcome to Offloop (empty entry)', 'mobile', IOS_DEV,
-        'Real Offloop iOS onboarding entry screen with synthetic fixture inputs'),
-    'ios-email': make_screen('ios-email-ready', 'Welcome to Offloop (email entered)', 'mobile', IOS_DEV,
-        'Real Offloop iOS onboarding screen with synthetic email entered'),
-    'ios-invite-empty': make_screen('ios-invite-empty', 'Enter invite code (empty)', 'mobile', IOS_DEV,
-        'Real Offloop iOS invite-code gate screen'),
-    'ios-invite-filled': make_screen('ios-invite-filled', 'Enter invite code (6 characters filled)', 'mobile', IOS_DEV,
-        'Real Offloop iOS invite-code gate with synthetic 6-character code'),
-    'ios-expired': make_screen('ios-verify-expired', 'Verification link expired', 'mobile', IOS_DEV,
-        'Real Offloop iOS expired verification-link recovery screen'),
-    'ios-forgot': make_screen('ios-forgot-password', 'Reset your password', 'mobile', IOS_DEV,
-        'Real Offloop iOS password recovery screen'),
-    'ios-waitlist': make_screen('ios-waitlist-joined', 'Waitlist confirmation (#42)', 'mobile', IOS_DEV,
-        'Real Offloop iOS waitlist confirmation screen with synthetic queue rank'),
-    'mac-device': make_screen('mac-device', 'Mac permissions & local execution', 'desktop-web', MAC_WIDE,
-        'Real Offloop macOS Electron permissions onboarding screen'),
-    'mac-detect': make_screen('mac-detect', 'Bring your local agents (entry)', 'desktop-web', MAC_WIDE,
-        'Real Offloop macOS Electron local-agent detection entry screen'),
-    'mac-scanned': make_screen('mac-scanned', 'Local agents discovered (Claude Code + Codex)', 'desktop-web', MAC_WIDE,
-        'Real Offloop macOS Electron Relay discovery results showing Claude Code and Codex'),
-    'mac-claude': make_screen('mac-register-claude', 'Register local agent (Claude Code)', 'desktop-web', MAC_MODAL,
-        'Real Offloop macOS Electron agent registration modal for Claude Code'),
-    'mac-invalid': make_screen('mac-register-invalid', 'Register local agent validation error', 'desktop-web', MAC_MODAL_ERR,
-        'Real Offloop macOS Electron agent registration modal showing inline handle validation error'),
-    'mac-codex': make_screen('mac-register-codex', 'Register local agent (Codex, signed out)', 'desktop-web', MAC_MODAL,
-        'Real Offloop macOS Electron agent registration modal for signed-out Codex'),
-}
+IOS_SPECS = [
+    ('ios-login', 'Sign in to Offloop', 'Native SwiftUI LoginView with Google, GitHub, and collapsed Developer sign-in'),
+    ('ios-oauth-alert', 'OAuth consent alert', 'Native iOS ASWebAuthenticationSession consent prompt for offloop.org'),
+    ('ios-dev-expanded', 'Developer sign-in expanded', 'Developer sign-in disclosure showing API server, JWT token, and callback code'),
+    ('ios-dev-empty-token', 'Blank token validation error', 'Local validation error showing hardcoded Chinese copy in English LoginView'),
+    ('ios-dev-empty-code', 'Blank code validation error', 'Local validation error for empty OAuth callback code'),
+    ('ios-dev-401-error', 'HTTP 401 authentication error', 'Server HTTP 401 banner surfacing raw JSON error string'),
+    ('ios-push-prompt', 'Push notification permission', 'System notification permission alert triggered immediately after first sign-in'),
+    ('ios-home-empty', 'First-run empty workspace', 'Empty workspace with 0 channels, onboarding cards, and ComposerBar'),
+    ('ios-home-error', 'Sidebar fetch error banner', 'Orange warning status row inside Unread messages after channel fetch failure'),
+    ('ios-home-caught-up', 'Caught up (0 unread)', 'Workspace home with Recent chats and empty Unread messages state'),
+    ('ios-home-populated', 'Populated workspace home', 'Workspace home with onboarding cards, Recent chats, and @mention badges'),
+    ('ios-home-tasks', 'Needs confirmation tasks', 'Workspace home scrolled to Needs confirmation attention task list'),
+    ('ios-search-sheet', 'Channels search sheet', 'SearchSheet with All/Recent tabs and hierarchical channel tree'),
+    ('ios-search-empty', 'Search — no matching channels', 'SearchSheet empty state when query matches zero channels'),
+    ('ios-workspace-settings', 'Workspace settings sheet', 'Liquid Glass Workspace half-sheet with switcher, Theme, and Log out'),
+    ('ios-theme-picker', 'Theme selection sub-screen', 'ThemeSelectionView with System, Light, and Dark options'),
+    ('ios-task-detail', 'Task detail sheet (TASK-412)', 'TaskDetailSheet showing In Review status, assignee Claude Code, and source context'),
+    ('ios-channel-transcript', 'Channel transcript (Welcome & Setup)', 'Native SwiftUI channel transcript with Loopie markdown checklist and reactions'),
+    ('ios-channel-thread', 'Thread reply sheet', 'ChannelThreadSheet showing root message and agent checklist reply'),
+    ('ios-channel-files', 'Channel files sheet', 'ChannelFilesSheet listing shared onboarding PDF and architecture diagram'),
+    ('ios-composer-mentions', 'Composer @ mention panel', 'MentionSuggestionPanel with All, People, Agents, and Channels filters'),
+]
 
-nodes, edges = [], []
+EL_SPECS = [
+    ('el-desktop', 'Settings → Desktop', 'Electron Desktop settings with startup, menu bar, Computer Use permissions, and workspaces'),
+    ('el-disconnect-modal', 'Disconnect workspace modal', 'Confirmation modal for disconnecting a workspace from this computer'),
+    ('el-computers', 'Settings → Computers', 'Computers list showing Mona MBP and discovered local agents (Codex, Claude Code, Antigravity)'),
+    ('el-computer-detail', 'Computer detail (Mona MBP)', 'Device status, hardware Mac17,9, authorized agents selector, and 6 computer-use capabilities'),
+    ('el-remove-modal', 'Remove computer modal', 'Destructive confirmation dialog before unlinking this Mac from all workspaces'),
+    ('el-agent-claude', 'Local agent: Claude Code (Mona MBP)', 'Claude Code runtime update CTA, Ultra plan status, Reauthorize, Computer access, and Delete'),
+    ('el-delete-agent-modal', 'Delete local agent modal', 'Confirmation dialog warning that local CLI stays installed while workspace agent is removed'),
+    ('el-agent-codex', 'Local agent: Codex on Mona MBP2', 'Codex runtime update CTA, Pro plan, and live 7-day quota meter (100% left)'),
+    ('el-agent-antigravity', 'Local agent: Antigravity (Mona MBP)', 'Antigravity runtime update CTA, Google AI Ultra, and four 5-hour/7-day quota meters'),
+    ('el-settings-agents', 'Settings → Agents', 'Workspace default token source and model/reasoning effort configuration'),
+    ('el-model-accounts', 'Settings → Model accounts', 'Workspace model accounts panel with Add account CTA'),
+    ('el-agents-directory', 'Workspace Agents directory', 'My Agents roster listing all Local Agents alongside Workspace Agents and Discover'),
+    ('el-profile-claude', 'Claude Code profile overview', 'Agent detail showing Ready · Mona MBP, Computer specs, 15 Skills, and 5 Authorizations'),
+    ('el-profile-edit', 'Edit Local Agent', 'Identity, Instructions, Public profile, and Runtime & routing editor for Claude Code'),
+    ('el-profile-antigravity', 'Antigravity profile overview', 'Agent detail overview for Antigravity (Mona MBP)'),
+    ('el-channel-chat', 'Channel chat + failed run Retry', 'Channel workspace with Local agents sidebar and failed execution inline Retry action'),
+    ('el-local-agent-dm', 'Direct chat with Claude Code', 'Direct channel with local agent Claude Code (Mona MBP) selected from sidebar'),
+    ('el-local-agent-files', 'Local Agent Files tab', 'Files tab inside direct chat with Claude Code (Mona MBP)'),
+    ('el-device-picker', 'Execution device picker popover', 'Composer Run on selector choosing between Mona MBP (Current) and Cloud'),
+    ('el-channel-mention', 'Composer @ mention picker', 'In-channel composer @ mention popover'),
+    ('el-command-search', '⌘K Command Search (empty)', 'Global command search modal before typing a query'),
+    ('el-command-results', '⌘K Command Search ("Claude")', 'Global command search results matching local Claude Code agents'),
+    ('el-about-desktop', 'About Offloop Desktop', 'Electron About page showing version, macOS 27.0.1, and update status'),
+]
+
+screens = {}
+for stem, title, note in IOS_SPECS:
+    screens[stem] = make_screen(stem, title, 'mobile', IOS_DEV, note)
+for stem, title, note in EL_SPECS:
+    screens[stem] = make_screen(stem, title, 'desktop-web', MAC_DEV, note)
+
+nodes, edges, branches = [], [], []
 
 
 def node(**n):
@@ -102,146 +128,249 @@ def hline(a, b, ax, bx, y, label=None, into=edges, dy=-22):
          [round((ax + bx) / 2), y + dy] if label else None, into=into)
 
 
-# Unified vertical center of all main-spine cards (aligned on image midpoints).
+def add_branch(bid, source_id, source_cx, source_bottom, title, action, items, *,
+               cols, card_w, col_gap, row_h, start_x, start_y, edge_label, edge_tone=None):
+    b_nodes, b_edges = [], []
+    step_x = card_w + col_gap
+    for i, item in enumerate(items):
+        nid, scr, ntitle, nstate = item
+        bx = start_x + (i % cols) * step_x
+        by = start_y + (i // cols) * row_h
+        b_nodes.append({
+            'id': nid, 'kind': 'screen', 'screen': scr,
+            'x': bx, 'y': by, 'width': card_w,
+            'title': ntitle, 'state': nstate,
+        })
+    first = b_nodes[0]
+    fx = first['x'] + first['width'] // 2
+    pts = [[source_cx, source_bottom], [source_cx, start_y - 12]] if fx == source_cx else [
+        [source_cx, source_bottom], [source_cx, start_y - 38], [fx, start_y - 38], [fx, start_y - 12]
+    ]
+    edge(source_id, first['id'], pts, edge_label,
+         [source_cx, round((source_bottom + start_y - 68) / 2)], tone=edge_tone, into=b_edges)
+    rows = (len(items) + cols - 1) // cols
+    used_cols = min(len(items), cols)
+    pad_x, pad_top, pad_bottom = 36, 72, 36
+    b_width = used_cols * card_w + (used_cols - 1) * col_gap + pad_x * 2
+    b_height = rows * row_h - 48 + pad_top + pad_bottom
+    branches.append({
+        'id': bid, 'from': source_id, 'title': title, 'action': action,
+        'bounds': {'x': start_x - pad_x, 'y': start_y - pad_top, 'width': b_width, 'height': b_height},
+        'nodes': b_nodes, 'edges': b_edges,
+    })
+
+
+# Shared visual midline across iPhone (200x435) and Desktop Electron (440x282) main-spine cards.
 Y_IOS = 72
 MID = 358
-Y_MAC_WIDE = 161
-Y_MAC_MODAL = 125
+Y_EL = 148
 
 # Opening framing anchor
 node(id='start', kind='text', x=60, y=MID - 52, width=220,
      title='Your agent shipped UI', state='Diffs prove it compiles, not what users see')
 
-# Case 1 — Offloop iOS · New User (mobile, 32px device corners)
-node(id='ios-welcome', kind='screen', screen='ios-welcome', x=410, y=Y_IOS, width=200,
-     title='Welcome to Offloop', state='iOS entry · Google or email')
-hline('start', 'ios-welcome', 280, 410, MID, '$ui-journey-review')
+# =============================================================================
+# PART 1: Native iOS · New User Journey (21 unique states, 42 captures)
+# =============================================================================
+node(id='ios-login', kind='screen', screen='ios-login', x=410, y=Y_IOS, width=200,
+     title='Sign in to Offloop', state='Native iOS · Google, GitHub, Dev')
+hline('start', 'ios-login', 280, 410, MID, '$ui-journey-review')
 
-node(id='ios-email', kind='screen', screen='ios-email', x=730, y=Y_IOS, width=200,
-     title='Email entered', state='Continue enables with valid email')
-hline('ios-welcome', 'ios-email', 610, 730, MID, 'Enter email')
+node(id='ios-push-prompt', kind='screen', screen='ios-push-prompt', x=730, y=Y_IOS, width=200,
+     title='Push permission prompt', state='Fires right after auth (no primer)')
+hline('ios-login', 'ios-push-prompt', 610, 730, MID, 'Google OAuth')
 
 node(id='ios-gate', kind='decision', x=1050, y=MID - 38, width=180,
-     title='Invite code\nrequired?')
-hline('ios-email', 'ios-gate', 930, 1050, MID, 'Continue')
+     title='Workspace\nready?')
+hline('ios-push-prompt', 'ios-gate', 930, 1050, MID, 'Allow / Skip')
 
-node(id='ios-invite-empty', kind='screen', screen='ios-invite-empty', x=1360, y=Y_IOS, width=200,
-     title='Enter invite code', state='6-character workspace invite')
-hline('ios-gate', 'ios-invite-empty', 1230, 1360, MID, 'Pending invite')
+node(id='ios-home-populated', kind='screen', screen='ios-home-populated', x=1360, y=Y_IOS, width=200,
+     title='Workspace home', state='Onboarding cards, chats & @1')
+hline('ios-gate', 'ios-home-populated', 1230, 1360, MID, 'Populated')
 
-node(id='ios-invite-filled', kind='screen', screen='ios-invite-filled', x=1690, y=Y_IOS, width=200,
-     title='Code ready', state='Six chars filled · Continue ready')
-hline('ios-invite-empty', 'ios-invite-filled', 1560, 1690, MID, 'Enter 6 chars')
+node(id='ios-search-sheet', kind='screen', screen='ios-search-sheet', x=1710, y=Y_IOS, width=200,
+     title='Explore channels', state='All / Recent tabs + nested tree')
+hline('ios-home-populated', 'ios-search-sheet', 1560, 1710, MID, 'Search icon')
 
-# Error + retry loop on iOS email verification
-node(id='ios-expired', kind='screen', screen='ios-expired', x=1040, y=768, width=200,
-     title='Link expired', state='Offers Start again or Back to sign in')
-edge('ios-email', 'ios-expired', [[942, 480], [1140, 480], [1140, 756]],
-     'Expired link', [1045, 458], tone='error')
-edge('ios-expired', 'ios-email', [[1028, 1020], [972, 1020], [972, 540], [942, 540]],
-     'Start again', [972, 840])
+node(id='ios-workspace-settings', kind='screen', screen='ios-workspace-settings', x=2200, y=Y_IOS, width=200,
+     title='Workspace settings', state='Liquid Glass switcher & Log out')
+hline('ios-search-sheet', 'ios-workspace-settings', 1910, 2200, MID, 'Workspace gear')
 
-# Case 2 — Offloop Electron · Local Agents (desktop-web, 16px window corners)
-node(id='mac-device', kind='screen', screen='mac-device', x=2050, y=Y_MAC_WIDE, width=440,
-     title='Grant Mac permissions', state='macOS Electron setup · permissions & local device')
-hline('ios-invite-filled', 'mac-device', 1890, 2050, MID, 'Continue on Mac')
+node(id='ios-channel-transcript', kind='screen', screen='ios-channel-transcript', x=2580, y=Y_IOS, width=200,
+     title='Welcome & Setup', state='Loopie checklist, thread & 👍')
+hline('ios-workspace-settings', 'ios-channel-transcript', 2400, 2580, MID, 'Open channel')
 
-node(id='mac-detect', kind='screen', screen='mac-detect', x=2630, y=Y_MAC_WIDE, width=440,
-     title='Bring your local agents', state='Ready to probe local Relay · Dark theme exposes a contrast bug')
-hline('mac-device', 'mac-detect', 2490, 2630, MID, 'Next step')
+# iOS Branches (4 non-overlapping spatial frames below the iOS spine)
+# Branch 1: x = 374 .. 1126 (w = 752)
+add_branch(
+    'ios-auth-branch', 'ios-login', 510, 642,
+    'iOS · Auth & error states', 'Explore OAuth & sign-in errors',
+    [
+        ('ios-oauth-alert', 'ios-oauth-alert', 'OAuth consent alert', 'Native ASWebAuthenticationSession prompt for offloop.org'),
+        ('ios-dev-expanded', 'ios-dev-expanded', 'Developer sign-in', 'API server, JWT token, and OAuth callback code fields'),
+        ('ios-dev-401-error', 'ios-dev-401-error', 'HTTP 401 server error', 'Surfaces raw JSON error payload in red banner'),
+        ('ios-dev-empty-token', 'ios-dev-empty-token', 'Blank token error', 'Real bug: Chinese validation copy inside English UI'),
+        ('ios-dev-empty-code', 'ios-dev-empty-code', 'Blank code error', 'Real bug: Chinese validation copy inside English UI'),
+    ],
+    cols=3, card_w=200, col_gap=40, row_h=580, start_x=410, start_y=768,
+    edge_label='Auth & errors', edge_tone='error',
+)
 
-node(id='mac-scanned', kind='screen', screen='mac-scanned', x=3210, y=Y_MAC_WIDE, width=440,
-     title='Local agents discovered', state='Claude Code & Codex · Dark theme exposes a real contrast bug')
-hline('mac-detect', 'mac-scanned', 3070, 3210, MID, 'Detect local agents')
+# Branch 2: x = 1324 .. 2076 (w = 752, 198px clear of Branch 1)
+add_branch(
+    'ios-home-branch', 'ios-home-populated', 1460, 642,
+    'iOS · Home & task states', 'Explore empty, error & task states',
+    [
+        ('ios-home-empty', 'ios-home-empty', 'Empty workspace (0 channels)', 'First-run empty card with onboarding prompts'),
+        ('ios-home-error', 'ios-home-error', 'Sidebar fetch error', 'Orange warning banner inside Unread messages'),
+        ('ios-home-caught-up', 'ios-home-caught-up', 'Caught up (0 unread)', 'Recent chats populated; Unread shows caught up'),
+        ('ios-home-tasks', 'ios-home-tasks', 'Needs confirmation', 'Home scrolled to pending approval tasks'),
+        ('ios-task-detail', 'ios-task-detail', 'Task detail (TASK-412)', 'In Review · Claude Code (Mona MBP) · Source link'),
+        ('ios-search-empty', 'ios-search-empty', 'Search — no matches', 'Empty state when channel search finds nothing'),
+    ],
+    cols=3, card_w=200, col_gap=40, row_h=580, start_x=1360, start_y=768,
+    edge_label='Home states',
+)
 
-node(id='mac-gate', kind='decision', x=3780, y=MID - 38, width=180,
-     title='Handle valid\non confirm?')
-hline('mac-scanned', 'mac-gate', 3650, 3780, MID, 'Add to Offloop')
+# Branch 3: x = 2164 .. 2436 (w = 272, 88px clear of Branch 2)
+add_branch(
+    'ios-prefs-branch', 'ios-workspace-settings', 2300, 642,
+    'iOS · Appearance', 'Explore Theme picker',
+    [
+        ('ios-theme-picker', 'ios-theme-picker', 'Theme picker', 'System / Light / Dark (bug: local state only)'),
+    ],
+    cols=1, card_w=200, col_gap=40, row_h=580, start_x=2200, start_y=768,
+    edge_label='Theme',
+)
 
-node(id='mac-claude', kind='screen', screen='mac-claude', x=4090, y=Y_MAC_MODAL, width=290,
-     title='Confirm Claude Code', state='Pre-filled name, @handle, and workspace')
-hline('mac-gate', 'mac-claude', 3960, 4090, MID, 'Valid draft')
+# Branch 4: x = 2544 .. 3296 (w = 752, 108px clear of Branch 3)
+add_branch(
+    'ios-channel-branch', 'ios-channel-transcript', 2680, 642,
+    'iOS · Channel sheets & composer', 'Explore thread, files & @mentions',
+    [
+        ('ios-channel-thread', 'ios-channel-thread', 'Thread reply sheet', 'Root message + agent setup checklist reply'),
+        ('ios-channel-files', 'ios-channel-files', 'Channel files sheet', 'Half-sheet listing shared PDF & PNG assets'),
+        ('ios-composer-mentions', 'ios-composer-mentions', 'Composer @ mentions', 'All / People / Agents / Channels suggestion bar'),
+    ],
+    cols=3, card_w=200, col_gap=40, row_h=580, start_x=2580, start_y=768,
+    edge_label='In-channel sheets',
+)
 
-node(id='mac-invalid', kind='screen', screen='mac-invalid', x=4090, y=660, width=290,
-     title='Handle validation error', state='Blocks submit inline until @handle matches [a-z0-9-]')
-edge('mac-gate', 'mac-invalid', [[3870, MID + 38 + 12], [3870, 913], [4078, 913]],
-     'Invalid @handle', [3974, 891], tone='error')
+# =============================================================================
+# PART 2: macOS Electron · In-Product Local Agents (23 unique states, 46 captures)
+# =============================================================================
+node(id='el-desktop', kind='screen', screen='el-desktop', x=3460, y=Y_EL, width=440,
+     title='Settings → Desktop', state='Computer use permissions, menu bar & workspaces')
+hline('ios-channel-transcript', 'el-desktop', 2780, 3460, MID, 'Open macOS Electron app')
+
+node(id='el-computers', kind='screen', screen='el-computers', x=4050, y=Y_EL, width=440,
+     title='Settings → Computers', state='Mona MBP + Codex, Claude Code & Antigravity')
+hline('el-desktop', 'el-computers', 3900, 4050, MID, 'Open Computers')
+
+node(id='el-computer-detail', kind='screen', screen='el-computer-detail', x=4640, y=Y_EL, width=440,
+     title='Computer detail (Mona MBP)', state='Ready · Mac17,9 · 6 computer-use capabilities')
+hline('el-computers', 'el-computer-detail', 4490, 4640, MID, 'Inspect Mac')
+
+node(id='el-agent-claude', kind='screen', screen='el-agent-claude', x=5230, y=Y_EL, width=440,
+     title='Claude Code (Mona MBP)', state='Runtime 2.1.222 → 2.1.346 · Ultra · Authorize')
+hline('el-computer-detail', 'el-agent-claude', 5080, 5230, MID, 'Local agent')
+
+node(id='el-agents-directory', kind='screen', screen='el-agents-directory', x=5820, y=Y_EL, width=440,
+     title='Workspace Agents directory', state='My Agents with all Local Agents + Discover')
+hline('el-agent-claude', 'el-agents-directory', 5670, 5820, MID, 'Open Agents')
+
+node(id='el-profile-claude', kind='screen', screen='el-profile-claude', x=6410, y=Y_EL, width=440,
+     title='Claude Code profile', state='Ready · Mona MBP · 15 Skills · 5 Authorizations')
+hline('el-agents-directory', 'el-profile-claude', 6260, 6410, MID, 'Select agent')
+
+node(id='el-local-agent-dm', kind='screen', screen='el-local-agent-dm', x=7000, y=Y_EL, width=440,
+     title='Direct chat with Claude Code', state='Local agents sidebar + My Agent direct channel')
+hline('el-profile-claude', 'el-local-agent-dm', 6850, 7000, MID, 'Chat')
+
+node(id='el-device-picker', kind='screen', screen='el-device-picker', x=7590, y=Y_EL, width=440,
+     title='Run on Mona MBP / Cloud', state='Composer execution target popover')
+hline('el-local-agent-dm', 'el-device-picker', 7440, 7590, MID, 'Run on')
 
 # Closing anchor
-node(id='exported', kind='text', x=4510, y=MID - 52, width=220,
-     title='One static folder', state='Zero backend, zero remote requests, share anywhere')
-hline('mac-claude', 'exported', 4380, 4510, MID, 'build.py')
+node(id='exported', kind='text', x=8180, y=MID - 52, width=230,
+     title='One static folder', state='88 real captures · Zero backend · Share anywhere')
+hline('el-device-picker', 'exported', 8030, 8180, MID, 'build.py')
 
-# Branch 1 — iOS recovery & waitlist, cleanly tucked below `ios-welcome` (never overlaps `ios-expired`)
-branch_ios = {
-    'id': 'ios-recovery',
-    'from': 'ios-welcome',
-    'title': 'iOS · Recovery & waitlist',
-    'action': 'Explore recovery & waitlist',
-    'bounds': {'x': 370, 'y': 696, 'width': 550, 'height': 630},
-    'nodes': [
-        {
-            'id': 'ios-forgot', 'kind': 'screen', 'screen': 'ios-forgot',
-            'x': 410, 'y': 768, 'width': 200,
-            'title': 'Reset password', 'state': 'Sends a reset link without exposing account status',
-        },
-        {
-            'id': 'ios-waitlist', 'kind': 'screen', 'screen': 'ios-waitlist',
-            'x': 680, 'y': 768, 'width': 200,
-            'title': 'Waitlist rank (#42)', 'state': 'Shows queue position with inline Retry on failure',
-        },
+# Electron Branches (3 non-overlapping spatial frames below the Electron spine)
+# Branch 5: x = 3424 .. 4426 (w = 1002, 128px clear of Branch 4)
+add_branch(
+    'el-safety-branch', 'el-desktop', 3680, 560,
+    'Electron · Safety modals & About', 'Explore disconnect, remove & delete modals',
+    [
+        ('el-disconnect-modal', 'el-disconnect-modal', 'Disconnect workspace modal', 'Also reveals translucent light-mode dialog backdrop bug'),
+        ('el-remove-modal', 'el-remove-modal', 'Remove computer modal', 'Warns that local agents will not return automatically'),
+        ('el-delete-agent-modal', 'el-delete-agent-modal', 'Delete local agent modal', 'Removes from workspace while keeping local CLI intact'),
+        ('el-about-desktop', 'el-about-desktop', 'About Offloop Desktop', 'macOS 27.0.1, build version, and update check'),
     ],
-    'edges': [
-        {
-            'from': 'ios-welcome', 'to': 'ios-forgot',
-            'points': [[510, 642], [510, 756]],
-            'label': 'Forgot password', 'labelAt': [510, 672],
-        },
-    ],
-}
+    cols=2, card_w=440, col_gap=50, row_h=430, start_x=3460, start_y=690,
+    edge_label='Safety & system', edge_tone='error',
+)
 
-# Branch 2 — Electron signed-out Codex flow, tucked below `mac-scanned` (255px clear of `mac-invalid` edge)
-branch_mac = {
-    'id': 'mac-codex',
-    'from': 'mac-scanned',
-    'title': 'Electron · Signed-out agent',
-    'action': 'Explore Codex registration',
-    'bounds': {'x': 3245, 'y': 608, 'width': 370, 'height': 528},
-    'nodes': [
-        {
-            'id': 'mac-codex', 'kind': 'screen', 'screen': 'mac-codex',
-            'x': 3285, 'y': 680, 'width': 290,
-            'title': 'Add Codex (signed out)', 'state': 'Confirms identity first; vendor sign-in follows on submit',
-        },
+# Branch 6: x = 4604 .. 6096 (w = 1492, 178px clear of Branch 5)
+add_branch(
+    'el-agents-branch', 'el-computer-detail', 4860, 560,
+    'Electron · Multi-agent runtimes & accounts', 'Explore Codex, Antigravity & accounts',
+    [
+        ('el-agent-codex', 'el-agent-codex', 'Codex on Mona MBP2', 'Update 0.177.4 · Pro plan · 7-day limit 100% left'),
+        ('el-agent-antigravity', 'el-agent-antigravity', 'Antigravity (Mona MBP)', 'Google AI Ultra · 4 live 5-hour / 7-day quota bars'),
+        ('el-profile-antigravity', 'el-profile-antigravity', 'Antigravity profile', 'Workspace profile with Mona MBP specs & skills'),
+        ('el-settings-agents', 'el-settings-agents', 'Settings → Agents', 'Workspace default token source and model effort'),
+        ('el-model-accounts', 'el-model-accounts', 'Settings → Model accounts', 'Connected provider accounts and Add account entry'),
     ],
-    'edges': [
-        {
-            'from': 'mac-scanned', 'to': 'mac-codex',
-            'points': [[3430, 550], [3430, 668]],
-            'label': 'Add Codex', 'labelAt': [3430, 582],
-        },
+    cols=3, card_w=440, col_gap=50, row_h=430, start_x=4640, start_y=690,
+    edge_label='Other local agents',
+)
+
+# Branch 7: x = 6374 .. 7866 (w = 1492, 278px clear of Branch 6)
+add_branch(
+    'el-chat-branch', 'el-profile-claude', 6630, 560,
+    'Electron · Edit, Channel tools & ⌘K Search', 'Explore edit, retry, files & search',
+    [
+        ('el-profile-edit', 'el-profile-edit', 'Edit Local Agent', 'Name, Description, Instructions, Public profile & routing'),
+        ('el-channel-chat', 'el-channel-chat', 'Channel chat + failed Retry', 'Local agents sidebar + failed run inline Retry CTA'),
+        ('el-local-agent-files', 'el-local-agent-files', 'Local Agent Files tab', 'Files view inside direct chat with Claude Code'),
+        ('el-channel-mention', 'el-channel-mention', 'Composer @ mention', 'In-channel @ mention picker popover'),
+        ('el-command-search', 'el-command-search', '⌘K Search (empty)', 'Global command search before entering query'),
+        ('el-command-results', 'el-command-results', '⌘K Search ("Claude")', 'Live command search matching local agents'),
     ],
-}
+    cols=3, card_w=440, col_gap=50, row_h=430, start_x=6410, start_y=690,
+    edge_label='Edit & chat tools',
+)
+
+max_x = max(
+    max(n['x'] + n['width'] for n in nodes),
+    max(b['bounds']['x'] + b['bounds']['width'] for b in branches),
+)
+max_y = max(
+    max(n['y'] + 520 for n in nodes),
+    max(b['bounds']['y'] + b['bounds']['height'] for b in branches),
+)
 
 data = {
     'schemaVersion': 2,
     'id': 'ui-journey-review',
     'title': 'UI Journey Review',
-    'subtitle': 'Real product flows, not AI diffs · Offloop iOS & macOS',
+    'subtitle': '44 real screens · 88 Light/Dark captures · Offloop native iOS & macOS Electron',
     'install': 'npx skills add BIAsia/ui-journey-review',
     'repo': 'https://github.com/BIAsia/ui-journey-review',
     'platform': 'desktop-web',
     'screens': screens,
-    'graph': {'width': 4810, 'height': 1406, 'nodes': nodes, 'edges': edges},
-    'branches': [branch_ios, branch_mac],
+    'graph': {'width': max_x + 80, 'height': max_y + 80, 'nodes': nodes, 'edges': edges},
+    'branches': branches,
     'nodeAliases': {
         'what': 'start',
-        'ios': 'ios-welcome',
-        'mac': 'mac-device',
-        'electron': 'mac-device',
+        'ios': 'ios-login',
+        'mac': 'el-desktop',
+        'electron': 'el-desktop',
+        'local-agents': 'el-computers',
         'use': 'exported',
     },
 }
 
 out.write_text(json.dumps(data, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
-print(f"Wrote {out}: {len(screens)} dual-theme screens, {len(nodes)} main nodes, {len(data['branches'])} branches ({data['graph']['width']}x{data['graph']['height']})")
+print(f"Wrote {out}: {len(screens)} unique screens ({len(screens)*2} verified captures), {len(nodes)} main nodes, {len(branches)} branches ({data['graph']['width']}x{data['graph']['height']})")
