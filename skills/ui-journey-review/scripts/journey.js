@@ -58,10 +58,10 @@
     return;
   }
 
-  // Motion primitives: strong ease-out and physically-sampled linear() spring.
+  // Motion primitives: strong ease-out and critically-damped (zero-overshoot) linear() spring.
   const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)';
   const SPRING_SNAPPY = CSS.supports('animation-timing-function', 'linear(0, 1)')
-    ? 'linear(0, 0.012, 0.047 2.2%, 0.184 5%, 0.562 11.4%, 0.818 16.6%, 0.961 21.8%, 1.022 26.7%, 1.036 31.3%, 1.026 38.2%, 1.005 49.4%, 0.998 62.6%, 1)'
+    ? 'linear(0, 0.068 5%, 0.209 10%, 0.365 15%, 0.507 20%, 0.629 25%, 0.725 30%, 0.797 35%, 0.852 40%, 0.925 50%, 0.964 60%, 0.982 70%, 0.992 80%, 0.998 90%, 1)'
     : EASE_OUT;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
@@ -602,12 +602,12 @@
     for (const anim of bar.getAnimations()) anim.cancel();
     const targetRect = imageFrame.getBoundingClientRect();
     lastDetailRect = targetRect;
-    detailVeil.animate([{opacity:0}, {opacity:1}], {duration:220, easing:EASE_OUT});
+    detailVeil.animate([{opacity:0}, {opacity:1}], {duration:200, easing:EASE_OUT});
     outline.animate([
-      {opacity:0, transform:'translate3d(-14px, 0, 0)'},
+      {opacity:0, transform:'translate3d(-10px, 0, 0)'},
       {opacity:1, transform:'translate3d(0, 0, 0)'},
-    ], {duration:280, easing:EASE_OUT});
-    bar.animate([{opacity:0}, {opacity:1}], {duration:220, easing:EASE_OUT});
+    ], {duration:240, easing:EASE_OUT});
+    bar.animate([{opacity:0}, {opacity:1}], {duration:200, easing:EASE_OUT});
     if (sourceRect && sourceRect.width > 0 && sourceRect.height > 0 && targetRect.width > 0 && targetRect.height > 0) {
       const dx = (sourceRect.left + sourceRect.width / 2) - (targetRect.left + targetRect.width / 2);
       const dy = (sourceRect.top + sourceRect.height / 2) - (targetRect.top + targetRect.height / 2);
@@ -617,15 +617,15 @@
       const anim = imageFrame.animate([
         {transform:`translate3d(${dx}px, ${dy}px, 0) scale(${sx}, ${sy})`, opacity:0.94},
         {transform:'translate3d(0, 0, 0) scale(1, 1)', opacity:1},
-      ], {duration:420, easing:SPRING_SNAPPY});
+      ], {duration:300, easing:SPRING_SNAPPY});
       const done = () => { detailFlipActive = false; updateDetailScale(); };
       anim.onfinish = done;
       anim.oncancel = done;
     } else {
       imageFrame.animate([
-        {transform:'scale(0.94)', opacity:0},
+        {transform:'scale(0.96)', opacity:0},
         {transform:'scale(1)', opacity:1},
-      ], {duration:280, easing:SPRING_SNAPPY});
+      ], {duration:240, easing:SPRING_SNAPPY});
     }
   }
 
