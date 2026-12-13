@@ -1,0 +1,228 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://unpkg.com/ui-journey-review/src/schema.json",
+  "title": "UI Journey Review Document (Schema v2)",
+  "description": "Portable specification for an interactive, evidence-based user journey review canvas.",
+  "type": "object",
+  "required": ["schemaVersion", "id", "title", "screens", "graph"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Optional JSON Schema reference for editor validation."
+    },
+    "schemaVersion": {
+      "const": 2,
+      "description": "Journey data contract version (must be 2)."
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Stable identifier for the journey export."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Journey heading displayed in the header and page title."
+    },
+    "subtitle": {
+      "type": "string",
+      "description": "Optional secondary metadata line shown next to the title."
+    },
+    "platform": {
+      "type": "string",
+      "enum": ["desktop-web", "mobile"],
+      "default": "desktop-web",
+      "description": "Default card shape platform for screens without an explicit platform."
+    },
+    "install": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Optional copyable CLI command rendered as a pill in the header."
+    },
+    "repo": {
+      "type": "string",
+      "pattern": "^https://\\S+$",
+      "description": "Optional https:// repository link rendered in the header."
+    },
+    "screens": {
+      "type": "object",
+      "description": "Map of screen IDs to verified Light/Dark capture definitions.",
+      "additionalProperties": {
+        "$ref": "#/$defs/Screen"
+      }
+    },
+    "graph": {
+      "type": "object",
+      "required": ["width", "height", "nodes", "edges"],
+      "additionalProperties": false,
+      "properties": {
+        "width": { "type": "number", "exclusiveMinimum": 0 },
+        "height": { "type": "number", "exclusiveMinimum": 0 },
+        "nodes": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/Node" }
+        },
+        "edges": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Edge" }
+        }
+      }
+    },
+    "branches": {
+      "type": "array",
+      "description": "Optional collapsible secondary flows anchored to main-spine screen nodes.",
+      "items": { "$ref": "#/$defs/Branch" }
+    },
+    "nodeAliases": {
+      "type": "object",
+      "description": "Optional stable deep-link aliases mapping old IDs to current node IDs.",
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+      }
+    }
+  },
+  "$defs": {
+    "Point": {
+      "type": "array",
+      "prefixItems": [
+        { "type": "number" },
+        { "type": "number" }
+      ],
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "Provenance": {
+      "type": "object",
+      "required": ["sourceRevision", "device", "runtime", "locale", "captureDate", "fixture", "theme"],
+      "properties": {
+        "sourceRevision": { "type": "string", "minLength": 1 },
+        "device": { "type": "string", "minLength": 1 },
+        "runtime": { "type": "string", "minLength": 1 },
+        "locale": { "type": "string", "minLength": 1 },
+        "captureDate": { "type": "string", "minLength": 1 },
+        "fixture": { "type": "boolean" },
+        "theme": { "type": "string", "enum": ["light", "dark"] },
+        "capture": { "type": "string" }
+      }
+    },
+    "Variant": {
+      "type": "object",
+      "required": ["src", "width", "height", "sha256", "provenance"],
+      "properties": {
+        "src": {
+          "type": "string",
+          "pattern": "^assets/(?!.*\\.\\.).+\\.(png|jpg|jpeg|webp)$"
+        },
+        "width": { "type": "number", "exclusiveMinimum": 0 },
+        "height": { "type": "number", "exclusiveMinimum": 0 },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "provenance": { "$ref": "#/$defs/Provenance" }
+      }
+    },
+    "Screen": {
+      "type": "object",
+      "required": ["title", "variants"],
+      "properties": {
+        "title": { "type": "string", "minLength": 1 },
+        "platform": { "type": "string", "enum": ["desktop-web", "mobile"] },
+        "historical": { "type": "boolean" },
+        "versionLabel": { "type": "string" },
+        "variants": {
+          "type": "object",
+          "required": ["light", "dark"],
+          "additionalProperties": false,
+          "properties": {
+            "light": { "$ref": "#/$defs/Variant" },
+            "dark": { "$ref": "#/$defs/Variant" }
+          }
+        }
+      }
+    },
+    "Node": {
+      "type": "object",
+      "required": ["id", "kind", "title", "x", "y"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["screen", "decision", "text"]
+        },
+        "title": { "type": "string", "minLength": 1 },
+        "state": { "type": "string" },
+        "screen": { "type": "string" },
+        "x": { "type": "number", "minimum": 0 },
+        "y": { "type": "number", "minimum": 0 },
+        "width": { "type": "number", "exclusiveMinimum": 0 }
+      }
+    },
+    "Edge": {
+      "type": "object",
+      "required": ["from", "to", "points"],
+      "properties": {
+        "from": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_-]*$" },
+        "to": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_-]*$" },
+        "points": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "$ref": "#/$defs/Point" }
+        },
+        "tone": {
+          "type": "string",
+          "enum": ["neutral", "error"],
+          "default": "neutral"
+        },
+        "label": { "type": "string" },
+        "labelAt": { "$ref": "#/$defs/Point" }
+      }
+    },
+    "Branch": {
+      "type": "object",
+      "required": ["id", "from", "title", "action", "bounds", "nodes", "edges"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "from": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_-]*$" },
+        "title": { "type": "string", "minLength": 1 },
+        "action": { "type": "string", "minLength": 1 },
+        "hotspot": {
+          "type": "array",
+          "prefixItems": [
+            { "type": "number", "minimum": 0, "maximum": 100 },
+            { "type": "number", "minimum": 0, "maximum": 100 },
+            { "type": "number", "exclusiveMinimum": 0, "maximum": 100 },
+            { "type": "number", "exclusiveMinimum": 0, "maximum": 100 }
+          ],
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "bounds": {
+          "type": "object",
+          "required": ["x", "y", "width", "height"],
+          "properties": {
+            "x": { "type": "number", "minimum": 0 },
+            "y": { "type": "number", "minimum": 0 },
+            "width": { "type": "number", "exclusiveMinimum": 0 },
+            "height": { "type": "number", "exclusiveMinimum": 0 }
+          }
+        },
+        "nodes": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/Node" }
+        },
+        "edges": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/Edge" }
+        }
+      }
+    }
+  }
+}

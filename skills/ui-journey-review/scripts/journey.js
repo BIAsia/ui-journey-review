@@ -1,7 +1,23 @@
-// A journey is one graph: screenshots, conditions and directed edges.
+// Generated from src/viewer/runtime.js via scripts/sync-runtime.mjs — do not edit directly.
 (() => {
-  const data = window.JOURNEY;
-  const root = document.getElementById('journey');
+// A journey is one graph: screenshots, conditions and directed edges.
+function mountJourney(root, data, options = {}) {
+  if (!root) throw new Error('mountJourney requires a mount container element');
+  const standalone = options.standalone === true;
+  const syncUrl = options.syncUrl ?? standalone;
+  const persistTheme = options.persistTheme ?? standalone;
+  const manageTitle = options.documentTitle ?? standalone;
+  const rootNode = options.shadowRoot || root.getRootNode?.() || document;
+  const isShadow = typeof ShadowRoot !== 'undefined' && rootNode instanceof ShadowRoot;
+  const themeHost = options.themeHost || (standalone ? document.documentElement : isShadow ? rootNode.host : root);
+  const overlayHost = options.overlayHost || (standalone ? document.body : isShadow ? rootNode : root);
+  const getActiveElement = () => (isShadow ? rootNode.activeElement : document.activeElement);
+  const ac = new AbortController();
+  const { signal } = ac;
+  const observers = [];
+  const nodeEls = new Map();
+  root.classList.add('ujr-root');
+  if (!standalone) root.classList.add('is-embedded');
   const make = (tag, props = {}, ...children) => {
     const element = document.createElement(tag);
     for (const [key, value] of Object.entries(props)) {
@@ -55,7 +71,7 @@
   } catch {
     root.classList.remove('is-loading');
     root.replaceChildren(make('p', {class:'journey-failure'}, 'Journey unavailable'));
-    return;
+    return { destroy() { ac.abort(); } };
   }
 
   // Motion primitives: strong ease-out and critically-damped (zero-overshoot) linear() spring.
@@ -66,7 +82,7 @@
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
-  document.title = data.title;
+  if (manageTitle) document.title = data.title;
   // The pill shows only "Zoom"; the current scale stays available to assistive technology.
   const zoomValue = make('span', {class:'sr-only zoom-value', id:'zoom-value'}, '100%');
   const zoomOut = make('button', {class:'zoom-step', type:'button', 'aria-label':'Zoom out', title:'Zoom out', 'aria-describedby':'zoom-value'}, icon('minus'));
@@ -76,9 +92,11 @@
   const canvas = make('div', {class:'journey-canvas'});
   viewport.append(canvas);
   const announcement = make('span', {class:'sr-only', 'aria-live':'polite'});
-  let theme = 'light';
-  try { theme = localStorage.getItem('journey-theme') === 'dark' ? 'dark' : 'light'; } catch {}
-  document.documentElement.dataset.theme = theme;
+  let theme = options.theme === 'dark' ? 'dark' : options.theme === 'light' ? 'light' : 'light';
+  if (!options.theme && persistTheme) {
+    try { theme = localStorage.getItem('journey-theme') === 'dark' ? 'dark' : 'light'; } catch {}
+  }
+  themeHost.dataset.theme = theme;
   const themeButtons = [];
   const imageBindings = [];
   const variantFor = screen => screen.variants?.[theme] || screen;
@@ -105,9 +123,10 @@
     binding.image.src = variant.src;
   }
   function applyTheme(next) {
+    const prev = theme;
     theme = next;
-    document.documentElement.dataset.theme = theme;
-    try { localStorage.setItem('journey-theme', theme); } catch {}
+    themeHost.dataset.theme = theme;
+    if (persistTheme) { try { localStorage.setItem('journey-theme', theme); } catch {} }
     for (const {button, value} of themeButtons) button.setAttribute('aria-pressed', String(theme === value));
     for (const binding of imageBindings) updateImage(binding);
     if (detail.node) {
@@ -116,6 +135,7 @@
       fullImage.src = variant.src;
     }
     drawMinimap();
+    if (prev !== theme) options.onThemeChange?.(theme);
   }
   function setTheme(next, {animate = false} = {}) {
     applyTheme(next);
@@ -243,7 +263,7 @@
   const detailStage = make('div', {class:'detail-stage'}, imageFrame);
   const bar = make('div', {class:'detail-bar'}, previous, dialogActions, next);
   const dialog = make('dialog', {class:'image-dialog', 'aria-labelledby':'screen-dialog-title', 'aria-describedby':'detail-status'}, detailVeil, dialogTitle, dialogStatus, outline, detailStage, caption, bar);
-  document.body.append(dialog);
+  overlayHost.append(dialog);
   dialog.addEventListener('click', event => {
     // The second click of a double-click that opened the detail is not a dismissal.
     if (event.detail < 2 && [dialog, detailStage].includes(event.target)) closeDetail();
@@ -255,7 +275,9 @@
       if (dialog.open && !detailFlipActive) lastDetailRect = imageFrame.getBoundingClientRect();
     }
   };
-  new ResizeObserver(updateDetailScale).observe(imageFrame);
+  const detailResizeObs = new ResizeObserver(updateDetailScale);
+  detailResizeObs.observe(imageFrame);
+  observers.push(detailResizeObs);
   fullImage.addEventListener('load', updateDetailScale);
 
   // ---------------------------------------------------------------------------
@@ -642,7 +664,7 @@
       left:`${fromRect.left}px`, top:`${fromRect.top}px`, width:`${fromRect.width}px`, height:`${fromRect.height}px`,
       borderRadius:borderRadius || '',
     });
-    document.body.append(veil, ghost);
+    overlayHost.append(veil, ghost);
     activeGhost = [veil, ghost];
     veil.animate([{opacity:1}, {opacity:0}], {duration:200, easing:EASE_OUT, fill:'forwards'});
     let keyframes;
@@ -821,7 +843,7 @@
     make('div', {class:'palette-input-row'}, paletteInput, make('span', {class:'palette-hint', 'aria-hidden':'true'}, 'ESC')),
     paletteList);
   const paletteOverlay = make('div', {class:'palette-backdrop', role:'dialog', 'aria-modal':'true', 'aria-label':'Quick jump palette', hidden:'true'}, paletteCard);
-  document.body.append(paletteOverlay);
+  overlayHost.append(paletteOverlay);
 
   let paletteOpen = false, paletteMatches = [], paletteIndex = 0, paletteReturnFocus = null;
 
@@ -886,7 +908,7 @@
 
   function openPalette() {
     if (paletteOpen || dialog.open) return;
-    paletteReturnFocus = document.activeElement;
+    paletteReturnFocus = getActiveElement();
     paletteOpen = true;
     paletteInput.value = '';
     paletteIndex = 0;
@@ -917,7 +939,7 @@
     if (!target) return;
     if (openDetailDirect && target.kind === 'screen') { openScreen(target); return; }
     locateNode(target, {animate:true});
-    document.getElementById(`node-${target.id}`)?.focus({preventScroll:true});
+    nodeEls.get(target.id)?.focus({preventScroll:true});
   }
 
   paletteOverlay.addEventListener('click', event => { if (event.target === paletteOverlay) closePalette(); });
@@ -959,7 +981,8 @@
     }
   }
   const idleWarm = window.requestIdleCallback || (fn => setTimeout(fn, 600));
-  idleWarm(() => warmOppositeTheme());
+  const cancelIdleWarm = window.cancelIdleCallback || clearTimeout;
+  const idleWarmHandle = idleWarm(() => { if (!signal.aborted) warmOppositeTheme(); });
 
   let motion = null;
   let rafId = 0;
@@ -1286,7 +1309,7 @@
         height: Math.max(branch.bounds.y + branch.bounds.height, region.y + region.height) - Math.min(branch.bounds.y, region.y),
       } : branch.bounds;
       focusBounds(box, {animate:true});
-      document.getElementById(`node-${branch.nodes[0].id}`).focus({preventScroll:true});
+      nodeEls.get(branch.nodes[0].id)?.focus({preventScroll:true});
     } else {
       const origin = view.nodes.find(node => node.id === branch.from);
       const previous = returnViews.get(branch.id);
@@ -1296,7 +1319,7 @@
         else flyTo(previous.x, previous.y, previous.scale, {animate:true});
         returnViews.delete(branch.id);
       } else focusBounds({x:origin.x - 40, y:origin.y - 40, width:640, height:600}, {animate:true});
-      document.querySelector(`#node-${branch.from} .branch-trigger`).focus({preventScroll:true});
+      nodeEls.get(branch.from)?.querySelector('.branch-trigger')?.focus({preventScroll:true});
     }
   }
   function branchButton(branch) {
@@ -1314,12 +1337,12 @@
     if (id) url.searchParams.set('detail', id); else url.searchParams.delete('detail');
     return url;
   };
-  const triggerFor = node => document.querySelector(`#node-${node.id} .screen-button`);
+  const triggerFor = node => nodeEls.get(node.id)?.querySelector('.screen-button') || null;
   function openScreen(node, trigger = triggerFor(node)) {
     if (!dialog.open) finishDetail({animate:false});
-    if (awaitingPop) { queuedOpen = () => openScreen(node, trigger); return; }
+    if (syncUrl && awaitingPop) { queuedOpen = () => openScreen(node, trigger); return; }
     showDetail(node, trigger);
-    history.pushState({...history.state, journeyDetail:node.id, journeyPage:page}, '', detailURL(node.id));
+    if (syncUrl) history.pushState({...history.state, journeyDetail:node.id, journeyPage:page}, '', detailURL(node.id));
   }
   function closeDetail({restore = true, animate = true} = {}) {
     if (!dialog.open) return;
@@ -1347,6 +1370,7 @@
       if (trigger?.isConnected) trigger.focus({preventScroll:true});
     }
     if (animate && restore) animateDetailClose(node, fromRect, imgSrc, platform, borderRadius);
+    if (!syncUrl) return;
     if (!new URLSearchParams(location.search).has('detail')) return;
     if (history.state?.journeyDetail === node.id && history.state.journeyPage === page) {
       awaitingPop = true;
@@ -1384,7 +1408,7 @@
     const index = sequence.findIndex(entry => entry.node.id === node.id);
     prefetchDetailNeighbors(index);
     // A step button that disables itself while focused hands focus to its partner.
-    const stepped = document.activeElement;
+    const stepped = getActiveElement();
     previous.disabled = index <= 0; next.disabled = index < 0 || index === sequence.length - 1;
     if (stepped?.disabled) {
       const partner = stepped === previous ? next : previous;
@@ -1422,6 +1446,7 @@
         ], {duration:160, easing:EASE_OUT});
       }
     }
+    if (detail.node) options.onSelectScreen?.(detail.node);
   }
   // Prev, Next and the rotary wheel move within the one detail history entry.
   function switchDetail(node, {fromWheel = false} = {}) {
@@ -1434,8 +1459,10 @@
     const target = resolveNode(node.id);
     detail.trigger = triggerFor({id:detail.origin});
     showDetail(target, detail.trigger, {fromWheel, direction});
-    const state = history.state?.journeyPage === page ? {...history.state, journeyDetail:target.id} : history.state;
-    history.replaceState(state, '', detailURL(target.id));
+    if (syncUrl) {
+      const state = history.state?.journeyPage === page ? {...history.state, journeyDetail:target.id} : history.state;
+      history.replaceState(state, '', detailURL(target.id));
+    }
   }
 
   // ---------------------------------------------------------------------------
@@ -1457,6 +1484,7 @@
   }
   function render() {
     imageBindings.length = 0;
+    nodeEls.clear();
     canvas.replaceChildren();
     canvas.style.width = `${view.width}px`; canvas.style.height = `${view.height}px`;
     const newNodeIDs = freshlyExpandedBranch ? new Set(freshlyExpandedBranch.nodes.map(n => n.id)) : null;
@@ -1522,6 +1550,7 @@
       const outgoing = view.edges.filter(edge => edge.from === node.id);
       if (outgoing.length) wrapper.append(make('p', {class:'sr-only'}, outgoing.map(edge => `${edge.label || 'Continue'} → ${view.nodes.find(target => target.id === edge.to).title}`).join('; ')));
       canvas.append(wrapper);
+      nodeEls.set(node.id, wrapper);
       // Staggered spring reveal for newly expanded branch cards.
       if (newNodeIDs?.has(node.id) && !reducedMotion.matches) {
         wrapper.animate([
@@ -1536,7 +1565,7 @@
     for (const branch of (data.branches || []).filter(b => expanded.has(b.id))) {
       let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
       for (const node of branch.nodes) {
-        const el = document.getElementById(`node-${node.id}`);
+        const el = nodeEls.get(node.id);
         const w = el?.offsetWidth || node.width || 160;
         const h = el?.offsetHeight || 200;
         minX = Math.min(minX, node.x);
@@ -1599,7 +1628,8 @@
   }
   function locateNode(node, {animate = false} = {}) {
     if (!node) { fitting = false; flyTo(0, 0, 1, {animate}); return; }
-    const element = document.getElementById(`node-${node.id}`);
+    const element = nodeEls.get(node.id);
+    if (!element) return;
     focusBounds({x:node.x, y:node.y, width:element.offsetWidth, height:element.offsetHeight}, {animate});
   }
   let locatedID;
@@ -1635,12 +1665,14 @@
     returnFocusAfterPointer(event);
   });
   fit.addEventListener('click', event => { fitCanvas({animate:true}); returnFocusAfterPointer(event); });
-  new ResizeObserver(() => {
+  const vpResizeObs = new ResizeObserver(() => {
     syncViewportMetrics();
     if (fitting) fitCanvas({animate:false});
     else if (!motion && pointers.size === 0) commitCamera(true);
-  }).observe(viewport);
-  window.addEventListener('resize', syncViewportMetrics, {passive:true});
+  });
+  vpResizeObs.observe(viewport);
+  observers.push(vpResizeObs);
+  window.addEventListener('resize', syncViewportMetrics, {passive:true, signal});
 
   // ---------------------------------------------------------------------------
   // High-Frequency Unified Pointer Pipeline (Mouse, Pen, Multi-Touch)
@@ -1847,16 +1879,16 @@
       if (!motion) commitCamera(true);
     }
   };
-  window.addEventListener('pointerup', endPointer, true);
-  window.addEventListener('pointercancel', endPointer, true);
+  window.addEventListener('pointerup', endPointer, {capture:true, signal});
+  window.addEventListener('pointercancel', endPointer, {capture:true, signal});
   viewport.addEventListener('lostpointercapture', endPointer);
   window.addEventListener('blur', () => {
     spaceHeld = false;
     viewport.classList.remove('is-space-pan');
     cancelGesture();
     gesture = null;
-  });
-  window.addEventListener('pagehide', cancelGesture);
+  }, {signal});
+  window.addEventListener('pagehide', cancelGesture, {signal});
 
   viewport.addEventListener('click', event => {
     if (!suppressPanClick || event.detail === 0) return;
@@ -1925,7 +1957,11 @@
   const isEditableTarget = target => Boolean(target?.closest?.('input, textarea, select, [contenteditable]'));
   const isActivatableControl = target => Boolean(target?.closest?.('button, a, summary, input, textarea, select'));
 
+  const isScopeActive = () => standalone || dialog.open || paletteOpen || root.contains(getActiveElement()) || (isShadow && document.activeElement === rootNode.host);
+
   window.addEventListener('keydown', event => {
+    if (!isScopeActive()) return;
+    const target = event.composedPath?.()[0] || event.target;
     const mod = event.ctrlKey || event.metaKey;
     // Cmd/Ctrl+K toggles the spatial quick-jump command palette anywhere outside detail.
     if (mod && event.key.toLowerCase() === 'k' && !dialog.open) {
@@ -1933,15 +1969,15 @@
       if (paletteOpen) closePalette(); else openPalette();
       return;
     }
-    if (paletteOpen || isEditableTarget(event.target)) return;
+    if (paletteOpen || isEditableTarget(target)) return;
     // '/' opens quick-jump palette when canvas is focused.
-    if (event.key === '/' && !mod && !event.altKey && !dialog.open && !isActivatableControl(event.target)) {
+    if (event.key === '/' && !mod && !event.altKey && !dialog.open && !isActivatableControl(target)) {
       event.preventDefault();
       openPalette();
       return;
     }
     // 'M' toggles the spatial minimap.
-    if (event.key.toLowerCase() === 'm' && !mod && !event.altKey && !dialog.open && !isActivatableControl(event.target)) {
+    if (event.key.toLowerCase() === 'm' && !mod && !event.altKey && !dialog.open && !isActivatableControl(target)) {
       event.preventDefault();
       minimapUserHidden = !minimapUserHidden;
       drawMinimap();
@@ -1961,7 +1997,7 @@
       return;
     }
     if (event.code === 'Space' && !mod && !event.altKey) {
-      if (isActivatableControl(event.target)) return;
+      if (isActivatableControl(target)) return;
       event.preventDefault();
       if (!spaceHeld) {
         spaceHeld = true;
@@ -1970,7 +2006,7 @@
       return;
     }
     if (event.key === '+' || event.key === '=') {
-      if (mod || !isActivatableControl(event.target)) {
+      if (mod || !isActivatableControl(target)) {
         event.preventDefault();
         syncViewportMetrics();
         zoomAroundSpring(targetScaleForStep(1), vpWidth / 2, vpHeight / 2);
@@ -1978,7 +2014,7 @@
       return;
     }
     if (event.key === '-' || event.key === '_') {
-      if (mod || !isActivatableControl(event.target)) {
+      if (mod || !isActivatableControl(target)) {
         event.preventDefault();
         syncViewportMetrics();
         zoomAroundSpring(targetScaleForStep(-1), vpWidth / 2, vpHeight / 2);
@@ -1986,13 +2022,13 @@
       return;
     }
     if (event.key === '0' || (event.key === '!' && event.shiftKey)) {
-      if (mod || !isActivatableControl(event.target)) {
+      if (mod || !isActivatableControl(target)) {
         event.preventDefault();
         fitCanvas({animate:true});
       }
       return;
     }
-    if (event.key === '1' && !mod && !event.altKey && !isActivatableControl(event.target)) {
+    if (event.key === '1' && !mod && !event.altKey && !isActivatableControl(target)) {
       event.preventDefault();
       syncViewportMetrics();
       fitting = false;
@@ -2002,21 +2038,21 @@
       return;
     }
     if (mod || event.altKey) return;
-    if (event.target !== viewport && event.target !== document.body && !viewport.contains(event.target)) return;
-    if (isActivatableControl(event.target)) return;
+    if (target !== viewport && target !== document.body && !viewport.contains(target) && (!isShadow || target !== rootNode.host)) return;
+    if (isActivatableControl(target)) return;
     const stepSize = event.shiftKey ? 320 : 120;
     if (event.key === 'ArrowLeft') { event.preventDefault(); springPanBy(stepSize, 0); }
     else if (event.key === 'ArrowRight') { event.preventDefault(); springPanBy(-stepSize, 0); }
     else if (event.key === 'ArrowUp') { event.preventDefault(); springPanBy(0, stepSize); }
     else if (event.key === 'ArrowDown') { event.preventDefault(); springPanBy(0, -stepSize); }
-  });
+  }, {signal});
 
   window.addEventListener('keyup', event => {
     if (event.code === 'Space' && spaceHeld) {
       spaceHeld = false;
       viewport.classList.remove('is-space-pan');
     }
-  });
+  }, {signal});
 
   // ---------------------------------------------------------------------------
   // Detail Dialog Zoom + Drag-to-Pan
@@ -2162,6 +2198,9 @@
 
   let gesture = null;
   window.addEventListener('wheel', event => {
+    const target = event.composedPath?.()[0] || event.target;
+    const insideViewer = dialog.open ? dialog.contains(target) : (viewport.contains(target) || root.contains(target));
+    if (!standalone && !insideViewer) return;
     if (event.ctrlKey || event.metaKey) {
       event.preventDefault();
       if (gesture) return;
@@ -2173,7 +2212,7 @@
     }
     // While detail is open, scrolling over the left outline (or empty backdrop when not zoomed) spins the focus wheel.
     if (dialog.open) {
-      const overWheel = outline.contains(event.target) || (detailZoom <= 1 && !imageFrame.contains(event.target));
+      const overWheel = outline.contains(target) || (detailZoom <= 1 && !imageFrame.contains(target));
       if (!overWheel) return;
       event.preventDefault();
       const [, dy] = normalizeWheelDelta(event);
@@ -2181,7 +2220,7 @@
       return;
     }
     // Two-finger trackpad scroll / mouse wheel over the canvas pans infinitely.
-    if (!viewport.contains(event.target)) return;
+    if (!viewport.contains(target)) return;
     event.preventDefault();
     syncViewportMetrics();
     stopMotion();
@@ -2197,16 +2236,52 @@
     cam.y = clamp(cam.y, b.minY - vpHeight * 0.35, b.maxY + vpHeight * 0.35);
     commitCamera(false);
     scheduleWheelSettle();
-  }, {passive:false});
+  }, {passive:false, signal});
 
   // Safari reports trackpad pinch as gesture events rather than Ctrl + wheel.
   for (const type of ['gesturestart', 'gesturechange', 'gestureend']) window.addEventListener(type, event => {
+    const target = event.composedPath?.()[0] || event.target;
+    if (!standalone && !(dialog.open ? dialog.contains(target) : root.contains(target))) return;
     event.preventDefault();
     if (type === 'gestureend') gesture = null;
     else if (type === 'gesturestart') gesture = {open:dialog.open, scale:1};
     else if (gesture?.open === dialog.open) { zoomTarget(event.scale / gesture.scale, event.clientX, event.clientY); gesture.scale = event.scale; }
-  }, {passive:false});
+  }, {passive:false, signal});
 
-  window.addEventListener('popstate', () => { applyLocation(); settleHistory(); });
-  rebuildView(); render(); setTheme(theme); applyLocation(true); trackInitialLoad();
+  if (syncUrl) window.addEventListener('popstate', () => { applyLocation(); settleHistory(); }, {signal});
+  rebuildView(); render(); setTheme(theme);
+  if (syncUrl) applyLocation(true);
+  trackInitialLoad();
+
+  function destroy() {
+    ac.abort();
+    stopMotion();
+    stopWheelMotion();
+    clearFlipGhost();
+    clearTimeout(settleTimer);
+    cancelIdleWarm(idleWarmHandle);
+    if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+    for (const obs of observers) obs.disconnect();
+    observers.length = 0;
+    if (dialog.open) dialog.close();
+    dialog.remove();
+    paletteOverlay.remove();
+    root.replaceChildren();
+    root.classList.remove('ujr-root', 'is-embedded', 'is-loading');
+  }
+
+  return {
+    destroy,
+    setTheme: (next, opts) => setTheme(next, opts),
+    getTheme: () => theme,
+    fit: opts => fitCanvas(opts),
+    focusNode: (id, opts) => { const n = resolveNode(id); if (n) locateNode(n, opts); },
+    openDetail: (id, opts) => { const n = resolveNode(id); if (n?.kind === 'screen') showDetail(n, triggerFor(n), opts); },
+    closeDetail: opts => closeDetail(opts),
+    expandBranch: id => { const b = (data.branches || []).find(item => item.id === id); if (b) toggleBranch(b, true); },
+    collapseBranch: id => { const b = (data.branches || []).find(item => item.id === id); if (b) toggleBranch(b, false); },
+  };
+}
+
+  mountJourney(document.getElementById('journey'), window.JOURNEY, { standalone: true });
 })();
