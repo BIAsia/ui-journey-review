@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFile, spawn } from 'node:child_process';
-import { mkdtemp, readFile, rm, stat } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, stat, symlink } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, test } from 'node:test';
@@ -21,6 +21,17 @@ describe('CLI & package subpath exports', () => {
 
     const version = await execFileAsync(process.execPath, [CLI, '--version']);
     assert.equal(version.stdout.trim(), pkg.version);
+
+    // Must also execute when invoked through a node_modules/.bin symlink (npx / global install)
+    const linkDir = await mkdtemp(path.join(os.tmpdir(), 'ujr-bin-link-'));
+    try {
+      const binLink = path.join(linkDir, 'ui-journey-review');
+      await symlink(CLI, binLink);
+      const viaLink = await execFileAsync(process.execPath, [binLink, '--version']);
+      assert.equal(viaLink.stdout.trim(), pkg.version);
+    } finally {
+      await rm(linkDir, { recursive: true, force: true });
+    }
 
     const validated = await execFileAsync(process.execPath, [CLI, 'validate', WALKTHROUGH]);
     assert.match(validated.stdout, /Valid viewer-walkthrough: 4 verified captures/);
