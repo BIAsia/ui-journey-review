@@ -1,6 +1,6 @@
 {
   "name": "ui-journey-review",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Review AI-built user flows as an interactive pan-and-zoom canvas — zero-dependency CLI, Node/TS API, Web Component, and Agent Skill.",
   "type": "module",
   "license": "MIT",
