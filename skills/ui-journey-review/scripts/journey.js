@@ -211,7 +211,7 @@
   // the enlarged screenshot (morphed via Shared-Element Spring FLIP), and
   // Prev / branch actions / Next below it.
   const dialogTitle = make('h2', {id:'screen-dialog-title', class:'sr-only'});
-  const dialogStatus = make('p', {class:'dialog-status', id:'detail-status'});
+  const dialogStatus = make('p', {class:'sr-only', id:'detail-status'});
   const detailVeil = make('div', {class:'detail-veil', 'aria-hidden':'true'});
   // Narrow windows hide the outline; this caption repeats the open screen's title and state there.
   const caption = make('p', {class:'detail-caption', 'aria-hidden':'true'});
@@ -242,7 +242,7 @@
   const previous = step('Prev', 'arrowLeft', -1), next = step('Next', 'arrowRight', 1);
   const detailStage = make('div', {class:'detail-stage'}, imageFrame);
   const bar = make('div', {class:'detail-bar'}, previous, dialogActions, next);
-  const dialog = make('dialog', {class:'image-dialog', 'aria-labelledby':'screen-dialog-title', 'aria-describedby':'detail-status'}, detailVeil, dialogTitle, outline, detailStage, caption, bar);
+  const dialog = make('dialog', {class:'image-dialog', 'aria-labelledby':'screen-dialog-title', 'aria-describedby':'detail-status'}, detailVeil, dialogTitle, dialogStatus, outline, detailStage, caption, bar);
   document.body.append(dialog);
   dialog.addEventListener('click', event => {
     // The second click of a double-click that opened the detail is not a dismissal.
@@ -1380,7 +1380,6 @@
     for (const [id, entry] of outlineItems) {
       if (id === node.id) entry.firstChild.setAttribute('aria-current', 'step'); else entry.firstChild.removeAttribute('aria-current');
     }
-    outlineItems.get(node.id)?.append(dialogStatus);
     caption.replaceChildren(...[make('strong', {}, node.title), dialogStatus.textContent ? make('span', {}, dialogStatus.textContent) : null].filter(Boolean));
     const index = sequence.findIndex(entry => entry.node.id === node.id);
     prefetchDetailNeighbors(index);

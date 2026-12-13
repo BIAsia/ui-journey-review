@@ -692,16 +692,23 @@ describe('journey viewer interactions', {skip}, () => {
     })()`);
     assert.equal(btnGeom.stepRadius, btnGeom.chipRadius, 'ghost button radius matches chip radius');
     assert.equal(Math.round(btnGeom.stepHeight), 36, 'detail step keeps 36px row height');
-    // Left outline scrolls smoothly without 3D distortion, with normal pointer cursors and symmetric active spacing.
+    // Left outline stays title-only (no inline description) with a subtle 10% active indicator, and detail clips cleanly at 1x.
     const wheelState = await page.evaluate(`(() => {
       const entries = [...document.querySelectorAll('.outline-entry')];
+      const activeBefore = getComputedStyle(document.querySelector('.outline-item[aria-current]'), '::before');
       return {
         cursor: getComputedStyle(document.querySelector('.detail-outline')).cursor,
         transforms: entries.map(el => el.style.transform),
         opacities: entries.map(el => Number(el.style.opacity)),
+        outlineHasStatus: !!document.querySelector('.detail-outline #detail-status'),
+        indicatorOpacity: Number(activeBefore.opacity),
+        frameOverflow: getComputedStyle(document.querySelector('.dialog-image')).overflow,
       };
     })()`);
     assert.equal(wheelState.cursor, 'default', 'outline avoids ns-resize cursor');
+    assert.equal(wheelState.outlineHasStatus, false, 'left outline hides screen description');
+    assert.ok(Math.abs(wheelState.indicatorOpacity - 0.1) < 0.01, `active indicator uses 10% opacity (got ${wheelState.indicatorOpacity})`);
+    assert.equal(wheelState.frameOverflow, 'hidden', 'detail frame clips corners cleanly at 1x');
     assert.doesNotMatch(wheelState.transforms[0], /rotateX|scale/, 'no 3D warp on active item');
     assert.doesNotMatch(wheelState.transforms[1], /rotateX|scale/, 'no 3D warp on neighbour item');
     assert.equal(wheelState.opacities[0], 1);
