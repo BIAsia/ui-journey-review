@@ -1,11 +1,15 @@
 """Build a portable UI review canvas from JSON and verified local captures (Python 3.10+)."""
 import argparse
+from functools import partial
 import hashlib
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 import math
 from pathlib import Path
 import re
 import shutil
+import signal
+import tempfile
 import xml.etree.ElementTree as ET
 from xml.dom import minidom
 
@@ -272,12 +276,56 @@ def build(source, output):
     print(f"Built {data['id']}: {len(files)} verified captures → {output / 'index.html'}")
 
 
+def serve_export(directory: Path, host: str = '127.0.0.1', port: int = 43192):
+    """Serve a built static export over local HTTP until interrupted."""
+    handler = partial(SimpleHTTPRequestHandler, directory=str(directory))
+    server = ThreadingHTTPServer((host, port), handler)
+    actual_host, actual_port = server.server_address[:2]
+    print(f'Previewing at http://{actual_host}:{actual_port}', flush=True)
+    print('Press Ctrl+C to stop.', flush=True)
+    prev_term = signal.getsignal(signal.SIGTERM)
+    def _handle_term(_signum, _frame):
+        raise KeyboardInterrupt()
+    signal.signal(signal.SIGTERM, _handle_term)
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        signal.signal(signal.SIGTERM, prev_term)
+        server.server_close()
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('journey', type=Path, help='Journey JSON; asset paths are relative to this file')
-    parser.add_argument('--output', required=True, type=Path, help='Dedicated generated review directory')
+    parser.add_argument('-o', '--output', type=Path, help='Dedicated generated review directory (required unless --validate or --serve is set)')
+    parser.add_argument('--validate', action='store_true', help='Validate journey structure, assets, provenance, and SHA-256 without exporting')
+    parser.add_argument('--serve', action='store_true', help='Build and serve locally over HTTP (uses a temporary folder unless --output is also provided)')
+    parser.add_argument('-p', '--port', type=int, default=43192, help='Port for --serve (default: 43192)')
+    parser.add_argument('-H', '--host', default='127.0.0.1', help='Bind address for --serve (default: 127.0.0.1)')
     args = parser.parse_args()
     try:
-        build(args.journey, args.output)
+        if args.validate:
+            source = args.journey.resolve()
+            data = json.loads(source.read_text(encoding='utf-8'))
+            files = validate(data, source.parent)
+            branch_count = len(data.get('branches', []))
+            print(f"Valid {data['id']}: {len(files)} verified captures, {len(data['graph']['nodes'])} main nodes, {branch_count} branches")
+        elif args.serve:
+            if not (0 <= args.port <= 65535):
+                raise ValueError(f'Invalid port: {args.port}')
+            if args.output:
+                build(args.journey, args.output)
+                serve_export(args.output.resolve(), host=args.host, port=args.port)
+            else:
+                with tempfile.TemporaryDirectory(prefix='ui-journey-review-') as tmp:
+                    out_dir = Path(tmp)
+                    build(args.journey, out_dir)
+                    serve_export(out_dir, host=args.host, port=args.port)
+        else:
+            if not args.output:
+                parser.error('--output is required unless --validate or --serve is passed')
+            build(args.journey, args.output)
     except (ValueError, KeyError, TypeError, OSError) as error:
         parser.exit(1, f'Cannot build journey: {error}\n')

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, test } from 'node:test';
@@ -100,6 +100,40 @@ describe('Node builder & validator parity', () => {
     webp[24] = wMinus1 & 0xff; webp[25] = (wMinus1 >> 8) & 0xff; webp[26] = (wMinus1 >> 16) & 0xff;
     webp[27] = hMinus1 & 0xff; webp[28] = (hMinus1 >> 8) & 0xff; webp[29] = (hMinus1 >> 16) & 0xff;
     assert.deepEqual(readImageDimensions(webp), { width: 640, height: 480, format: 'webp' });
+  });
+
+  test('rejects symlinks that escape baseDir', async () => {
+    const tmp = await mkdtemp(path.join(os.tmpdir(), 'ujr-symlink-'));
+    try {
+      const outside = path.join(tmp, 'outside');
+      const proj = path.join(tmp, 'proj');
+      await mkdir(outside, { recursive: true });
+      await mkdir(path.join(proj, 'assets'), { recursive: true });
+      const secret = path.join(outside, 'secret.png');
+      await copyFile(path.join(path.dirname(WALKTHROUGH), 'assets/outline-light.png'), secret);
+      await symlink(secret, path.join(proj, 'assets/evil.png'));
+      const info = await inspectImage(secret);
+      const variant = theme => ({
+        src: 'assets/evil.png',
+        width: info.width,
+        height: info.height,
+        sha256: info.sha256,
+        provenance: {
+          sourceRevision: 'r1', device: 'd', runtime: 'r', locale: 'en',
+          captureDate: '2026-12-13', fixture: true, theme,
+        },
+      });
+      const data = {
+        schemaVersion: 2,
+        id: 'symlink-test',
+        title: 'Symlink Test',
+        screens: { s1: { title: 'S1', variants: { light: variant('light'), dark: variant('dark') } } },
+        graph: { width: 400, height: 400, nodes: [{ id: 'n1', kind: 'screen', screen: 's1', title: 'N1', x: 10, y: 10 }], edges: [] },
+      };
+      await assert.rejects(() => validateJourney(data, { baseDir: proj }), /missing or external capture/);
+    } finally {
+      await rm(tmp, { recursive: true, force: true });
+    }
   });
 
   test('escapes XSS characters in journey title cleanly', async () => {

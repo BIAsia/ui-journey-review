@@ -168,7 +168,7 @@ Y_EL = 148
 # Opening framing anchor — concise agent-facing usage guide
 node(id='start', kind='text', x=28, y=MID - 68, width=264,
      title='For Coding Agents',
-     state='1. npm i ui-journey-review\n2. npx ui-journey-review install-skill\n3. Capture real Light/Dark states → assets/\n4. Run layoutJourney() + buildJourney()')
+     state='1. npx skills add BIAsia/ui-journey-review\n2. Capture real Light/Dark states → assets/\n3. Run layout.py + build.py (zero deps)\n4. Inspect in browser & deliver REVIEW.md')
 
 # =============================================================================
 # PART 1: Native iOS · New User Journey (21 unique states, 42 captures)
@@ -295,7 +295,7 @@ hline('el-local-agent-dm', 'el-device-picker', 7440, 7590, MID, 'Run on')
 # Closing anchor
 node(id='exported', kind='text', x=8180, y=MID - 52, width=230,
      title='One static folder', state='88 real captures · Zero backend · Share anywhere')
-hline('el-device-picker', 'exported', 8030, 8180, MID, 'ui-journey-review build')
+hline('el-device-picker', 'exported', 8030, 8180, MID, 'build.py')
 
 # Electron Branches (3 non-overlapping spatial frames below the Electron spine)
 # Branch 5: x = 3424 .. 4426 (w = 1002, 128px clear of Branch 4)
@@ -357,7 +357,7 @@ data = {
     'id': 'ui-journey-review',
     'title': 'UI Journey Review',
     'subtitle': 'Review UI user flows on an interactive pan-and-zoom canvas.',
-    'install': 'npm i ui-journey-review',
+    'install': 'npx skills add BIAsia/ui-journey-review',
     'repo': 'https://github.com/BIAsia/ui-journey-review',
     'platform': 'desktop-web',
     'screens': screens,

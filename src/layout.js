@@ -94,9 +94,13 @@ async function hydrateScreens(rawScreens, { baseDir, defaultProvenance }) {
 export async function layoutJourney(spec, options = {}) {
   const spineGap = options.spineGap ?? SPINE_GAP;
   const defaultPlatform = spec.platform ?? 'desktop-web';
+  const defaultProvenance =
+    spec.defaultProvenance || options.defaultProvenance
+      ? { ...(spec.defaultProvenance || {}), ...(options.defaultProvenance || {}) }
+      : undefined;
   const screens = await hydrateScreens(spec.screens, {
     baseDir: options.baseDir,
-    defaultProvenance: options.defaultProvenance,
+    defaultProvenance,
   });
 
   const spineSpec = spec.nodes || spec.graph?.nodes || [];

@@ -3,7 +3,7 @@
   "id": "ui-journey-review",
   "title": "UI Journey Review",
   "subtitle": "Review UI user flows on an interactive pan-and-zoom canvas.",
-  "install": "npm i ui-journey-review",
+  "install": "npx skills add BIAsia/ui-journey-review",
   "repo": "https://github.com/BIAsia/ui-journey-review",
   "platform": "desktop-web",
   "screens": {
@@ -1691,7 +1691,7 @@
         "y": 290,
         "width": 264,
         "title": "For Coding Agents",
-        "state": "1. npm i ui-journey-review\n2. npx ui-journey-review install-skill\n3. Capture real Light/Dark states → assets/\n4. Run layoutJourney() + buildJourney()"
+        "state": "1. npx skills add BIAsia/ui-journey-review\n2. Capture real Light/Dark states → assets/\n3. Run layout.py + build.py (zero deps)\n4. Inspect in browser & deliver REVIEW.md"
       },
       {
         "id": "ios-login",
@@ -2150,7 +2150,7 @@
             358
           ]
         ],
-        "label": "ui-journey-review build",
+        "label": "build.py",
         "labelAt": [
           8105,
           336

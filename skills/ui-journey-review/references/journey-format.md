@@ -10,7 +10,7 @@ Nodes have a unique CSS-safe `id` (start with a letter; then letters, digits, `_
 
 Edges have `from`, `to`, and at least two `[x, y]` route points. Optional `label` requires `labelAt: [x, y]`. `tone` is `neutral` by default or `error` for an explicit failure/refusal. Coordinates are authored in canvas units; connectors do not automatically route around nodes.
 
-The runnable [flow outline](../assets/examples/flow-outline/journey.json) intentionally has `screens: {}`. It demonstrates graph structure only and does not claim product verification.
+The runnable flow outline (`assets/examples/flow-outline/journey.json` in the full skill install) intentionally has `screens: {}`. It demonstrates graph structure only and does not claim product verification. (If installed via the lightweight npm package without bundled examples, run `npx ui-journey-review init` to scaffold a starter outline.)
 
 ## Screens and provenance
 
@@ -31,7 +31,7 @@ Each screen uses a `title` and exactly two `variants`: `light` and `dark`. Optio
 
 External URLs, absolute image paths, traversal, missing assets, and checksum mismatches are rejected. The builder does not inspect pixels, verify image dimensions, authenticate provenance, or judge whether a screenshot actually depicts the declared state. Check these before export. Do not put private absolute paths or account identifiers into public provenance.
 
-See the bundled [viewer walkthrough](../assets/examples/viewer-walkthrough/journey.json) for a complete screen-based example using real browser captures of this viewer itself.
+See `assets/examples/viewer-walkthrough/journey.json` in the full skill install (or in the repository) for a complete screen-based example using real browser captures of this viewer itself.
 
 ## Optional branches
 
@@ -40,6 +40,15 @@ Each `branches[]` entry has a unique `id`, `from` referencing a main-graph **scr
 Branch nodes use global canvas coordinates. Branch edges can reference their own nodes or main nodes, but cannot depend on another collapsed branch. Main edges cannot refer to hidden branch nodes. An optional `hotspot: [x, y, width, height]` uses percentages within the source screenshot, stays within 0–100, and corresponds to a real action region; omit it when no such region exists.
 
 `nodeAliases` optionally maps old links or short names to actual node IDs. `?node=ID` locates a node, fitting it to the available window, and expands its containing branch when needed. `?detail=ID` opens that screenshot enlarged.
+
+## Concise layout spec (`scripts/layout.py`)
+
+Instead of hand-computing PNG/JPEG/WebP dimensions, SHA-256 hashes, pixel coordinates, and branch bounds, you can author a concise spec JSON and run `python3 "$SKILL_DIR/scripts/layout.py" spec.json --output journey.json --build site`:
+
+- Put shared capture metadata under top-level `defaultProvenance` (everything except `theme`, which is filled automatically for `light` and `dark`); `layout.py` merges it into every variant and strips `defaultProvenance` from the emitted v2 `journey.json`.
+- Under `screens.<key>.variants.{light,dark}`, provide only `src` (and optional per-variant `provenance` overrides); `width`, `height`, and `sha256` are computed automatically from disk.
+- Put main-spine nodes in top-level `nodes` without `x`/`y`, optionally using `nextLabel` on a node to label the auto-routed edge to the next spine node (or supply `edges` without `points`).
+- Put branches in `branches[]` without `bounds`, node `x`/`y`, or edge `points`; `layout.py` places sibling branches below the spine with guaranteed zero horizontal overlap.
 
 ## Viewer state
 

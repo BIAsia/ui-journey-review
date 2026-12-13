@@ -33,23 +33,33 @@ The bundled renderer requires a real light/dark pair for every screen. When a th
 
 ## Build the canvas
 
-Use the `ui-journey-review` package rather than rewriting a viewer per journey. It needs Node.js 22+ and a modern browser, with zero third-party runtime packages. Treat journey data as trusted local input, not as a public upload service.
+Use the bundled self-contained renderer rather than rewriting a viewer per journey. It needs only **Python 3.10+** and a modern browser, with zero third-party packages, and works inside any repository (iOS, macOS, Electron, Web, etc.) without touching `package.json`. Treat journey data as trusted local input, not as a public upload service.
 
-Read [references/journey-format.md](references/journey-format.md) when authoring JSON (or attach `"$schema": "https://unpkg.com/ui-journey-review/src/schema.json"`). Keep business conditions, captions, and routes in journey JSON; the bundled viewer owns presentation.
+Read [references/journey-format.md](references/journey-format.md) when authoring JSON. `scripts/build.py:validate` is the executable contract. Keep business conditions, captions, and routes in journey JSON; `journey.js` and `journey.css` own presentation.
 
-Place the journey, `assets/`, and static export in a task-owned review folder:
+Resolve `SKILL_DIR` to this skill's installed directory, and place the journey, `assets/`, and static export in a task-owned review folder:
+
+- **Multi-screen flows (recommended):** write a concise spec JSON (omitting image `width`, `height`, `sha256`, node `x`/`y`, branch `bounds`, and straight edge `points`, using `defaultProvenance` + `nextLabel`), then let `layout.py` auto-hydrate PNG/JPEG/WebP dimensions, SHA-256 checksums, spine positions, and non-overlapping branch bounds:
 
 ```sh
-npx ui-journey-review validate /path/to/review/journey.json
-npx ui-journey-review build /path/to/review/journey.json --output /path/to/review/site
-npx ui-journey-review preview /path/to/review/journey.json --port 43192
+python3 "$SKILL_DIR/scripts/layout.py" /path/to/review/spec.json \
+  --output /path/to/review/journey.json \
+  --build /path/to/review/site
 ```
 
-For multi-screen flows or Playwright/simulator capture scripts, prefer the programmatic API (`defineJourney`, `layoutJourney`, `buildJourney` from `ui-journey-review`) so PNG/JPEG/WebP dimensions, SHA-256 checksums, spine positions, and non-overlapping branch bounds are computed automatically.
+- **Hand-authored `journey.json` / validate / preview:**
 
-If Node.js is unavailable and this skill was installed standalone with `scripts/build.py`, fall back to `python3 "$SKILL_DIR/scripts/build.py" /path/to/review/journey.json --output /path/to/review/site`.
+```sh
+python3 "$SKILL_DIR/scripts/build.py" /path/to/review/journey.json --validate
+python3 "$SKILL_DIR/scripts/build.py" /path/to/review/journey.json --output /path/to/review/site
+python3 "$SKILL_DIR/scripts/build.py" /path/to/review/journey.json --serve --port 43192
+```
 
-Use an available local port and preserve existing servers. Export into a dedicated directory outside the package source: the builder overwrites its generated entry, runtime, manifest, and referenced assets. It does not remove stale files. Use a fresh export for public sharing and inspect everything in it.
+(`python3 -m http.server 43192 --bind 127.0.0.1 --directory /path/to/review/site` also works directly on any exported folder, and `layout.py --inspect assets/*.png` prints dimensions and SHA-256 checksums for custom scripts.)
+
+In JS/TS repositories that already install the optional `ui-journey-review` npm package (for Playwright/CI scripts or the `<ui-journey-review>` Web Component), you may equivalently use `npx ui-journey-review validate|build|preview` or `defineJourney`, `layoutJourney`, and `buildJourney` from `ui-journey-review`.
+
+Use an available local port and preserve existing servers. Export into a dedicated directory outside `scripts/`: the builder overwrites its generated entry, runtime, manifest, and referenced assets. It does not remove stale files. Use a fresh export for public sharing and inspect everything in it.
 
 Keep viewer titles, actions, conditions, and accessibility labels concise and in the requested language; English is the public-package default. Capture the product in its actual requested locale. Explain provenance and limitations in the index, not on every canvas node.
 

@@ -1,49 +1,79 @@
 # ui-journey-review
 
-**Review UI user flows on an interactive pan-and-zoom canvas.**
+**Ask your coding agent to show what it built as an interactive user flow.**
 
-Connect screenshots, actions, decisions, errors, and collapsible branches into a single portable review canvas—with a zero-dependency Node CLI, typed programmatic API, Shadow DOM Web Component (`<ui-journey-review>`), JSON Schema, and self-hosted Mona Sans (SIL OFL-1.1).
+Connect real screenshots, actions, decisions, errors, and collapsible branches onto a single portable pan-and-zoom review canvas—with self-hosted Mona Sans (SIL OFL-1.1), zero external dependencies, and zero remote network requests.
 
-## Install
+## Install as an Agent Skill (Recommended)
 
-Requires **Node.js 22+**. Zero runtime dependencies.
+One command installs the self-contained `ui-journey-review` skill (`SKILL.md`, `references/`, `scripts/`, `assets/examples/`, and `agents/`). It needs only **Python 3.10+** and a modern browser, works offline across any repository (iOS, macOS, Electron, Web, Python, Go, etc.), and never touches your project's `package.json`:
+
+```sh
+npx skills add BIAsia/ui-journey-review --skill ui-journey-review
+```
+
+Or clone this repository and copy `skills/ui-journey-review` into your agent's skill directory (keeping `scripts/`, `references/`, `assets/`, and `agents/` together).
+
+### Use with your coding agent
+
+```text
+Use $ui-journey-review to show the feature you just built as a user flow.
+Include the entry point, real screenshots, branches, errors, and retries.
+Keep the review read-only and identify anything you could not verify.
+```
+
+### Self-contained Skill CLI (Python 3.10+, zero deps)
+
+```sh
+# Auto-hydrate PNG/JPEG/WebP dimensions, SHA-256 checksums, spine positions,
+# and non-overlapping branch bounds from a concise spec, and build the site:
+python3 "$SKILL_DIR/scripts/layout.py" my-review/spec.json \
+  --output my-review/journey.json \
+  --build my-review/site
+
+# Validate graph, local assets, Light/Dark pairs, provenance, and SHA-256 checksums:
+python3 "$SKILL_DIR/scripts/build.py" my-review/journey.json --validate
+
+# Build a portable static site (zero backend, zero external requests):
+python3 "$SKILL_DIR/scripts/build.py" my-review/journey.json --output my-review/site
+
+# Build and preview locally over HTTP in one step:
+python3 "$SKILL_DIR/scripts/build.py" my-review/journey.json --serve --port 43192
+
+# Inspect image dimensions & SHA-256 checksums directly:
+python3 "$SKILL_DIR/scripts/layout.py" --inspect my-review/assets/*.png
+```
+
+Try the bundled walkthrough from the repository root:
+
+```sh
+python3 skills/ui-journey-review/scripts/build.py \
+  skills/ui-journey-review/assets/examples/viewer-walkthrough/journey.json \
+  --serve
+```
+
+---
+
+## Optional: npm Package (JS/TS Pipelines & Embeddable Web Component)
+
+If you want to generate reviews from **Playwright / TypeScript CI scripts** or embed the canvas directly inside a web app (React 19, Vue, Svelte, Astro, Storybook), install the zero-dependency npm package (**Node.js 22+**):
 
 ```sh
 npm i ui-journey-review
 ```
 
-### Enable automatic Agent Skill discovery
-
-This package ships the lightweight `ui-journey-review` Agent Skill (`SKILL.md` + `references/`, ~18 KB, declared via `package.json#agents.skills` per the `agentskills.io` convention). After installing the package, link it into your project's agent skills folder so Claude Code, Codex, Cursor, or Antigravity automatically uses it when you ask for a user journey review:
+### Node CLI
 
 ```sh
-npx ui-journey-review install-skill              # installs to .agents/skills/ui-journey-review
-npx ui-journey-review install-skill --target all # installs to .agents/, .claude/, and .cursor/
-```
-
-(Tools like `npm-skills` and `skillpm` also auto-discover it directly from `node_modules/ui-journey-review/skills/ui-journey-review`.)
-
----
-
-## CLI
-
-```sh
-# Scaffold a starter journey.json with $schema autocomplete
 npx ui-journey-review init my-review
-
-# Validate graph, local assets, Light/Dark pairs, provenance, and SHA-256 checksums
 npx ui-journey-review validate my-review/journey.json
-
-# Build a self-contained static site (zero backend, zero external requests)
 npx ui-journey-review build my-review/journey.json --output dist/review
-
-# Build and serve locally in one step
 npx ui-journey-review preview my-review/journey.json
 ```
 
----
+(In a Node project that already installs `ui-journey-review`, `npx ui-journey-review install-skill` can also link the lightweight skill manifest into `.agents/`, `.claude/`, or `.cursor/`. For standalone cross-repo skill installs without npm, prefer `npx skills add` above.)
 
-## Programmatic Node / TypeScript API
+### Programmatic Node / TypeScript API
 
 Use `defineJourney`, `layoutJourney`, `validateJourney`, and `buildJourney` from Playwright, E2E scripts, or CI pipelines—automatic spine & non-overlapping branch layout, PNG/JPEG/WebP dimension parsing, and SHA-256 hashing included:
 
@@ -93,11 +123,9 @@ const journey = await layoutJourney(spec, {
 await buildJourney({ input: journey, baseDir: './review', output: './dist/review' });
 ```
 
----
+### Embeddable Web Component (`<ui-journey-review>`)
 
-## Embeddable Web Component (`<ui-journey-review>`)
-
-Embed the interactive canvas directly inside React 19, Vue, Svelte, Astro, Storybook, or plain HTML. Styles are isolated in Shadow DOM and host URL/history stays untouched unless `sync-url` is explicitly set:
+Styles are isolated in Shadow DOM and host URL/history stays untouched unless `sync-url` is explicitly set:
 
 ```html
 <script type="module">
@@ -132,15 +160,13 @@ Or mount imperatively via `mountJourney(container, data, options)` from `ui-jour
 
 ## Development
 
-Requires **Node.js 22+**, **Python 3.10+**, and Chrome/Chromium (set `CHROME_PATH` if needed). Zero `npm install` required:
+Requires **Python 3.10+**, **Node.js 22+**, and Chrome/Chromium (set `CHROME_PATH` if needed). Zero `npm install` required:
 
 ```sh
 npm run sync          # Sync src/viewer -> styles.js & skill runtime
 npm test              # Runs Python, Node, and Headless Chrome test suites
 npm run pack:check    # Inspect published npm tarball contents
 ```
-
-> Prefer installing only the skill from GitHub? `npx skills add BIAsia/ui-journey-review --skill ui-journey-review` also works directly against this repository.
 
 ## License
 

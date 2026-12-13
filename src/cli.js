@@ -37,7 +37,7 @@ Options:
   -p, --port <number>  Port for preview server (default: 43192)
   -H, --host <host>    Bind address for preview server (default: 127.0.0.1)
   -t, --target <name>  Skill target for install-skill: agents, claude, cursor, all (default: agents)
-  -g, --global         Install skill into home directory instead of current workspace
+  -g, --global         Install skill into home directory (for standalone cross-repo skill use, prefer \`npx skills add BIAsia/ui-journey-review\`)
   -v, --version        Print version number
   -h, --help           Show this help message
 `;

@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { copyFile, mkdir, readFile, stat, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, realpath, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -148,6 +148,7 @@ export function minifyJs(source) {
 export async function validateJourney(data, options = {}) {
   const checkFiles = options.checkFiles ?? Boolean(options.baseDir);
   const baseDir = options.baseDir ? path.resolve(options.baseDir) : null;
+  const realBaseDir = baseDir ? await realpath(baseDir).catch(() => baseDir) : null;
 
   requireCond(data && typeof data === 'object' && !Array.isArray(data), 'Journey document must be an object');
   requireCond(data.schemaVersion === 2, 'schemaVersion must be 2');
@@ -269,16 +270,19 @@ export async function validateJourney(data, options = {}) {
         requireCond(Boolean(baseDir), `${key}: baseDir is required to verify capture files`);
         const imagePath = path.resolve(baseDir, v.src);
         requireCond(isSubPath(imagePath, baseDir), `${key}: missing or external capture`);
+        let realImagePath;
         let info;
         try {
-          info = await stat(imagePath);
+          realImagePath = await realpath(imagePath);
+          info = await stat(realImagePath);
         } catch {
           throw new Error(`${key}: missing or external capture`);
         }
+        requireCond(isSubPath(realImagePath, realBaseDir), `${key}: missing or external capture`);
         requireCond(info.isFile(), `${key}: missing or external capture`);
-        const bytes = await readFile(imagePath);
+        const bytes = await readFile(realImagePath);
         requireCond(sha256(bytes) === v.sha256, `${key}/${theme}: screenshot checksum mismatch`);
-        files.set(v.src, imagePath);
+        files.set(v.src, realImagePath);
       }
     }
   }
