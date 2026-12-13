@@ -29,7 +29,7 @@
     "node": ">=22.0.0"
   },
   "bin": {
-    "ui-journey-review": "./src/cli.js"
+    "ui-journey-review": "src/cli.js"
   },
   "exports": {
     ".": {
