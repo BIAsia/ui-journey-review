@@ -7,800 +7,876 @@
   "repo": "https://github.com/BIAsia/ui-journey-review",
   "platform": "desktop-web",
   "screens": {
-    "ios-login": {
-      "title": "Sign in to Offloop",
+    "welcome": {
+      "title": "Welcome to Offloop",
       "platform": "mobile",
+      "historical": false,
+      "versionLabel": "iPhone 17 Pro · iOS 27.0 fixture",
       "variants": {
         "light": {
-          "src": "assets/ios-login-light.png",
+          "src": "assets/ios-welcome-light.png",
           "width": 804,
           "height": 1748,
-          "sha256": "a2839a764a4fe8b4809290e79d79b5c5042707a74eb5964a75f8b7eb5c97aedc",
+          "sha256": "facb43e2c02b6fc4f37ebd509fc512279f4fe9f490f43ed63c32f4090e52ce9f",
           "provenance": {
-            "sourceRevision": "offloop-real-captures-2026-12",
-            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
-            "runtime": "iOS 27.0 Simulator (Offloop.app)",
-            "locale": "en",
-            "captureDate": "2026-12-13T13:38:00+08:00",
-            "fixture": false,
+            "sourceRevision": "offloop-ios-demo",
+            "fixture": true,
+            "device": "iPhone 17 Pro (2x Retina)",
+            "runtime": "iOS 27.0",
             "theme": "light",
-            "capture": "Native SwiftUI LoginView with Google, GitHub, and collapsed Developer sign-in"
+            "locale": "en_US",
+            "captureDate": "2026-12-13"
           }
         },
         "dark": {
-          "src": "assets/ios-login-dark.png",
+          "src": "assets/ios-welcome-dark.png",
           "width": 804,
           "height": 1748,
-          "sha256": "8156843138c017cc1fb0c7661844739b78f196a128f2e9db4ab2be1a4f7026db",
+          "sha256": "a1d960f4f5ead2b44176ad9a1e81a57f18a0f7f429c7395162d050dfc290bc2a",
           "provenance": {
-            "sourceRevision": "offloop-real-captures-2026-12",
-            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
-            "runtime": "iOS 27.0 Simulator (Offloop.app)",
-            "locale": "en",
-            "captureDate": "2026-12-13T13:38:00+08:00",
-            "fixture": false,
+            "sourceRevision": "offloop-ios-demo",
+            "fixture": true,
+            "device": "iPhone 17 Pro (2x Retina)",
+            "runtime": "iOS 27.0",
             "theme": "dark",
-            "capture": "Native SwiftUI LoginView with Google, GitHub, and collapsed Developer sign-in"
+            "locale": "en_US",
+            "captureDate": "2026-12-13"
           }
         }
       }
     },
-    "ios-oauth-alert": {
-      "title": "OAuth consent alert",
+    "google-inflight": {
+      "title": "Google sign-in in progress",
       "platform": "mobile",
+      "historical": false,
+      "versionLabel": "iPhone 17 Pro · iOS 27.0 fixture",
       "variants": {
         "light": {
-          "src": "assets/ios-oauth-alert-light.png",
+          "src": "assets/ios-google-inflight-light.png",
           "width": 804,
           "height": 1748,
-          "sha256": "00563acf6c686e0747ed63ae1d4fa9c6ed92b7666aa86395f041f83bc3d668ae",
+          "sha256": "ac8fe37c6e9653a4e845b992d81ba3c5b23cf274373ba1cb63e04d39cb05197a",
           "provenance": {
-            "sourceRevision": "offloop-real-captures-2026-12",
-            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
-            "runtime": "iOS 27.0 Simulator (Offloop.app)",
-            "locale": "en",
-            "captureDate": "2026-12-13T13:38:00+08:00",
-            "fixture": false,
+            "sourceRevision": "offloop-ios-demo",
+            "fixture": true,
+            "device": "iPhone 17 Pro (2x Retina)",
+            "runtime": "iOS 27.0",
             "theme": "light",
-            "capture": "Native iOS ASWebAuthenticationSession consent prompt for offloop.org"
+            "locale": "en_US",
+            "captureDate": "2026-12-13"
           }
         },
         "dark": {
-          "src": "assets/ios-oauth-alert-dark.png",
+          "src": "assets/ios-google-inflight-dark.png",
           "width": 804,
           "height": 1748,
-          "sha256": "bb3021b74eb307b3b8e3a2d0f6f9a5d1b077c5d72bd3e5818499769cc454d23e",
+          "sha256": "7cf765648064b8dc4c023b85309957aa3132498220c2ff406eb668025db3fbc8",
           "provenance": {
-            "sourceRevision": "offloop-real-captures-2026-12",
-            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
-            "runtime": "iOS 27.0 Simulator (Offloop.app)",
-            "locale": "en",
-            "captureDate": "2026-12-13T13:38:00+08:00",
-            "fixture": false,
+            "sourceRevision": "offloop-ios-demo",
+            "fixture": true,
+            "device": "iPhone 17 Pro (2x Retina)",
+            "runtime": "iOS 27.0",
             "theme": "dark",
-            "capture": "Native iOS ASWebAuthenticationSession consent prompt for offloop.org"
+            "locale": "en_US",
+            "captureDate": "2026-12-13"
           }
         }
       }
     },
-    "ios-dev-expanded": {
-      "title": "Developer sign-in expanded",
+    "email-signin": {
+      "title": "Continue with Email",
       "platform": "mobile",
+      "historical": false,
+      "versionLabel": "iPhone 17 Pro · iOS 27.0 fixture",
       "variants": {
         "light": {
-          "src": "assets/ios-dev-expanded-light.png",
+          "src": "assets/ios-email-signin-light.png",
           "width": 804,
           "height": 1748,
-          "sha256": "465fc06834e9baf29c9ca467d80ba804c88b5c8d9f9982063a19d32608eb4355",
+          "sha256": "2c7b7f6a00f21c5a9073650463377f83cb7affa5e5bd2296582d2af89f2b05ca",
           "provenance": {
-            "sourceRevision": "offloop-real-captures-2026-12",
-            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
-            "runtime": "iOS 27.0 Simulator (Offloop.app)",
-            "locale": "en",
-            "captureDate": "2026-12-13T13:38:00+08:00",
-            "fixture": false,
+            "sourceRevision": "offloop-ios-demo",
+            "fixture": true,
+            "device": "iPhone 17 Pro (2x Retina)",
+            "runtime": "iOS 27.0",
             "theme": "light",
-            "capture": "Developer sign-in disclosure showing API server, JWT token, and callback code"
+            "locale": "en_US",
+            "captureDate": "2026-12-13"
           }
         },
         "dark": {
-          "src": "assets/ios-dev-expanded-dark.png",
+          "src": "assets/ios-email-signin-dark.png",
           "width": 804,
           "height": 1748,
-          "sha256": "16df83cdf15002730eec6120aef2a73a4cfed6363c433ca2f2212f605f43b657",
+          "sha256": "271c269fc4940af820e1a051d345ca0c528203c3630cb5f8620d5c60c3d58a37",
           "provenance": {
-            "sourceRevision": "offloop-real-captures-2026-12",
-            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
-            "runtime": "iOS 27.0 Simulator (Offloop.app)",
-            "locale": "en",
-            "captureDate": "2026-12-13T13:38:00+08:00",
-            "fixture": false,
+            "sourceRevision": "offloop-ios-demo",
+            "fixture": true,
+            "device": "iPhone 17 Pro (2x Retina)",
+            "runtime": "iOS 27.0",
             "theme": "dark",
-            "capture": "Developer sign-in disclosure showing API server, JWT token, and callback code"
+            "locale": "en_US",
+            "captureDate": "2026-12-13"
           }
         }
       }
     },
-    "ios-dev-empty-token": {
-      "title": "Blank token validation error",
+    "email-verify": {
+      "title": "Check your email",
       "platform": "mobile",
+      "historical": false,
+      "versionLabel": "iPhone 17 Pro · iOS 27.0 fixture",
       "variants": {
         "light": {
-          "src": "assets/ios-dev-empty-token-light.png",
+          "src": "assets/ios-email-verify-light.png",
           "width": 804,
           "height": 1748,
-          "sha256": "6dd8e03369815ab630a2ecff70df9b1f5f9ca4a492c180077fc98dc4851b8247",
+          "sha256": "56b53682d03bad899f41fc83c5dc8f0a6e8c2a5394a22e7eb8dc9e2e62e2a489",
           "provenance": {
-            "sourceRevision": "offloop-real-captures-2026-12",
-            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
-            "runtime": "iOS 27.0 Simulator (Offloop.app)",
-            "locale": "en",
-            "captureDate": "2026-12-13T13:38:00+08:00",
-            "fixture": false,
+            "sourceRevision": "offloop-ios-demo",
+            "fixture": true,
+            "device": "iPhone 17 Pro (2x Retina)",
+            "runtime": "iOS 27.0",
             "theme": "light",
-            "capture": "Local validation error showing hardcoded Chinese copy in English LoginView"
+            "locale": "en_US",
+            "captureDate": "2026-12-13"
           }
         },
         "dark": {
-          "src": "assets/ios-dev-empty-token-dark.png",
+          "src": "assets/ios-email-verify-dark.png",
           "width": 804,
           "height": 1748,
-          "sha256": "a4487ff547bfe58753793dba1faa1a9004b142a1c21feb6eb37ab745272feec3",
+          "sha256": "4bd1f2199a968c017b13022fda33ce54286bcdce2853492d42a705c2b1029c37",
           "provenance": {
-            "sourceRevision": "offloop-real-captures-2026-12",
-            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
-            "runtime": "iOS 27.0 Simulator (Offloop.app)",
-            "locale": "en",
-            "captureDate": "2026-12-13T13:38:00+08:00",
-            "fixture": false,
+            "sourceRevision": "offloop-ios-demo",
+            "fixture": true,
+            "device": "iPhone 17 Pro (2x Retina)",
+            "runtime": "iOS 27.0",
             "theme": "dark",
-            "capture": "Local validation error showing hardcoded Chinese copy in English LoginView"
+            "locale": "en_US",
+            "captureDate": "2026-12-13"
           }
         }
       }
     },
-    "ios-dev-empty-code": {
-      "title": "Blank code validation error",
+    "email-verify-error": {
+      "title": "Email verification error",
       "platform": "mobile",
+      "historical": false,
+      "versionLabel": "iPhone 17 Pro · iOS 27.0 fixture",
       "variants": {
         "light": {
-          "src": "assets/ios-dev-empty-code-light.png",
+          "src": "assets/ios-email-verify-error-light.png",
           "width": 804,
           "height": 1748,
-          "sha256": "103ddb2e74626e0da8a88131bfcc9280b1dfb7598ecd6333a8d9d6db61dbbe39",
+          "sha256": "f22f9c181baca9207610e3ff8bfb52c59a8e86a14c1c4f0b822c526e51926527",
           "provenance": {
-            "sourceRevision": "offloop-real-captures-2026-12",
-            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
-            "runtime": "iOS 27.0 Simulator (Offloop.app)",
-            "locale": "en",
-            "captureDate": "2026-12-13T13:38:00+08:00",
-            "fixture": false,
+            "sourceRevision": "offloop-ios-demo",
+            "fixture": true,
+            "device": "iPhone 17 Pro (2x Retina)",
+            "runtime": "iOS 27.0",
             "theme": "light",
-            "capture": "Local validation error for empty OAuth callback code"
+            "locale": "en_US",
+            "captureDate": "2026-12-13"
           }
         },
         "dark": {
-          "src": "assets/ios-dev-empty-code-dark.png",
+          "src": "assets/ios-email-verify-error-dark.png",
           "width": 804,
           "height": 1748,
-          "sha256": "600eada9d5ded86c08242398beca11398b8c8143d282b5395ab4e1c5e4566f53",
+          "sha256": "93ac37953e33fc28a6bd295c87083ecfefe1abd2b6da4134e93bde7f34496d08",
           "provenance": {
-            "sourceRevision": "offloop-real-captures-2026-12",
-            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
-            "runtime": "iOS 27.0 Simulator (Offloop.app)",
-            "locale": "en",
-            "captureDate": "2026-12-13T13:38:00+08:00",
-            "fixture": false,
+            "sourceRevision": "offloop-ios-demo",
+            "fixture": true,
+            "device": "iPhone 17 Pro (2x Retina)",
+            "runtime": "iOS 27.0",
             "theme": "dark",
-            "capture": "Local validation error for empty OAuth callback code"
+            "locale": "en_US",
+            "captureDate": "2026-12-13"
           }
         }
       }
     },
-    "ios-dev-401-error": {
-      "title": "HTTP 401 authentication error",
+    "auth-error": {
+      "title": "Sign-in error",
       "platform": "mobile",
+      "historical": false,
+      "versionLabel": "iPhone 17 Pro · iOS 27.0 fixture",
       "variants": {
         "light": {
-          "src": "assets/ios-dev-401-error-light.png",
+          "src": "assets/ios-auth-error-light.png",
           "width": 804,
           "height": 1748,
-          "sha256": "07536a9a0f82520efef2f1424041854af403019d8123a7d5eb6a0e25f4d5eb67",
+          "sha256": "5a44ca2b4f96bf369a58d3249ad20942ca44f3d5f4f250cb2cb527e580234542",
           "provenance": {
-            "sourceRevision": "offloop-real-captures-2026-12",
-            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
-            "runtime": "iOS 27.0 Simulator (Offloop.app)",
-            "locale": "en",
-            "captureDate": "2026-12-13T13:38:00+08:00",
-            "fixture": false,
+            "sourceRevision": "offloop-ios-demo",
+            "fixture": true,
+            "device": "iPhone 17 Pro (2x Retina)",
+            "runtime": "iOS 27.0",
             "theme": "light",
-            "capture": "Server HTTP 401 banner surfacing raw JSON error string"
+            "locale": "en_US",
+            "captureDate": "2026-12-13"
           }
         },
         "dark": {
-          "src": "assets/ios-dev-401-error-dark.png",
+          "src": "assets/ios-auth-error-dark.png",
           "width": 804,
           "height": 1748,
-          "sha256": "c729a3b84646377121777791d6aa54238e16529d4665df3d0a147861aafdf288",
+          "sha256": "41b4d22449015aa3a00cafff66b262f0222123a374ac476a3b65780860747e2c",
           "provenance": {
-            "sourceRevision": "offloop-real-captures-2026-12",
-            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
-            "runtime": "iOS 27.0 Simulator (Offloop.app)",
-            "locale": "en",
-            "captureDate": "2026-12-13T13:38:00+08:00",
-            "fixture": false,
+            "sourceRevision": "offloop-ios-demo",
+            "fixture": true,
+            "device": "iPhone 17 Pro (2x Retina)",
+            "runtime": "iOS 27.0",
             "theme": "dark",
-            "capture": "Server HTTP 401 banner surfacing raw JSON error string"
+            "locale": "en_US",
+            "captureDate": "2026-12-13"
           }
         }
       }
     },
-    "ios-push-prompt": {
-      "title": "Push notification permission",
+    "captcha-error": {
+      "title": "Verification could not load",
       "platform": "mobile",
+      "historical": false,
+      "versionLabel": "iPhone 17 Pro · iOS 27.0 fixture",
       "variants": {
         "light": {
-          "src": "assets/ios-push-prompt-light.png",
+          "src": "assets/ios-captcha-error-light.png",
           "width": 804,
           "height": 1748,
-          "sha256": "c0fe6c496e4bfa1641cbffaf432df4978f16e257b4a6384a317da04ffc6283dd",
+          "sha256": "aeb3246c7d8c98cd961e7116bb720e77632899e869c65789f1421f307a3b1352",
           "provenance": {
-            "sourceRevision": "offloop-real-captures-2026-12",
-            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
-            "runtime": "iOS 27.0 Simulator (Offloop.app)",
-            "locale": "en",
-            "captureDate": "2026-12-13T13:38:00+08:00",
-            "fixture": false,
+            "sourceRevision": "offloop-ios-demo",
+            "fixture": true,
+            "device": "iPhone 17 Pro (2x Retina)",
+            "runtime": "iOS 27.0",
             "theme": "light",
-            "capture": "System notification permission alert triggered immediately after first sign-in"
+            "locale": "en_US",
+            "captureDate": "2026-12-13"
           }
         },
         "dark": {
-          "src": "assets/ios-push-prompt-dark.png",
+          "src": "assets/ios-captcha-error-dark.png",
           "width": 804,
           "height": 1748,
-          "sha256": "bc2033b84c9151df659865aa7bca8802e59fca54a0eebf19baff2b88e8b44aa5",
+          "sha256": "a6b04909c68fc438ef7d2e692bc509bf7337abec1f3870c614bcabd166636a49",
           "provenance": {
-            "sourceRevision": "offloop-real-captures-2026-12",
-            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
-            "runtime": "iOS 27.0 Simulator (Offloop.app)",
-            "locale": "en",
-            "captureDate": "2026-12-13T13:38:00+08:00",
-            "fixture": false,
+            "sourceRevision": "offloop-ios-demo",
+            "fixture": true,
+            "device": "iPhone 17 Pro (2x Retina)",
+            "runtime": "iOS 27.0",
             "theme": "dark",
-            "capture": "System notification permission alert triggered immediately after first sign-in"
+            "locale": "en_US",
+            "captureDate": "2026-12-13"
           }
         }
       }
     },
-    "ios-home-empty": {
-      "title": "First-run empty workspace",
+    "waitlist-card": {
+      "title": "Waitlist card",
       "platform": "mobile",
+      "historical": false,
+      "versionLabel": "iPhone 17 Pro · iOS 27.0 fixture",
       "variants": {
         "light": {
-          "src": "assets/ios-home-empty-light.png",
+          "src": "assets/ios-waitlist-card-light.png",
           "width": 804,
           "height": 1748,
-          "sha256": "7fe07c8b20bd7588996b43c047d449cab9277fd5ce9de4f8cf563d5afd2f0dad",
+          "sha256": "3b2b7061475eb1368ccb3b6db92ce2d97ba03a29c489276e02af023a39d41ad6",
           "provenance": {
-            "sourceRevision": "offloop-real-captures-2026-12",
-            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
-            "runtime": "iOS 27.0 Simulator (Offloop.app)",
-            "locale": "en",
-            "captureDate": "2026-12-13T13:38:00+08:00",
-            "fixture": false,
+            "sourceRevision": "offloop-ios-demo",
+            "fixture": true,
+            "device": "iPhone 17 Pro (2x Retina)",
+            "runtime": "iOS 27.0",
             "theme": "light",
-            "capture": "Empty workspace with 0 channels, onboarding cards, and ComposerBar"
+            "locale": "en_US",
+            "captureDate": "2026-12-13"
           }
         },
         "dark": {
-          "src": "assets/ios-home-empty-dark.png",
+          "src": "assets/ios-waitlist-card-dark.png",
           "width": 804,
           "height": 1748,
-          "sha256": "473870505c543115df0d7d78b967329f0404dbd8d4e30ab3b09a5e977ac5535a",
+          "sha256": "3b2b7061475eb1368ccb3b6db92ce2d97ba03a29c489276e02af023a39d41ad6",
           "provenance": {
-            "sourceRevision": "offloop-real-captures-2026-12",
-            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
-            "runtime": "iOS 27.0 Simulator (Offloop.app)",
-            "locale": "en",
-            "captureDate": "2026-12-13T13:38:00+08:00",
-            "fixture": false,
+            "sourceRevision": "offloop-ios-demo",
+            "fixture": true,
+            "device": "iPhone 17 Pro (2x Retina)",
+            "runtime": "iOS 27.0",
             "theme": "dark",
-            "capture": "Empty workspace with 0 channels, onboarding cards, and ComposerBar"
+            "locale": "en_US",
+            "captureDate": "2026-12-13"
           }
         }
       }
     },
-    "ios-home-error": {
-      "title": "Sidebar fetch error banner",
+    "waitlist-referral": {
+      "title": "Invite your people",
       "platform": "mobile",
+      "historical": false,
+      "versionLabel": "iPhone 17 Pro · iOS 27.0 fixture",
       "variants": {
         "light": {
-          "src": "assets/ios-home-error-light.png",
+          "src": "assets/ios-waitlist-referral-light.png",
           "width": 804,
           "height": 1748,
-          "sha256": "2b581d595e690f535ddd59e8d705eeec803eadb765d6e82b2958cd41ff3a49c5",
+          "sha256": "e337a7dbc1b6eb7032f7303ff3e0dd9f4ad66dcc83d5112b1412f5c99998cab3",
           "provenance": {
-            "sourceRevision": "offloop-real-captures-2026-12",
-            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
-            "runtime": "iOS 27.0 Simulator (Offloop.app)",
-            "locale": "en",
-            "captureDate": "2026-12-13T13:38:00+08:00",
-            "fixture": false,
+            "sourceRevision": "offloop-ios-demo",
+            "fixture": true,
+            "device": "iPhone 17 Pro (2x Retina)",
+            "runtime": "iOS 27.0",
             "theme": "light",
-            "capture": "Orange warning status row inside Unread messages after channel fetch failure"
+            "locale": "en_US",
+            "captureDate": "2026-12-13"
           }
         },
         "dark": {
-          "src": "assets/ios-home-error-dark.png",
+          "src": "assets/ios-waitlist-referral-dark.png",
           "width": 804,
           "height": 1748,
-          "sha256": "38a385970a3d10a0834e6471f6b998cbf64106771aea9fc45396e65aebb45c01",
+          "sha256": "b52cc572f7d5e40472e316c345945d32f952d65fc4ca8aa42b7c951766200ec9",
           "provenance": {
-            "sourceRevision": "offloop-real-captures-2026-12",
-            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
-            "runtime": "iOS 27.0 Simulator (Offloop.app)",
-            "locale": "en",
-            "captureDate": "2026-12-13T13:38:00+08:00",
-            "fixture": false,
+            "sourceRevision": "offloop-ios-demo",
+            "fixture": true,
+            "device": "iPhone 17 Pro (2x Retina)",
+            "runtime": "iOS 27.0",
             "theme": "dark",
-            "capture": "Orange warning status row inside Unread messages after channel fetch failure"
+            "locale": "en_US",
+            "captureDate": "2026-12-13"
           }
         }
       }
     },
-    "ios-home-caught-up": {
-      "title": "Caught up (0 unread)",
+    "waitlist-load-error": {
+      "title": "Waitlist load failed",
       "platform": "mobile",
+      "historical": false,
+      "versionLabel": "iPhone 17 Pro · iOS 27.0 fixture",
       "variants": {
         "light": {
-          "src": "assets/ios-home-caught-up-light.png",
+          "src": "assets/ios-waitlist-load-error-light.png",
           "width": 804,
           "height": 1748,
-          "sha256": "fe57d91b58352217d7d12dfc18d97a0531fb22dd9acc82cc58c9e8953653a65b",
+          "sha256": "4cf9b21bc20e58937a8abe27464cbf0c721d774cae4c1f3373592b575b04e325",
           "provenance": {
-            "sourceRevision": "offloop-real-captures-2026-12",
-            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
-            "runtime": "iOS 27.0 Simulator (Offloop.app)",
-            "locale": "en",
-            "captureDate": "2026-12-13T13:38:00+08:00",
-            "fixture": false,
+            "sourceRevision": "offloop-ios-demo",
+            "fixture": true,
+            "device": "iPhone 17 Pro (2x Retina)",
+            "runtime": "iOS 27.0",
             "theme": "light",
-            "capture": "Workspace home with Recent chats and empty Unread messages state"
+            "locale": "en_US",
+            "captureDate": "2026-12-13"
           }
         },
         "dark": {
-          "src": "assets/ios-home-caught-up-dark.png",
+          "src": "assets/ios-waitlist-load-error-dark.png",
           "width": 804,
           "height": 1748,
-          "sha256": "fce93f4d5ddda3dec742d0e7596c2fda8a0847fcc97d4a1822332ede2510ddea",
+          "sha256": "cc13d3a92b45f891780b18c76d0d22341f32b445cfa5e0548302c1c4c1953383",
           "provenance": {
-            "sourceRevision": "offloop-real-captures-2026-12",
-            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
-            "runtime": "iOS 27.0 Simulator (Offloop.app)",
-            "locale": "en",
-            "captureDate": "2026-12-13T13:38:00+08:00",
-            "fixture": false,
+            "sourceRevision": "offloop-ios-demo",
+            "fixture": true,
+            "device": "iPhone 17 Pro (2x Retina)",
+            "runtime": "iOS 27.0",
             "theme": "dark",
-            "capture": "Workspace home with Recent chats and empty Unread messages state"
+            "locale": "en_US",
+            "captureDate": "2026-12-13"
           }
         }
       }
     },
-    "ios-home-populated": {
-      "title": "Populated workspace home",
+    "invite-code": {
+      "title": "Enter invite code",
       "platform": "mobile",
+      "historical": false,
+      "versionLabel": "iPhone 17 Pro · iOS 27.0 fixture",
       "variants": {
         "light": {
-          "src": "assets/ios-home-populated-light.png",
+          "src": "assets/ios-invite-code-light.png",
           "width": 804,
           "height": 1748,
-          "sha256": "8db3850df017ad5764b93fbc6e9019cfc7dca73868f7993264cd97d597b218f5",
+          "sha256": "c51a7c4b8bfeafecfa8fe6965fec456110a99f901af71d1ed6af6df43da80aaa",
           "provenance": {
-            "sourceRevision": "offloop-real-captures-2026-12",
-            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
-            "runtime": "iOS 27.0 Simulator (Offloop.app)",
-            "locale": "en",
-            "captureDate": "2026-12-13T13:38:00+08:00",
-            "fixture": false,
+            "sourceRevision": "offloop-ios-demo",
+            "fixture": true,
+            "device": "iPhone 17 Pro (2x Retina)",
+            "runtime": "iOS 27.0",
             "theme": "light",
-            "capture": "Workspace home with onboarding cards, Recent chats, and @mention badges"
+            "locale": "en_US",
+            "captureDate": "2026-12-13"
           }
         },
         "dark": {
-          "src": "assets/ios-home-populated-dark.png",
+          "src": "assets/ios-invite-code-dark.png",
           "width": 804,
           "height": 1748,
-          "sha256": "9ee7bf829f0d59603b70758a984ddf87cb66e41093314ed0ffc1d617a8fc789c",
+          "sha256": "e24504d7f0a480724bd459babbf2e9060dca262abf7d648dcb91a1074932cf71",
           "provenance": {
-            "sourceRevision": "offloop-real-captures-2026-12",
-            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
-            "runtime": "iOS 27.0 Simulator (Offloop.app)",
-            "locale": "en",
-            "captureDate": "2026-12-13T13:38:00+08:00",
-            "fixture": false,
+            "sourceRevision": "offloop-ios-demo",
+            "fixture": true,
+            "device": "iPhone 17 Pro (2x Retina)",
+            "runtime": "iOS 27.0",
             "theme": "dark",
-            "capture": "Workspace home with onboarding cards, Recent chats, and @mention badges"
+            "locale": "en_US",
+            "captureDate": "2026-12-13"
           }
         }
       }
     },
-    "ios-home-tasks": {
-      "title": "Needs confirmation tasks",
+    "waitlist-invite-error": {
+      "title": "Invalid invite code",
       "platform": "mobile",
+      "historical": false,
+      "versionLabel": "iPhone 17 Pro · iOS 27.0 fixture",
       "variants": {
         "light": {
-          "src": "assets/ios-home-tasks-light.png",
+          "src": "assets/ios-waitlist-invite-error-light.png",
           "width": 804,
           "height": 1748,
-          "sha256": "44cde6000305d8ebe1c45c3e7917b5154f47ab45dc5a7d97ae9803fb245123e1",
+          "sha256": "d55e8e9b3c60e6a4ea231fe79135902860d2aff218abb9051f249cb939be60e9",
           "provenance": {
-            "sourceRevision": "offloop-real-captures-2026-12",
-            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
-            "runtime": "iOS 27.0 Simulator (Offloop.app)",
-            "locale": "en",
-            "captureDate": "2026-12-13T13:38:00+08:00",
-            "fixture": false,
+            "sourceRevision": "offloop-ios-demo",
+            "fixture": true,
+            "device": "iPhone 17 Pro (2x Retina)",
+            "runtime": "iOS 27.0",
             "theme": "light",
-            "capture": "Workspace home scrolled to Needs confirmation attention task list"
+            "locale": "en_US",
+            "captureDate": "2026-12-13"
           }
         },
         "dark": {
-          "src": "assets/ios-home-tasks-dark.png",
+          "src": "assets/ios-waitlist-invite-error-dark.png",
           "width": 804,
           "height": 1748,
-          "sha256": "b2750e6977d521e019c6390c3f1ad0651a37e16fb85b7671a8099f77b9833221",
+          "sha256": "d3296a212729392ce2bf1191198fd324440f2a7c531390fdfe00e8bdd6e7cb9a",
           "provenance": {
-            "sourceRevision": "offloop-real-captures-2026-12",
-            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
-            "runtime": "iOS 27.0 Simulator (Offloop.app)",
-            "locale": "en",
-            "captureDate": "2026-12-13T13:38:00+08:00",
-            "fixture": false,
+            "sourceRevision": "offloop-ios-demo",
+            "fixture": true,
+            "device": "iPhone 17 Pro (2x Retina)",
+            "runtime": "iOS 27.0",
             "theme": "dark",
-            "capture": "Workspace home scrolled to Needs confirmation attention task list"
+            "locale": "en_US",
+            "captureDate": "2026-12-13"
           }
         }
       }
     },
-    "ios-search-sheet": {
-      "title": "Channels search sheet",
+    "open-reg-error": {
+      "title": "Open registration failed",
       "platform": "mobile",
+      "historical": false,
+      "versionLabel": "iPhone 17 Pro · iOS 27.0 fixture",
       "variants": {
         "light": {
-          "src": "assets/ios-search-sheet-light.png",
+          "src": "assets/ios-open-reg-error-light.png",
           "width": 804,
           "height": 1748,
-          "sha256": "8b01a8ba4fa1610592d151c1c4325d9504570c3e89d5b11709c36ce5773b6cfa",
+          "sha256": "a0d192199be666f962e361417eb7219023ceda791be47b8239e654c906558efd",
           "provenance": {
-            "sourceRevision": "offloop-real-captures-2026-12",
-            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
-            "runtime": "iOS 27.0 Simulator (Offloop.app)",
-            "locale": "en",
-            "captureDate": "2026-12-13T13:38:00+08:00",
-            "fixture": false,
+            "sourceRevision": "offloop-ios-demo",
+            "fixture": true,
+            "device": "iPhone 17 Pro (2x Retina)",
+            "runtime": "iOS 27.0",
             "theme": "light",
-            "capture": "SearchSheet with All/Recent tabs and hierarchical channel tree"
+            "locale": "en_US",
+            "captureDate": "2026-12-13"
           }
         },
         "dark": {
-          "src": "assets/ios-search-sheet-dark.png",
+          "src": "assets/ios-open-reg-error-dark.png",
           "width": 804,
           "height": 1748,
-          "sha256": "7f3ad3dbf619469b8338733ed78b517c7e55e33a88ff24e3b1e2f0ce8cd6f517",
+          "sha256": "bd03189f2a70c8adb693fe463c1110a087f74b005e15986964e11b6afb80e759",
           "provenance": {
-            "sourceRevision": "offloop-real-captures-2026-12",
-            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
-            "runtime": "iOS 27.0 Simulator (Offloop.app)",
-            "locale": "en",
-            "captureDate": "2026-12-13T13:38:00+08:00",
-            "fixture": false,
+            "sourceRevision": "offloop-ios-demo",
+            "fixture": true,
+            "device": "iPhone 17 Pro (2x Retina)",
+            "runtime": "iOS 27.0",
             "theme": "dark",
-            "capture": "SearchSheet with All/Recent tabs and hierarchical channel tree"
+            "locale": "en_US",
+            "captureDate": "2026-12-13"
           }
         }
       }
     },
-    "ios-search-empty": {
-      "title": "Search — no matching channels",
+    "onboarding-interests": {
+      "title": "Pick what you need to offloop",
       "platform": "mobile",
+      "historical": false,
+      "versionLabel": "iPhone 17 Pro · iOS 27.0 fixture",
       "variants": {
         "light": {
-          "src": "assets/ios-search-empty-light.png",
+          "src": "assets/ios-onboarding-interests-light.png",
           "width": 804,
           "height": 1748,
-          "sha256": "5c339571eb055ef34f816befda32ac8c4fb34e5bc60d9e7989c2ac707bdb6afd",
+          "sha256": "a6281c54388418ea86ecafe7721075f0056735c9a9967f0f4458318a84969575",
           "provenance": {
-            "sourceRevision": "offloop-real-captures-2026-12",
-            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
-            "runtime": "iOS 27.0 Simulator (Offloop.app)",
-            "locale": "en",
-            "captureDate": "2026-12-13T13:38:00+08:00",
-            "fixture": false,
+            "sourceRevision": "offloop-ios-demo",
+            "fixture": true,
+            "device": "iPhone 17 Pro (2x Retina)",
+            "runtime": "iOS 27.0",
             "theme": "light",
-            "capture": "SearchSheet empty state when query matches zero channels"
+            "locale": "en_US",
+            "captureDate": "2026-12-13"
           }
         },
         "dark": {
-          "src": "assets/ios-search-empty-dark.png",
+          "src": "assets/ios-onboarding-interests-dark.png",
           "width": 804,
           "height": 1748,
-          "sha256": "2f078cf2746362e0fcea85495702831269eda3546cb9ad1ccc7ff7d1a1c8d5e8",
+          "sha256": "62995986c954d45094c74e59363d4e2925a1816781e205fefeb46b0f4a9aac8e",
           "provenance": {
-            "sourceRevision": "offloop-real-captures-2026-12",
-            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
-            "runtime": "iOS 27.0 Simulator (Offloop.app)",
-            "locale": "en",
-            "captureDate": "2026-12-13T13:38:00+08:00",
-            "fixture": false,
+            "sourceRevision": "offloop-ios-demo",
+            "fixture": true,
+            "device": "iPhone 17 Pro (2x Retina)",
+            "runtime": "iOS 27.0",
             "theme": "dark",
-            "capture": "SearchSheet empty state when query matches zero channels"
+            "locale": "en_US",
+            "captureDate": "2026-12-13"
           }
         }
       }
     },
-    "ios-workspace-settings": {
-      "title": "Workspace settings sheet",
+    "onboarding-workspace": {
+      "title": "Setting up your workspace",
       "platform": "mobile",
+      "historical": false,
+      "versionLabel": "iPhone 17 Pro · iOS 27.0 fixture",
       "variants": {
         "light": {
-          "src": "assets/ios-workspace-settings-light.png",
+          "src": "assets/ios-onboarding-workspace-light.png",
           "width": 804,
           "height": 1748,
-          "sha256": "23f31f4d5fe462b97502b28bcc0d1f8372622f9c5b9e1823d7925727cdf7a761",
+          "sha256": "e0629d877e3d9821dda64b9607277b0ed475736c1f692690a39a2a85d96faffe",
           "provenance": {
-            "sourceRevision": "offloop-real-captures-2026-12",
-            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
-            "runtime": "iOS 27.0 Simulator (Offloop.app)",
-            "locale": "en",
-            "captureDate": "2026-12-13T13:38:00+08:00",
-            "fixture": false,
+            "sourceRevision": "offloop-ios-demo",
+            "fixture": true,
+            "device": "iPhone 17 Pro (2x Retina)",
+            "runtime": "iOS 27.0",
             "theme": "light",
-            "capture": "Liquid Glass Workspace half-sheet with switcher, Theme, and Log out"
+            "locale": "en_US",
+            "captureDate": "2026-12-13"
           }
         },
         "dark": {
-          "src": "assets/ios-workspace-settings-dark.png",
+          "src": "assets/ios-onboarding-workspace-dark.png",
           "width": 804,
           "height": 1748,
-          "sha256": "d23f9512fb5c26d97f176295a0cfe43d7c08a1c3a78625b94b7a4328948fc282",
+          "sha256": "ef087113c78cd693fea6a2c48bb736c3af10ce5d3731508353c85a21e860ee50",
           "provenance": {
-            "sourceRevision": "offloop-real-captures-2026-12",
-            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
-            "runtime": "iOS 27.0 Simulator (Offloop.app)",
-            "locale": "en",
-            "captureDate": "2026-12-13T13:38:00+08:00",
-            "fixture": false,
+            "sourceRevision": "offloop-ios-demo",
+            "fixture": true,
+            "device": "iPhone 17 Pro (2x Retina)",
+            "runtime": "iOS 27.0",
             "theme": "dark",
-            "capture": "Liquid Glass Workspace half-sheet with switcher, Theme, and Log out"
+            "locale": "en_US",
+            "captureDate": "2026-12-13"
           }
         }
       }
     },
-    "ios-theme-picker": {
-      "title": "Theme selection sub-screen",
+    "connector-sheet": {
+      "title": "Connector connected",
       "platform": "mobile",
+      "historical": false,
+      "versionLabel": "iPhone 17 Pro · iOS 27.0 fixture",
       "variants": {
         "light": {
-          "src": "assets/ios-theme-picker-light.png",
+          "src": "assets/ios-connector-sheet-light.png",
           "width": 804,
           "height": 1748,
-          "sha256": "e04ca5d60620b1a9186cc7ae969f4cc6febc3f69d33bd096b0d5d9365222ba00",
+          "sha256": "d3fde5e4573b50f54325afbc60a70716546ffe1e4af1067f991f7e45cf1561d9",
           "provenance": {
-            "sourceRevision": "offloop-real-captures-2026-12",
-            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
-            "runtime": "iOS 27.0 Simulator (Offloop.app)",
-            "locale": "en",
-            "captureDate": "2026-12-13T13:38:00+08:00",
-            "fixture": false,
+            "sourceRevision": "offloop-ios-demo",
+            "fixture": true,
+            "device": "iPhone 17 Pro (2x Retina)",
+            "runtime": "iOS 27.0",
             "theme": "light",
-            "capture": "ThemeSelectionView with System, Light, and Dark options"
+            "locale": "en_US",
+            "captureDate": "2026-12-13"
           }
         },
         "dark": {
-          "src": "assets/ios-theme-picker-dark.png",
+          "src": "assets/ios-connector-sheet-dark.png",
           "width": 804,
           "height": 1748,
-          "sha256": "b01df498856da6dbf81cfe22b580915875d30139c13d08beab6d5d28befdea65",
+          "sha256": "d7389d831dc2a2a268749ab3967d6749d4fc234bcab97df2348f7b3a710b17ca",
           "provenance": {
-            "sourceRevision": "offloop-real-captures-2026-12",
-            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
-            "runtime": "iOS 27.0 Simulator (Offloop.app)",
-            "locale": "en",
-            "captureDate": "2026-12-13T13:38:00+08:00",
-            "fixture": false,
+            "sourceRevision": "offloop-ios-demo",
+            "fixture": true,
+            "device": "iPhone 17 Pro (2x Retina)",
+            "runtime": "iOS 27.0",
             "theme": "dark",
-            "capture": "ThemeSelectionView with System, Light, and Dark options"
+            "locale": "en_US",
+            "captureDate": "2026-12-13"
           }
         }
       }
     },
-    "ios-task-detail": {
-      "title": "Task detail sheet (TASK-412)",
+    "onboarding-setup-error": {
+      "title": "Workspace setup failed",
       "platform": "mobile",
+      "historical": false,
+      "versionLabel": "iPhone 17 Pro · iOS 27.0 fixture",
       "variants": {
         "light": {
-          "src": "assets/ios-task-detail-light.png",
+          "src": "assets/ios-onboarding-setup-error-light.png",
           "width": 804,
           "height": 1748,
-          "sha256": "928ae0a3a6a7b4dff14bc75e583b124fcc5ba50ee377859abb13b93546e5a673",
+          "sha256": "f9dcb8fea13f2d66e36e0598c5550e290706d9ff341f2f05120c0d4c19f47b89",
           "provenance": {
-            "sourceRevision": "offloop-real-captures-2026-12",
-            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
-            "runtime": "iOS 27.0 Simulator (Offloop.app)",
-            "locale": "en",
-            "captureDate": "2026-12-13T13:38:00+08:00",
-            "fixture": false,
+            "sourceRevision": "offloop-ios-demo",
+            "fixture": true,
+            "device": "iPhone 17 Pro (2x Retina)",
+            "runtime": "iOS 27.0",
             "theme": "light",
-            "capture": "TaskDetailSheet showing In Review status, assignee Claude Code, and source context"
+            "locale": "en_US",
+            "captureDate": "2026-12-13"
           }
         },
         "dark": {
-          "src": "assets/ios-task-detail-dark.png",
+          "src": "assets/ios-onboarding-setup-error-dark.png",
           "width": 804,
           "height": 1748,
-          "sha256": "b8007720e2990248ab161f5ca52dfcc8170cc00ece0292277714a70b93a69b09",
+          "sha256": "e0294433b310ca4640e4034892b486bd91694cd97acdff270b87db0ecf818308",
           "provenance": {
-            "sourceRevision": "offloop-real-captures-2026-12",
-            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
-            "runtime": "iOS 27.0 Simulator (Offloop.app)",
-            "locale": "en",
-            "captureDate": "2026-12-13T13:38:00+08:00",
-            "fixture": false,
+            "sourceRevision": "offloop-ios-demo",
+            "fixture": true,
+            "device": "iPhone 17 Pro (2x Retina)",
+            "runtime": "iOS 27.0",
             "theme": "dark",
-            "capture": "TaskDetailSheet showing In Review status, assignee Claude Code, and source context"
+            "locale": "en_US",
+            "captureDate": "2026-12-13"
           }
         }
       }
     },
-    "ios-channel-transcript": {
-      "title": "Channel transcript (Welcome & Setup)",
+    "billing-activation": {
+      "title": "Set up your billing account",
       "platform": "mobile",
+      "historical": false,
+      "versionLabel": "iPhone 17 Pro · iOS 27.0 fixture",
       "variants": {
         "light": {
-          "src": "assets/ios-channel-transcript-light.png",
+          "src": "assets/ios-billing-activation-light.png",
           "width": 804,
           "height": 1748,
-          "sha256": "ebf5635ff1e2dd6b03863b229db09bc022cb0be7e5ed8f03e4b69b6eade423cc",
+          "sha256": "d580deb1040465d31b7a83fd367b902e56f9db4adfcabdc06bb9bcae9d07de5e",
           "provenance": {
-            "sourceRevision": "offloop-real-captures-2026-12",
-            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
-            "runtime": "iOS 27.0 Simulator (Offloop.app)",
-            "locale": "en",
-            "captureDate": "2026-12-13T13:38:00+08:00",
-            "fixture": false,
+            "sourceRevision": "offloop-ios-demo",
+            "fixture": true,
+            "device": "iPhone 17 Pro (2x Retina)",
+            "runtime": "iOS 27.0",
             "theme": "light",
-            "capture": "Native SwiftUI channel transcript with Loopie markdown checklist and reactions"
+            "locale": "en_US",
+            "captureDate": "2026-12-13"
           }
         },
         "dark": {
-          "src": "assets/ios-channel-transcript-dark.png",
+          "src": "assets/ios-billing-activation-dark.png",
           "width": 804,
           "height": 1748,
-          "sha256": "f99a31e292de3b4b127023699bb6824266f2e0ec9a25b1ecd798a2faa84a7172",
+          "sha256": "d5a673afa33aae92a31ca0ebb35927da54d0f9de81f751e6008efb700cc0f8a9",
           "provenance": {
-            "sourceRevision": "offloop-real-captures-2026-12",
-            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
-            "runtime": "iOS 27.0 Simulator (Offloop.app)",
-            "locale": "en",
-            "captureDate": "2026-12-13T13:38:00+08:00",
-            "fixture": false,
+            "sourceRevision": "offloop-ios-demo",
+            "fixture": true,
+            "device": "iPhone 17 Pro (2x Retina)",
+            "runtime": "iOS 27.0",
             "theme": "dark",
-            "capture": "Native SwiftUI channel transcript with Loopie markdown checklist and reactions"
+            "locale": "en_US",
+            "captureDate": "2026-12-13"
           }
         }
       }
     },
-    "ios-channel-thread": {
-      "title": "Thread reply sheet",
+    "billing-member": {
+      "title": "Billing setup (member)",
       "platform": "mobile",
+      "historical": false,
+      "versionLabel": "iPhone 17 Pro · iOS 27.0 fixture",
       "variants": {
         "light": {
-          "src": "assets/ios-channel-thread-light.png",
+          "src": "assets/ios-billing-member-light.png",
           "width": 804,
           "height": 1748,
-          "sha256": "dca3b7a935dae73e599eb7592dc7cb5e015c5db596435fd9a693f3887b2edc7e",
+          "sha256": "526f7541e4f9424054e3b19c97e177f81f49b89a649e9d88ba6242afa71f9605",
           "provenance": {
-            "sourceRevision": "offloop-real-captures-2026-12",
-            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
-            "runtime": "iOS 27.0 Simulator (Offloop.app)",
-            "locale": "en",
-            "captureDate": "2026-12-13T13:38:00+08:00",
-            "fixture": false,
+            "sourceRevision": "offloop-ios-demo",
+            "fixture": true,
+            "device": "iPhone 17 Pro (2x Retina)",
+            "runtime": "iOS 27.0",
             "theme": "light",
-            "capture": "ChannelThreadSheet showing root message and agent checklist reply"
+            "locale": "en_US",
+            "captureDate": "2026-12-13"
           }
         },
         "dark": {
-          "src": "assets/ios-channel-thread-dark.png",
+          "src": "assets/ios-billing-member-dark.png",
           "width": 804,
           "height": 1748,
-          "sha256": "4faff9122cc2e40c8b7439e6cc5265290e6fe67880e5d18765a38d5dab5351b1",
+          "sha256": "c92690fcf524f431863435f08990f89839b725d919a6deb71733e5cd971bddda",
           "provenance": {
-            "sourceRevision": "offloop-real-captures-2026-12",
-            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
-            "runtime": "iOS 27.0 Simulator (Offloop.app)",
-            "locale": "en",
-            "captureDate": "2026-12-13T13:38:00+08:00",
-            "fixture": false,
+            "sourceRevision": "offloop-ios-demo",
+            "fixture": true,
+            "device": "iPhone 17 Pro (2x Retina)",
+            "runtime": "iOS 27.0",
             "theme": "dark",
-            "capture": "ChannelThreadSheet showing root message and agent checklist reply"
+            "locale": "en_US",
+            "captureDate": "2026-12-13"
           }
         }
       }
     },
-    "ios-channel-files": {
-      "title": "Channel files sheet",
+    "billing-read-error": {
+      "title": "Unable to check billing",
       "platform": "mobile",
+      "historical": false,
+      "versionLabel": "iPhone 17 Pro · iOS 27.0 fixture",
       "variants": {
         "light": {
-          "src": "assets/ios-channel-files-light.png",
+          "src": "assets/ios-billing-read-error-light.png",
           "width": 804,
           "height": 1748,
-          "sha256": "0233ca17f8375dc1ce2e93ad1edfe96543d21c27041f2ac5884e0f7c116d50b8",
+          "sha256": "80667df57daf47ef6019f0ca5ebc8aa730714bcbc30f6bb8074ca1ff76bf1875",
           "provenance": {
-            "sourceRevision": "offloop-real-captures-2026-12",
-            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
-            "runtime": "iOS 27.0 Simulator (Offloop.app)",
-            "locale": "en",
-            "captureDate": "2026-12-13T13:38:00+08:00",
-            "fixture": false,
+            "sourceRevision": "offloop-ios-demo",
+            "fixture": true,
+            "device": "iPhone 17 Pro (2x Retina)",
+            "runtime": "iOS 27.0",
             "theme": "light",
-            "capture": "ChannelFilesSheet listing shared onboarding PDF and architecture diagram"
+            "locale": "en_US",
+            "captureDate": "2026-12-13"
           }
         },
         "dark": {
-          "src": "assets/ios-channel-files-dark.png",
+          "src": "assets/ios-billing-read-error-dark.png",
           "width": 804,
           "height": 1748,
-          "sha256": "21d6174320ddbe9acc55b16f2123112d5e467c813beae468fedf5364a6bb56a8",
+          "sha256": "aeba895e6f4ad1747ab98046cab261d0a3ddabfe59f4295ac07d08ac42886bbf",
           "provenance": {
-            "sourceRevision": "offloop-real-captures-2026-12",
-            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
-            "runtime": "iOS 27.0 Simulator (Offloop.app)",
-            "locale": "en",
-            "captureDate": "2026-12-13T13:38:00+08:00",
-            "fixture": false,
+            "sourceRevision": "offloop-ios-demo",
+            "fixture": true,
+            "device": "iPhone 17 Pro (2x Retina)",
+            "runtime": "iOS 27.0",
             "theme": "dark",
-            "capture": "ChannelFilesSheet listing shared onboarding PDF and architecture diagram"
+            "locale": "en_US",
+            "captureDate": "2026-12-13"
           }
         }
       }
     },
-    "ios-composer-mentions": {
-      "title": "Composer @ mention panel",
+    "onboarding-chat": {
+      "title": "Loopie welcome chat",
       "platform": "mobile",
+      "historical": false,
+      "versionLabel": "iPhone 17 Pro · iOS 27.0 fixture",
       "variants": {
         "light": {
-          "src": "assets/ios-composer-mentions-light.png",
+          "src": "assets/ios-onboarding-chat-light.png",
           "width": 804,
           "height": 1748,
-          "sha256": "34d9abc9f107adbcaf84bdb6fac468dc67fb9a82b00866b6a45f8cb424bcfaa9",
+          "sha256": "d48aca416b5033105598c4f629dd8c43476fef595eeaa3d07df149a3cedb26fc",
           "provenance": {
-            "sourceRevision": "offloop-real-captures-2026-12",
-            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
-            "runtime": "iOS 27.0 Simulator (Offloop.app)",
-            "locale": "en",
-            "captureDate": "2026-12-13T13:38:00+08:00",
-            "fixture": false,
+            "sourceRevision": "offloop-ios-demo",
+            "fixture": true,
+            "device": "iPhone 17 Pro (2x Retina)",
+            "runtime": "iOS 27.0",
             "theme": "light",
-            "capture": "MentionSuggestionPanel with All, People, Agents, and Channels filters"
+            "locale": "en_US",
+            "captureDate": "2026-12-13"
           }
         },
         "dark": {
-          "src": "assets/ios-composer-mentions-dark.png",
+          "src": "assets/ios-onboarding-chat-dark.png",
           "width": 804,
           "height": 1748,
-          "sha256": "2782bdaa0464aa0fa14a8737fc76f6f596f9ddca28b4fb2a1d3ca7971b0d1436",
+          "sha256": "3969ab64363cb43dd090d675898354813f323f9374ccca7d71dc108c92c67454",
           "provenance": {
-            "sourceRevision": "offloop-real-captures-2026-12",
-            "device": "iPhone 17 Pro Simulator (iOS 27.0, 2x Retina)",
-            "runtime": "iOS 27.0 Simulator (Offloop.app)",
-            "locale": "en",
-            "captureDate": "2026-12-13T13:38:00+08:00",
-            "fixture": false,
+            "sourceRevision": "offloop-ios-demo",
+            "fixture": true,
+            "device": "iPhone 17 Pro (2x Retina)",
+            "runtime": "iOS 27.0",
             "theme": "dark",
-            "capture": "MentionSuggestionPanel with All, People, Agents, and Channels filters"
+            "locale": "en_US",
+            "captureDate": "2026-12-13"
+          }
+        }
+      }
+    },
+    "conversations": {
+      "title": "Conversations",
+      "platform": "mobile",
+      "historical": false,
+      "versionLabel": "iPhone 17 Pro · iOS 27.0 fixture",
+      "variants": {
+        "light": {
+          "src": "assets/ios-conversations-light.png",
+          "width": 804,
+          "height": 1748,
+          "sha256": "a86fd7931ba22c4c0026a633ad93a103b59574dcd3f896e7eb1dbfcefe3388aa",
+          "provenance": {
+            "sourceRevision": "offloop-ios-demo",
+            "fixture": true,
+            "device": "iPhone 17 Pro (2x Retina)",
+            "runtime": "iOS 27.0",
+            "theme": "light",
+            "locale": "en_US",
+            "captureDate": "2026-12-13"
+          }
+        },
+        "dark": {
+          "src": "assets/ios-conversations-dark.png",
+          "width": 804,
+          "height": 1748,
+          "sha256": "f990a8c9dcd93d7660ad324e24203d4ef5f74a2c92ab8f5ff034ddfbd6ef0cc5",
+          "provenance": {
+            "sourceRevision": "offloop-ios-demo",
+            "fixture": true,
+            "device": "iPhone 17 Pro (2x Retina)",
+            "runtime": "iOS 27.0",
+            "theme": "dark",
+            "locale": "en_US",
+            "captureDate": "2026-12-13"
+          }
+        }
+      }
+    },
+    "channel-chat": {
+      "title": "Channel chat",
+      "platform": "mobile",
+      "historical": false,
+      "versionLabel": "iPhone 17 Pro · iOS 27.0 fixture",
+      "variants": {
+        "light": {
+          "src": "assets/ios-channel-chat-light.png",
+          "width": 804,
+          "height": 1748,
+          "sha256": "e7bf7aea92abed4b2acd1cd4ee98b5f3b37692cc0defba4f5706b7f6b47efd7e",
+          "provenance": {
+            "sourceRevision": "offloop-ios-demo",
+            "fixture": true,
+            "device": "iPhone 17 Pro (2x Retina)",
+            "runtime": "iOS 27.0",
+            "theme": "light",
+            "locale": "en_US",
+            "captureDate": "2026-12-13"
+          }
+        },
+        "dark": {
+          "src": "assets/ios-channel-chat-dark.png",
+          "width": 804,
+          "height": 1748,
+          "sha256": "4c71b75111324bb83beeb98560c2599a7b9b8c148cb4932247ff012d891df540",
+          "provenance": {
+            "sourceRevision": "offloop-ios-demo",
+            "fixture": true,
+            "device": "iPhone 17 Pro (2x Retina)",
+            "runtime": "iOS 27.0",
+            "theme": "dark",
+            "locale": "en_US",
+            "captureDate": "2026-12-13"
           }
         }
       }
@@ -1681,92 +1757,166 @@
     }
   },
   "graph": {
-    "width": 8490,
-    "height": 1996,
+    "width": 9590,
+    "height": 2050,
     "nodes": [
       {
         "id": "start",
         "kind": "text",
         "x": 28,
-        "y": 290,
+        "y": 298,
         "width": 264,
         "title": "For Coding Agents",
         "state": "1. npx skills add BIAsia/ui-journey-review\n2. Capture real Light/Dark states → assets/\n3. Run layout.py + build.py (zero deps)\n4. Inspect in browser & deliver REVIEW.md"
       },
       {
-        "id": "ios-login",
+        "id": "welcome",
         "kind": "screen",
-        "screen": "ios-login",
+        "title": "Welcome to Offloop",
+        "state": "Landing · Google or Email",
+        "screen": "welcome",
         "x": 410,
-        "y": 72,
-        "width": 200,
-        "title": "Sign in to Offloop",
-        "state": "Native iOS · Google, GitHub, Dev"
+        "y": 90,
+        "width": 200
       },
       {
-        "id": "ios-push-prompt",
-        "kind": "screen",
-        "screen": "ios-push-prompt",
-        "x": 730,
-        "y": 72,
-        "width": 200,
-        "title": "Push permission prompt",
-        "state": "Fires right after auth (no primer)"
-      },
-      {
-        "id": "ios-gate",
+        "id": "auth-method",
         "kind": "decision",
-        "x": 1050,
-        "y": 320,
-        "width": 180,
-        "title": "Workspace\nready?"
+        "title": "Sign-in\nmethod?",
+        "x": 710,
+        "y": 328,
+        "width": 176
       },
       {
-        "id": "ios-home-populated",
+        "id": "email-signin",
         "kind": "screen",
-        "screen": "ios-home-populated",
-        "x": 1360,
-        "y": 72,
-        "width": 200,
-        "title": "Workspace home",
-        "state": "Onboarding cards, chats & @1"
+        "title": "Continue with Email",
+        "state": "Email & password sheet",
+        "screen": "email-signin",
+        "x": 1000,
+        "y": 90,
+        "width": 200
       },
       {
-        "id": "ios-search-sheet",
+        "id": "email-verify",
         "kind": "screen",
-        "screen": "ios-search-sheet",
-        "x": 1710,
-        "y": 72,
-        "width": 200,
-        "title": "Explore channels",
-        "state": "All / Recent tabs + nested tree"
+        "title": "Check your email",
+        "state": "New email · polling link",
+        "screen": "email-verify",
+        "x": 1330,
+        "y": 90,
+        "width": 200
       },
       {
-        "id": "ios-workspace-settings",
-        "kind": "screen",
-        "screen": "ios-workspace-settings",
-        "x": 2200,
-        "y": 72,
-        "width": 200,
-        "title": "Workspace settings",
-        "state": "Liquid Glass switcher & Log out"
+        "id": "admission-gate",
+        "kind": "decision",
+        "title": "Registration\ninvite required?",
+        "x": 1670,
+        "y": 328,
+        "width": 180
       },
       {
-        "id": "ios-channel-transcript",
+        "id": "waitlist-card",
         "kind": "screen",
-        "screen": "ios-channel-transcript",
-        "x": 2580,
-        "y": 72,
-        "width": 200,
-        "title": "Welcome & Setup",
-        "state": "Loopie checklist, thread & 👍"
+        "title": "Waitlist card",
+        "state": "#1,343 · Fixed light theme",
+        "screen": "waitlist-card",
+        "x": 2000,
+        "y": 90,
+        "width": 200
+      },
+      {
+        "id": "invite-code",
+        "kind": "screen",
+        "title": "Enter invite code",
+        "state": "6-character invite gate",
+        "screen": "invite-code",
+        "x": 2350,
+        "y": 90,
+        "width": 200
+      },
+      {
+        "id": "onboarding-gate",
+        "kind": "decision",
+        "title": "Onboarding\nrequired?",
+        "x": 2730,
+        "y": 328,
+        "width": 180
+      },
+      {
+        "id": "onboarding-interests",
+        "kind": "screen",
+        "title": "Pick interests",
+        "state": "Step 1 · Selected · Continue active",
+        "screen": "onboarding-interests",
+        "x": 3070,
+        "y": 90,
+        "width": 200
+      },
+      {
+        "id": "onboarding-workspace",
+        "kind": "screen",
+        "title": "Workspace setup",
+        "state": "Step 2 · Tools & name",
+        "screen": "onboarding-workspace",
+        "x": 3410,
+        "y": 90,
+        "width": 200
+      },
+      {
+        "id": "billing-gate",
+        "kind": "decision",
+        "title": "Billing entry\nactive?",
+        "x": 3750,
+        "y": 328,
+        "width": 180
+      },
+      {
+        "id": "onboarding-chat",
+        "kind": "screen",
+        "title": "Loopie welcome chat",
+        "state": "Loopie direct chat · Welcome",
+        "screen": "onboarding-chat",
+        "x": 4110,
+        "y": 90,
+        "width": 200
+      },
+      {
+        "id": "conversations",
+        "kind": "screen",
+        "title": "Conversations",
+        "state": "Loopie first (D10) · Channels",
+        "screen": "conversations",
+        "x": 3070,
+        "y": 780,
+        "width": 200
+      },
+      {
+        "id": "channel-chat",
+        "kind": "screen",
+        "title": "Channel chat",
+        "state": "launch-review · Matched avatars",
+        "screen": "channel-chat",
+        "x": 3410,
+        "y": 780,
+        "width": 200
+      },
+      {
+        "id": "billing-activation",
+        "kind": "screen",
+        "title": "Billing activation",
+        "state": "Web setup · 3D card gate",
+        "screen": "billing-activation",
+        "x": 3740,
+        "y": 780,
+        "width": 200
       },
       {
         "id": "el-desktop",
         "kind": "screen",
         "screen": "el-desktop",
-        "x": 3460,
-        "y": 148,
+        "x": 4560,
+        "y": 156,
         "width": 440,
         "title": "Settings → Desktop",
         "state": "Computer use permissions, menu bar & workspaces"
@@ -1775,8 +1925,8 @@
         "id": "el-computers",
         "kind": "screen",
         "screen": "el-computers",
-        "x": 4050,
-        "y": 148,
+        "x": 5150,
+        "y": 156,
         "width": 440,
         "title": "Settings → Computers",
         "state": "Mona MBP + Codex, Claude Code & Antigravity"
@@ -1785,8 +1935,8 @@
         "id": "el-computer-detail",
         "kind": "screen",
         "screen": "el-computer-detail",
-        "x": 4640,
-        "y": 148,
+        "x": 5740,
+        "y": 156,
         "width": 440,
         "title": "Computer detail (Mona MBP)",
         "state": "Ready · Mac17,9 · 6 computer-use capabilities"
@@ -1795,8 +1945,8 @@
         "id": "el-agent-claude",
         "kind": "screen",
         "screen": "el-agent-claude",
-        "x": 5230,
-        "y": 148,
+        "x": 6330,
+        "y": 156,
         "width": 440,
         "title": "Claude Code (Mona MBP)",
         "state": "Runtime 2.1.222 → 2.1.346 · Ultra · Authorize"
@@ -1805,8 +1955,8 @@
         "id": "el-agents-directory",
         "kind": "screen",
         "screen": "el-agents-directory",
-        "x": 5820,
-        "y": 148,
+        "x": 6920,
+        "y": 156,
         "width": 440,
         "title": "Workspace Agents directory",
         "state": "My Agents with all Local Agents + Discover"
@@ -1815,8 +1965,8 @@
         "id": "el-profile-claude",
         "kind": "screen",
         "screen": "el-profile-claude",
-        "x": 6410,
-        "y": 148,
+        "x": 7510,
+        "y": 156,
         "width": 440,
         "title": "Claude Code profile",
         "state": "Ready · Mona MBP · 15 Skills · 5 Authorizations"
@@ -1825,8 +1975,8 @@
         "id": "el-local-agent-dm",
         "kind": "screen",
         "screen": "el-local-agent-dm",
-        "x": 7000,
-        "y": 148,
+        "x": 8100,
+        "y": 156,
         "width": 440,
         "title": "Direct chat with Claude Code",
         "state": "Local agents sidebar + My Agent direct channel"
@@ -1835,8 +1985,8 @@
         "id": "el-device-picker",
         "kind": "screen",
         "screen": "el-device-picker",
-        "x": 7590,
-        "y": 148,
+        "x": 8690,
+        "y": 156,
         "width": 440,
         "title": "Run on Mona MBP / Cloud",
         "state": "Composer execution target popover"
@@ -1844,164 +1994,450 @@
       {
         "id": "exported",
         "kind": "text",
-        "x": 8180,
-        "y": 306,
+        "x": 9280,
+        "y": 314,
         "width": 230,
         "title": "One static folder",
-        "state": "88 real captures · Zero backend · Share anywhere"
+        "state": "92 verified captures · Zero backend · Share anywhere"
       }
     ],
     "edges": [
       {
         "from": "start",
-        "to": "ios-login",
+        "to": "welcome",
         "points": [
           [
             304,
-            358
+            366
           ],
           [
             398,
-            358
+            366
           ]
         ],
         "label": "Install & run",
         "labelAt": [
           351,
-          336
+          344
         ]
       },
       {
-        "from": "ios-login",
-        "to": "ios-push-prompt",
+        "from": "welcome",
+        "to": "auth-method",
         "points": [
           [
-            622,
-            358
+            610,
+            366
           ],
           [
-            718,
-            358
+            710,
+            366
           ]
-        ],
-        "label": "Google OAuth",
-        "labelAt": [
-          670,
-          336
         ]
       },
       {
-        "from": "ios-push-prompt",
-        "to": "ios-gate",
+        "from": "auth-method",
+        "to": "email-signin",
         "points": [
           [
-            942,
-            358
+            886,
+            366
           ],
           [
-            1038,
-            358
+            1000,
+            366
           ]
         ],
-        "label": "Allow / Skip",
+        "label": "Email",
         "labelAt": [
-          990,
-          336
+          943,
+          344
         ]
       },
       {
-        "from": "ios-gate",
-        "to": "ios-home-populated",
+        "from": "email-signin",
+        "to": "email-verify",
         "points": [
           [
-            1242,
-            358
+            1200,
+            366
           ],
           [
-            1348,
-            358
+            1330,
+            366
           ]
         ],
-        "label": "Populated",
+        "label": "New email",
         "labelAt": [
-          1295,
-          336
+          1265,
+          344
         ]
       },
       {
-        "from": "ios-home-populated",
-        "to": "ios-search-sheet",
+        "from": "email-verify",
+        "to": "admission-gate",
         "points": [
           [
-            1572,
-            358
+            1530,
+            366
           ],
           [
-            1698,
-            358
+            1670,
+            366
           ]
         ],
-        "label": "Search icon",
+        "label": "Verified",
         "labelAt": [
-          1635,
-          336
+          1600,
+          344
         ]
       },
       {
-        "from": "ios-search-sheet",
-        "to": "ios-workspace-settings",
+        "from": "auth-method",
+        "to": "admission-gate",
         "points": [
           [
-            1922,
-            358
+            798,
+            328
           ],
           [
-            2188,
-            358
+            798,
+            34
+          ],
+          [
+            1760,
+            34
+          ],
+          [
+            1760,
+            328
           ]
         ],
-        "label": "Workspace gear",
+        "label": "Continue with Google · OAuth",
         "labelAt": [
-          2055,
-          336
+          1279,
+          34
         ]
       },
       {
-        "from": "ios-workspace-settings",
-        "to": "ios-channel-transcript",
+        "from": "admission-gate",
+        "to": "waitlist-card",
         "points": [
           [
-            2412,
-            358
+            1850,
+            366
           ],
           [
-            2568,
-            358
+            2000,
+            366
           ]
         ],
-        "label": "Open channel",
+        "label": "Waitlisted",
         "labelAt": [
-          2490,
-          336
+          1925,
+          344
         ]
       },
       {
-        "from": "ios-channel-transcript",
+        "from": "waitlist-card",
+        "to": "invite-code",
+        "points": [
+          [
+            2200,
+            366
+          ],
+          [
+            2350,
+            366
+          ]
+        ],
+        "label": "Enter invite code",
+        "labelAt": [
+          2275,
+          344
+        ]
+      },
+      {
+        "from": "admission-gate",
+        "to": "invite-code",
+        "points": [
+          [
+            1760,
+            404
+          ],
+          [
+            1760,
+            680
+          ],
+          [
+            2450,
+            680
+          ],
+          [
+            2450,
+            592
+          ]
+        ],
+        "label": "Not waitlisted",
+        "labelAt": [
+          1910,
+          660
+        ]
+      },
+      {
+        "from": "invite-code",
+        "to": "onboarding-gate",
+        "points": [
+          [
+            2550,
+            366
+          ],
+          [
+            2730,
+            366
+          ]
+        ],
+        "label": "Valid code",
+        "labelAt": [
+          2635,
+          344
+        ]
+      },
+      {
+        "from": "admission-gate",
+        "to": "onboarding-gate",
+        "points": [
+          [
+            1760,
+            404
+          ],
+          [
+            1760,
+            745
+          ],
+          [
+            2640,
+            745
+          ],
+          [
+            2640,
+            366
+          ],
+          [
+            2730,
+            366
+          ]
+        ],
+        "label": "Open / Admitted",
+        "labelAt": [
+          1930,
+          725
+        ]
+      },
+      {
+        "from": "waitlist-card",
+        "to": "onboarding-gate",
+        "points": [
+          [
+            2100,
+            90
+          ],
+          [
+            2100,
+            34
+          ],
+          [
+            2820,
+            34
+          ],
+          [
+            2820,
+            328
+          ]
+        ],
+        "label": "Admitted on poll / return",
+        "labelAt": [
+          2460,
+          34
+        ]
+      },
+      {
+        "from": "onboarding-gate",
+        "to": "onboarding-interests",
+        "points": [
+          [
+            2910,
+            366
+          ],
+          [
+            3070,
+            366
+          ]
+        ],
+        "label": "New user",
+        "labelAt": [
+          2990,
+          344
+        ]
+      },
+      {
+        "from": "onboarding-interests",
+        "to": "onboarding-workspace",
+        "points": [
+          [
+            3270,
+            366
+          ],
+          [
+            3410,
+            366
+          ]
+        ],
+        "label": "Continue",
+        "labelAt": [
+          3340,
+          344
+        ]
+      },
+      {
+        "from": "onboarding-workspace",
+        "to": "billing-gate",
+        "points": [
+          [
+            3610,
+            366
+          ],
+          [
+            3750,
+            366
+          ]
+        ],
+        "label": "Confirm",
+        "labelAt": [
+          3680,
+          344
+        ]
+      },
+      {
+        "from": "billing-gate",
+        "to": "onboarding-chat",
+        "points": [
+          [
+            3930,
+            366
+          ],
+          [
+            4110,
+            366
+          ]
+        ],
+        "label": "Active",
+        "labelAt": [
+          4020,
+          344
+        ]
+      },
+      {
+        "from": "billing-gate",
+        "to": "billing-activation",
+        "points": [
+          [
+            3840,
+            404
+          ],
+          [
+            3840,
+            780
+          ]
+        ],
+        "label": "Payment required",
+        "labelAt": [
+          3840,
+          620
+        ]
+      },
+      {
+        "from": "billing-activation",
+        "to": "onboarding-chat",
+        "points": [
+          [
+            3940,
+            1056
+          ],
+          [
+            4210,
+            1056
+          ],
+          [
+            4210,
+            592
+          ]
+        ],
+        "label": "I've completed setup",
+        "labelAt": [
+          4085,
+          1034
+        ]
+      },
+      {
+        "from": "onboarding-gate",
+        "to": "conversations",
+        "points": [
+          [
+            2820,
+            404
+          ],
+          [
+            2820,
+            1056
+          ],
+          [
+            3070,
+            1056
+          ]
+        ],
+        "label": "Already onboarded",
+        "labelAt": [
+          2945,
+          1034
+        ]
+      },
+      {
+        "from": "conversations",
+        "to": "channel-chat",
+        "points": [
+          [
+            3270,
+            1056
+          ],
+          [
+            3410,
+            1056
+          ]
+        ],
+        "label": "Auto-open / Tap",
+        "labelAt": [
+          3340,
+          1034
+        ]
+      },
+      {
+        "from": "onboarding-chat",
         "to": "el-desktop",
         "points": [
           [
-            2792,
-            358
+            4322,
+            366
           ],
           [
-            3448,
-            358
+            4548,
+            366
           ]
         ],
         "label": "Open macOS Electron app",
         "labelAt": [
-          3120,
-          336
+          4435,
+          344
         ]
       },
       {
@@ -2009,18 +2445,18 @@
         "to": "el-computers",
         "points": [
           [
-            3912,
-            358
+            5012,
+            366
           ],
           [
-            4038,
-            358
+            5138,
+            366
           ]
         ],
         "label": "Open Computers",
         "labelAt": [
-          3975,
-          336
+          5075,
+          344
         ]
       },
       {
@@ -2028,18 +2464,18 @@
         "to": "el-computer-detail",
         "points": [
           [
-            4502,
-            358
+            5602,
+            366
           ],
           [
-            4628,
-            358
+            5728,
+            366
           ]
         ],
         "label": "Inspect Mac",
         "labelAt": [
-          4565,
-          336
+          5665,
+          344
         ]
       },
       {
@@ -2047,18 +2483,18 @@
         "to": "el-agent-claude",
         "points": [
           [
-            5092,
-            358
+            6192,
+            366
           ],
           [
-            5218,
-            358
+            6318,
+            366
           ]
         ],
         "label": "Local agent",
         "labelAt": [
-          5155,
-          336
+          6255,
+          344
         ]
       },
       {
@@ -2066,18 +2502,18 @@
         "to": "el-agents-directory",
         "points": [
           [
-            5682,
-            358
+            6782,
+            366
           ],
           [
-            5808,
-            358
+            6908,
+            366
           ]
         ],
         "label": "Open Agents",
         "labelAt": [
-          5745,
-          336
+          6845,
+          344
         ]
       },
       {
@@ -2085,18 +2521,18 @@
         "to": "el-profile-claude",
         "points": [
           [
-            6272,
-            358
+            7372,
+            366
           ],
           [
-            6398,
-            358
+            7498,
+            366
           ]
         ],
         "label": "Select agent",
         "labelAt": [
-          6335,
-          336
+          7435,
+          344
         ]
       },
       {
@@ -2104,18 +2540,18 @@
         "to": "el-local-agent-dm",
         "points": [
           [
-            6862,
-            358
+            7962,
+            366
           ],
           [
-            6988,
-            358
+            8088,
+            366
           ]
         ],
         "label": "Chat",
         "labelAt": [
-          6925,
-          336
+          8025,
+          344
         ]
       },
       {
@@ -2123,18 +2559,18 @@
         "to": "el-device-picker",
         "points": [
           [
-            7452,
-            358
+            8552,
+            366
           ],
           [
-            7578,
-            358
+            8678,
+            366
           ]
         ],
         "label": "Run on",
         "labelAt": [
-          7515,
-          336
+          8615,
+          344
         ]
       },
       {
@@ -2142,310 +2578,527 @@
         "to": "exported",
         "points": [
           [
-            8042,
-            358
+            9142,
+            366
           ],
           [
-            8168,
-            358
+            9268,
+            366
           ]
         ],
         "label": "build.py",
         "labelAt": [
-          8105,
-          336
+          9205,
+          344
         ]
       }
     ]
   },
   "branches": [
     {
-      "id": "ios-auth-branch",
-      "from": "ios-login",
-      "title": "iOS · Auth & error states",
-      "action": "Explore OAuth & sign-in errors",
+      "id": "auth-branch",
+      "from": "welcome",
+      "title": "Auth in-flight & errors",
+      "action": "Auth states",
       "bounds": {
-        "x": 374,
-        "y": 696,
-        "width": 752,
-        "height": 1220
+        "x": 370,
+        "y": 1340,
+        "width": 1060,
+        "height": 630
       },
       "nodes": [
         {
-          "id": "ios-oauth-alert",
+          "id": "google-inflight",
           "kind": "screen",
-          "screen": "ios-oauth-alert",
+          "title": "Google in flight",
+          "state": "Signing in with Google",
+          "screen": "google-inflight",
           "x": 410,
-          "y": 768,
-          "width": 200,
-          "title": "OAuth consent alert",
-          "state": "Native ASWebAuthenticationSession prompt for offloop.org"
+          "y": 1430,
+          "width": 200
         },
         {
-          "id": "ios-dev-expanded",
+          "id": "auth-error",
           "kind": "screen",
-          "screen": "ios-dev-expanded",
-          "x": 650,
-          "y": 768,
-          "width": 200,
-          "title": "Developer sign-in",
-          "state": "API server, JWT token, and OAuth callback code fields"
+          "title": "Sign-in error",
+          "state": "Callback failure toast",
+          "screen": "auth-error",
+          "x": 660,
+          "y": 1430,
+          "width": 200
         },
         {
-          "id": "ios-dev-401-error",
+          "id": "captcha-error",
           "kind": "screen",
-          "screen": "ios-dev-401-error",
-          "x": 890,
-          "y": 768,
-          "width": 200,
-          "title": "HTTP 401 server error",
-          "state": "Surfaces raw JSON error payload in red banner"
+          "title": "Verification error",
+          "state": "Captcha load failed · Retry",
+          "screen": "captcha-error",
+          "x": 910,
+          "y": 1430,
+          "width": 200
         },
         {
-          "id": "ios-dev-empty-token",
+          "id": "email-verify-error",
           "kind": "screen",
-          "screen": "ios-dev-empty-token",
-          "x": 410,
-          "y": 1348,
-          "width": 200,
-          "title": "Blank token error",
-          "state": "Real bug: Chinese validation copy inside English UI"
-        },
-        {
-          "id": "ios-dev-empty-code",
-          "kind": "screen",
-          "screen": "ios-dev-empty-code",
-          "x": 650,
-          "y": 1348,
-          "width": 200,
-          "title": "Blank code error",
-          "state": "Real bug: Chinese validation copy inside English UI"
+          "title": "Polling error",
+          "state": "Network lost · Check again",
+          "screen": "email-verify-error",
+          "x": 1160,
+          "y": 1430,
+          "width": 200
         }
       ],
       "edges": [
         {
-          "from": "ios-login",
-          "to": "ios-oauth-alert",
+          "from": "welcome",
+          "to": "google-inflight",
           "points": [
             [
               510,
-              642
+              640
             ],
             [
               510,
-              756
+              1430
             ]
           ],
-          "label": "Auth & errors",
+          "label": "Google tap",
           "labelAt": [
             510,
-            671
-          ],
-          "tone": "error"
-        }
-      ]
-    },
-    {
-      "id": "ios-home-branch",
-      "from": "ios-home-populated",
-      "title": "iOS · Home & task states",
-      "action": "Explore empty, error & task states",
-      "bounds": {
-        "x": 1324,
-        "y": 696,
-        "width": 752,
-        "height": 1220
-      },
-      "nodes": [
-        {
-          "id": "ios-home-empty",
-          "kind": "screen",
-          "screen": "ios-home-empty",
-          "x": 1360,
-          "y": 768,
-          "width": 200,
-          "title": "Empty workspace (0 channels)",
-          "state": "First-run empty card with onboarding prompts"
+            1364
+          ]
         },
         {
-          "id": "ios-home-error",
-          "kind": "screen",
-          "screen": "ios-home-error",
-          "x": 1600,
-          "y": 768,
-          "width": 200,
-          "title": "Sidebar fetch error",
-          "state": "Orange warning banner inside Unread messages"
-        },
-        {
-          "id": "ios-home-caught-up",
-          "kind": "screen",
-          "screen": "ios-home-caught-up",
-          "x": 1840,
-          "y": 768,
-          "width": 200,
-          "title": "Caught up (0 unread)",
-          "state": "Recent chats populated; Unread shows caught up"
-        },
-        {
-          "id": "ios-home-tasks",
-          "kind": "screen",
-          "screen": "ios-home-tasks",
-          "x": 1360,
-          "y": 1348,
-          "width": 200,
-          "title": "Needs confirmation",
-          "state": "Home scrolled to pending approval tasks"
-        },
-        {
-          "id": "ios-task-detail",
-          "kind": "screen",
-          "screen": "ios-task-detail",
-          "x": 1600,
-          "y": 1348,
-          "width": 200,
-          "title": "Task detail (TASK-412)",
-          "state": "In Review · Claude Code (Mona MBP) · Source link"
-        },
-        {
-          "id": "ios-search-empty",
-          "kind": "screen",
-          "screen": "ios-search-empty",
-          "x": 1840,
-          "y": 1348,
-          "width": 200,
-          "title": "Search — no matches",
-          "state": "Empty state when channel search finds nothing"
-        }
-      ],
-      "edges": [
-        {
-          "from": "ios-home-populated",
-          "to": "ios-home-empty",
+          "from": "welcome",
+          "to": "auth-error",
           "points": [
             [
-              1460,
-              642
+              510,
+              640
             ],
             [
-              1460,
-              756
+              510,
+              1384
+            ],
+            [
+              760,
+              1384
+            ],
+            [
+              760,
+              1430
             ]
           ],
-          "label": "Home states",
+          "tone": "error",
+          "label": "Auth failed",
           "labelAt": [
-            1460,
-            671
+            660,
+            1364
+          ]
+        },
+        {
+          "from": "email-signin",
+          "to": "captcha-error",
+          "points": [
+            [
+              1100,
+              592
+            ],
+            [
+              1100,
+              1384
+            ],
+            [
+              1010,
+              1384
+            ],
+            [
+              1010,
+              1430
+            ]
+          ],
+          "tone": "error",
+          "label": "Captcha failed",
+          "labelAt": [
+            1010,
+            1364
+          ]
+        },
+        {
+          "from": "email-verify",
+          "to": "email-verify-error",
+          "points": [
+            [
+              1430,
+              592
+            ],
+            [
+              1430,
+              1384
+            ],
+            [
+              1260,
+              1384
+            ],
+            [
+              1260,
+              1430
+            ]
+          ],
+          "tone": "error",
+          "label": "Poll failed",
+          "labelAt": [
+            1300,
+            1364
           ]
         }
       ]
     },
     {
-      "id": "ios-prefs-branch",
-      "from": "ios-workspace-settings",
-      "title": "iOS · Appearance",
-      "action": "Explore Theme picker",
+      "id": "waitlist-branch",
+      "from": "waitlist-card",
+      "title": "Waitlist referrals & errors",
+      "action": "Waitlist states",
       "bounds": {
-        "x": 2164,
-        "y": 696,
-        "width": 272,
-        "height": 640
+        "x": 1510,
+        "y": 1340,
+        "width": 1060,
+        "height": 630
       },
       "nodes": [
         {
-          "id": "ios-theme-picker",
+          "id": "open-reg-error",
           "kind": "screen",
-          "screen": "ios-theme-picker",
-          "x": 2200,
-          "y": 768,
-          "width": 200,
-          "title": "Theme picker",
-          "state": "System / Light / Dark (bug: local state only)"
+          "title": "Open reg failed",
+          "state": "Returns to Welcome + toast",
+          "screen": "open-reg-error",
+          "x": 1550,
+          "y": 1430,
+          "width": 200
+        },
+        {
+          "id": "waitlist-referral",
+          "kind": "screen",
+          "title": "Invite your people",
+          "state": "Move up your waitlist",
+          "screen": "waitlist-referral",
+          "x": 1800,
+          "y": 1430,
+          "width": 200
+        },
+        {
+          "id": "waitlist-load-error",
+          "kind": "screen",
+          "title": "Waitlist load failed",
+          "state": "Retry, invite code, sign out",
+          "screen": "waitlist-load-error",
+          "x": 2050,
+          "y": 1430,
+          "width": 200
+        },
+        {
+          "id": "waitlist-invite-error",
+          "kind": "screen",
+          "title": "Invalid invite code",
+          "state": "Error toast · Keeps input",
+          "screen": "waitlist-invite-error",
+          "x": 2300,
+          "y": 1430,
+          "width": 200
         }
       ],
       "edges": [
         {
-          "from": "ios-workspace-settings",
-          "to": "ios-theme-picker",
+          "from": "admission-gate",
+          "to": "open-reg-error",
           "points": [
             [
-              2300,
-              642
+              1760,
+              404
             ],
             [
-              2300,
-              756
+              1760,
+              1384
+            ],
+            [
+              1650,
+              1384
+            ],
+            [
+              1650,
+              1430
             ]
           ],
-          "label": "Theme",
+          "tone": "error",
+          "label": "Auto-admit failed",
           "labelAt": [
-            2300,
-            671
+            1650,
+            1364
+          ]
+        },
+        {
+          "from": "waitlist-card",
+          "to": "waitlist-referral",
+          "points": [
+            [
+              2100,
+              640
+            ],
+            [
+              2100,
+              1384
+            ],
+            [
+              1900,
+              1384
+            ],
+            [
+              1900,
+              1430
+            ]
+          ],
+          "label": "Move up waitlist",
+          "labelAt": [
+            1900,
+            1364
+          ]
+        },
+        {
+          "from": "waitlist-card",
+          "to": "waitlist-load-error",
+          "points": [
+            [
+              2100,
+              640
+            ],
+            [
+              2100,
+              1384
+            ],
+            [
+              2150,
+              1384
+            ],
+            [
+              2150,
+              1430
+            ]
+          ],
+          "tone": "error",
+          "label": "Read failed",
+          "labelAt": [
+            2170,
+            1364
+          ]
+        },
+        {
+          "from": "invite-code",
+          "to": "waitlist-invite-error",
+          "points": [
+            [
+              2450,
+              592
+            ],
+            [
+              2450,
+              1384
+            ],
+            [
+              2400,
+              1384
+            ],
+            [
+              2400,
+              1430
+            ]
+          ],
+          "tone": "error",
+          "label": "Invalid code",
+          "labelAt": [
+            2400,
+            1364
           ]
         }
       ]
     },
     {
-      "id": "ios-channel-branch",
-      "from": "ios-channel-transcript",
-      "title": "iOS · Channel sheets & composer",
-      "action": "Explore thread, files & @mentions",
+      "id": "onboarding-branch",
+      "from": "onboarding-workspace",
+      "title": "Connectors, errors & billing",
+      "action": "Setup states",
       "bounds": {
-        "x": 2544,
-        "y": 696,
-        "width": 752,
-        "height": 640
+        "x": 2930,
+        "y": 1340,
+        "width": 1060,
+        "height": 630
       },
       "nodes": [
         {
-          "id": "ios-channel-thread",
+          "id": "connector-sheet",
           "kind": "screen",
-          "screen": "ios-channel-thread",
-          "x": 2580,
-          "y": 768,
-          "width": 200,
-          "title": "Thread reply sheet",
-          "state": "Root message + agent setup checklist reply"
+          "title": "Connector connected",
+          "state": "Optional Vault OAuth sheet",
+          "screen": "connector-sheet",
+          "x": 2970,
+          "y": 1430,
+          "width": 200
         },
         {
-          "id": "ios-channel-files",
+          "id": "onboarding-setup-error",
           "kind": "screen",
-          "screen": "ios-channel-files",
-          "x": 2820,
-          "y": 768,
-          "width": 200,
-          "title": "Channel files sheet",
-          "state": "Half-sheet listing shared PDF & PNG assets"
+          "title": "Setup failed",
+          "state": "Toast · Preserves draft",
+          "screen": "onboarding-setup-error",
+          "x": 3220,
+          "y": 1430,
+          "width": 200
         },
         {
-          "id": "ios-composer-mentions",
+          "id": "billing-member",
           "kind": "screen",
-          "screen": "ios-composer-mentions",
-          "x": 3060,
-          "y": 768,
-          "width": 200,
-          "title": "Composer @ mentions",
-          "state": "All / People / Agents / Channels suggestion bar"
+          "title": "Billing (member)",
+          "state": "Prompt to ask admin",
+          "screen": "billing-member",
+          "x": 3470,
+          "y": 1430,
+          "width": 200
+        },
+        {
+          "id": "billing-read-error",
+          "kind": "screen",
+          "title": "Billing check failed",
+          "state": "Unable to verify · Retry",
+          "screen": "billing-read-error",
+          "x": 3720,
+          "y": 1430,
+          "width": 200
         }
       ],
       "edges": [
         {
-          "from": "ios-channel-transcript",
-          "to": "ios-channel-thread",
+          "from": "onboarding-workspace",
+          "to": "connector-sheet",
           "points": [
             [
-              2680,
-              642
+              3510,
+              640
             ],
             [
-              2680,
-              756
+              3510,
+              710
+            ],
+            [
+              3675,
+              710
+            ],
+            [
+              3675,
+              1384
+            ],
+            [
+              3070,
+              1384
+            ],
+            [
+              3070,
+              1430
             ]
           ],
-          "label": "In-channel sheets",
+          "label": "Connect tool",
           "labelAt": [
-            2680,
-            671
+            3070,
+            1364
+          ]
+        },
+        {
+          "from": "onboarding-workspace",
+          "to": "onboarding-setup-error",
+          "points": [
+            [
+              3510,
+              640
+            ],
+            [
+              3510,
+              710
+            ],
+            [
+              3675,
+              710
+            ],
+            [
+              3675,
+              1384
+            ],
+            [
+              3320,
+              1384
+            ],
+            [
+              3320,
+              1430
+            ]
+          ],
+          "tone": "error",
+          "label": "Confirm failed",
+          "labelAt": [
+            3320,
+            1364
+          ]
+        },
+        {
+          "from": "billing-activation",
+          "to": "billing-member",
+          "points": [
+            [
+              3840,
+              1295
+            ],
+            [
+              3840,
+              1384
+            ],
+            [
+              3570,
+              1384
+            ],
+            [
+              3570,
+              1430
+            ]
+          ],
+          "label": "Non-admin member",
+          "labelAt": [
+            3570,
+            1364
+          ]
+        },
+        {
+          "from": "billing-activation",
+          "to": "billing-read-error",
+          "points": [
+            [
+              3840,
+              1295
+            ],
+            [
+              3840,
+              1384
+            ],
+            [
+              3820,
+              1384
+            ],
+            [
+              3820,
+              1430
+            ]
+          ],
+          "tone": "error",
+          "label": "Check failed",
+          "labelAt": [
+            3855,
+            1364
           ]
         }
       ]
@@ -2456,8 +3109,8 @@
       "title": "Electron · Safety modals & About",
       "action": "Explore disconnect, remove & delete modals",
       "bounds": {
-        "x": 3424,
-        "y": 618,
+        "x": 4524,
+        "y": 626,
         "width": 1002,
         "height": 920
       },
@@ -2466,8 +3119,8 @@
           "id": "el-disconnect-modal",
           "kind": "screen",
           "screen": "el-disconnect-modal",
-          "x": 3460,
-          "y": 690,
+          "x": 4560,
+          "y": 698,
           "width": 440,
           "title": "Disconnect workspace modal",
           "state": "Also reveals translucent light-mode dialog backdrop bug"
@@ -2476,8 +3129,8 @@
           "id": "el-remove-modal",
           "kind": "screen",
           "screen": "el-remove-modal",
-          "x": 3950,
-          "y": 690,
+          "x": 5050,
+          "y": 698,
           "width": 440,
           "title": "Remove computer modal",
           "state": "Warns that local agents will not return automatically"
@@ -2486,8 +3139,8 @@
           "id": "el-delete-agent-modal",
           "kind": "screen",
           "screen": "el-delete-agent-modal",
-          "x": 3460,
-          "y": 1120,
+          "x": 4560,
+          "y": 1128,
           "width": 440,
           "title": "Delete local agent modal",
           "state": "Removes from workspace while keeping local CLI intact"
@@ -2496,8 +3149,8 @@
           "id": "el-about-desktop",
           "kind": "screen",
           "screen": "el-about-desktop",
-          "x": 3950,
-          "y": 1120,
+          "x": 5050,
+          "y": 1128,
           "width": 440,
           "title": "About Offloop Desktop",
           "state": "macOS 27.0.1, build version, and update check"
@@ -2509,18 +3162,18 @@
           "to": "el-disconnect-modal",
           "points": [
             [
-              3680,
-              560
+              4780,
+              568
             ],
             [
-              3680,
-              678
+              4780,
+              686
             ]
           ],
           "label": "Safety & system",
           "labelAt": [
-            3680,
-            591
+            4780,
+            599
           ],
           "tone": "error"
         }
@@ -2532,8 +3185,8 @@
       "title": "Electron · Multi-agent runtimes & accounts",
       "action": "Explore Codex, Antigravity & accounts",
       "bounds": {
-        "x": 4604,
-        "y": 618,
+        "x": 5704,
+        "y": 626,
         "width": 1492,
         "height": 920
       },
@@ -2542,8 +3195,8 @@
           "id": "el-agent-codex",
           "kind": "screen",
           "screen": "el-agent-codex",
-          "x": 4640,
-          "y": 690,
+          "x": 5740,
+          "y": 698,
           "width": 440,
           "title": "Codex on Mona MBP2",
           "state": "Update 0.177.4 · Pro plan · 7-day limit 100% left"
@@ -2552,8 +3205,8 @@
           "id": "el-agent-antigravity",
           "kind": "screen",
           "screen": "el-agent-antigravity",
-          "x": 5130,
-          "y": 690,
+          "x": 6230,
+          "y": 698,
           "width": 440,
           "title": "Antigravity (Mona MBP)",
           "state": "Google AI Ultra · 4 live 5-hour / 7-day quota bars"
@@ -2562,8 +3215,8 @@
           "id": "el-profile-antigravity",
           "kind": "screen",
           "screen": "el-profile-antigravity",
-          "x": 5620,
-          "y": 690,
+          "x": 6720,
+          "y": 698,
           "width": 440,
           "title": "Antigravity profile",
           "state": "Workspace profile with Mona MBP specs & skills"
@@ -2572,8 +3225,8 @@
           "id": "el-settings-agents",
           "kind": "screen",
           "screen": "el-settings-agents",
-          "x": 4640,
-          "y": 1120,
+          "x": 5740,
+          "y": 1128,
           "width": 440,
           "title": "Settings → Agents",
           "state": "Workspace default token source and model effort"
@@ -2582,8 +3235,8 @@
           "id": "el-model-accounts",
           "kind": "screen",
           "screen": "el-model-accounts",
-          "x": 5130,
-          "y": 1120,
+          "x": 6230,
+          "y": 1128,
           "width": 440,
           "title": "Settings → Model accounts",
           "state": "Connected provider accounts and Add account entry"
@@ -2595,18 +3248,18 @@
           "to": "el-agent-codex",
           "points": [
             [
-              4860,
-              560
+              5960,
+              568
             ],
             [
-              4860,
-              678
+              5960,
+              686
             ]
           ],
           "label": "Other local agents",
           "labelAt": [
-            4860,
-            591
+            5960,
+            599
           ]
         }
       ]
@@ -2617,8 +3270,8 @@
       "title": "Electron · Edit, Channel tools & ⌘K Search",
       "action": "Explore edit, retry, files & search",
       "bounds": {
-        "x": 6374,
-        "y": 618,
+        "x": 7474,
+        "y": 626,
         "width": 1492,
         "height": 920
       },
@@ -2627,8 +3280,8 @@
           "id": "el-profile-edit",
           "kind": "screen",
           "screen": "el-profile-edit",
-          "x": 6410,
-          "y": 690,
+          "x": 7510,
+          "y": 698,
           "width": 440,
           "title": "Edit Local Agent",
           "state": "Name, Description, Instructions, Public profile & routing"
@@ -2637,8 +3290,8 @@
           "id": "el-channel-chat",
           "kind": "screen",
           "screen": "el-channel-chat",
-          "x": 6900,
-          "y": 690,
+          "x": 8000,
+          "y": 698,
           "width": 440,
           "title": "Channel chat + failed Retry",
           "state": "Local agents sidebar + failed run inline Retry CTA"
@@ -2647,8 +3300,8 @@
           "id": "el-local-agent-files",
           "kind": "screen",
           "screen": "el-local-agent-files",
-          "x": 7390,
-          "y": 690,
+          "x": 8490,
+          "y": 698,
           "width": 440,
           "title": "Local Agent Files tab",
           "state": "Files view inside direct chat with Claude Code"
@@ -2657,8 +3310,8 @@
           "id": "el-channel-mention",
           "kind": "screen",
           "screen": "el-channel-mention",
-          "x": 6410,
-          "y": 1120,
+          "x": 7510,
+          "y": 1128,
           "width": 440,
           "title": "Composer @ mention",
           "state": "In-channel @ mention picker popover"
@@ -2667,8 +3320,8 @@
           "id": "el-command-search",
           "kind": "screen",
           "screen": "el-command-search",
-          "x": 6900,
-          "y": 1120,
+          "x": 8000,
+          "y": 1128,
           "width": 440,
           "title": "⌘K Search (empty)",
           "state": "Global command search before entering query"
@@ -2677,8 +3330,8 @@
           "id": "el-command-results",
           "kind": "screen",
           "screen": "el-command-results",
-          "x": 7390,
-          "y": 1120,
+          "x": 8490,
+          "y": 1128,
           "width": 440,
           "title": "⌘K Search (\"Claude\")",
           "state": "Live command search matching local agents"
@@ -2690,18 +3343,18 @@
           "to": "el-profile-edit",
           "points": [
             [
-              6630,
-              560
+              7730,
+              568
             ],
             [
-              6630,
-              678
+              7730,
+              686
             ]
           ],
           "label": "Edit & chat tools",
           "labelAt": [
-            6630,
-            591
+            7730,
+            599
           ]
         }
       ]
@@ -2709,7 +3362,15 @@
   ],
   "nodeAliases": {
     "what": "start",
-    "ios": "ios-login",
+    "ios": "welcome",
+    "landing": "welcome",
+    "login": "welcome",
+    "waitlist": "waitlist-card",
+    "invite": "invite-code",
+    "onboarding": "onboarding-interests",
+    "billing": "billing-activation",
+    "chat": "onboarding-chat",
+    "loopie": "onboarding-chat",
     "mac": "el-desktop",
     "electron": "el-desktop",
     "local-agents": "el-computers",

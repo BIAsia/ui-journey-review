@@ -20,16 +20,16 @@ describe('layoutJourney & defineJourney auto-layout engine', () => {
           title: 'Login',
           platform: 'mobile',
           variants: {
-            light: { src: 'assets/ios-login-light.png' },
-            dark: { src: 'assets/ios-login-dark.png' },
+            light: { src: 'assets/ios-welcome-light.png' },
+            dark: { src: 'assets/ios-welcome-dark.png' },
           },
         },
         oauth: {
-          title: 'OAuth alert',
+          title: 'Auth error',
           platform: 'mobile',
           variants: {
-            light: { src: 'assets/ios-oauth-alert-light.png' },
-            dark: { src: 'assets/ios-oauth-alert-dark.png' },
+            light: { src: 'assets/ios-auth-error-light.png' },
+            dark: { src: 'assets/ios-auth-error-dark.png' },
           },
         },
         computers: {

@@ -12,7 +12,7 @@ const OUTLINE = path.join(ROOT, 'skills/ui-journey-review/assets/examples/flow-o
 const INTRO_SITE = path.join(ROOT, 'site/journey.json');
 
 describe('Node builder & validator parity', () => {
-  test('builds viewer-walkthrough, flow-outline, and 88-capture intro site cleanly', async () => {
+  test('builds viewer-walkthrough, flow-outline, and 92-capture intro site cleanly', async () => {
     const tmp = await mkdtemp(path.join(os.tmpdir(), 'ujr-build-test-'));
     try {
       const r1 = await buildJourney({ input: WALKTHROUGH, output: path.join(tmp, 'walkthrough') });
@@ -30,7 +30,7 @@ describe('Node builder & validator parity', () => {
       assert.equal(r2.screenshots, 0);
 
       const r3 = await buildJourney({ input: INTRO_SITE, output: path.join(tmp, 'site') });
-      assert.equal(r3.screenshots, 88);
+      assert.equal(r3.screenshots, 92);
     } finally {
       await rm(tmp, { recursive: true, force: true });
     }
@@ -72,7 +72,7 @@ describe('Node builder & validator parity', () => {
   });
 
   test('inspectImage & readImageDimensions parse PNG, JPEG, and WebP headers natively', async () => {
-    const pngPath = path.join(ROOT, 'site/assets/ios-login-light.png');
+    const pngPath = path.join(ROOT, 'site/assets/ios-welcome-light.png');
     const pngInfo = await inspectImage(pngPath);
     assert.equal(pngInfo.format, 'png');
     assert.equal(pngInfo.width, 804);
