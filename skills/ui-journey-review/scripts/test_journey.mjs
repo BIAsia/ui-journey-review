@@ -830,4 +830,56 @@ describe('journey viewer interactions', {skip}, () => {
     assert.ok(Math.abs(worldCenterAfter[0] - worldCenterBefore[0]) < 1, 'centre X stayed anchored');
     assert.ok(Math.abs(worldCenterAfter[1] - worldCenterBefore[1]) < 1, 'centre Y stayed anchored');
   }));
+
+  test('warms dual-layer standby images, swaps themes with zero DOM churn, and restores dark theme with zero FOUC', () => withPage('/', async page => {
+    // Pure-CSS --lqip integer is emitted on every screen button from build-time PNG decoding.
+    const lqip = await page.evaluate(`document.querySelector('#node-overview .screen-button').style.getPropertyValue('--lqip')`);
+    assert.match(lqip.trim(), /^-?\d+$/, `valid --lqip integer (got ${lqip})`);
+
+    // Hovering the theme toggle escalates opposite-theme standby layer warming immediately.
+    await page.mouse('mouseMoved', await page.center('.theme-switch'), {button:'none', buttons:0});
+    await page.waitFor(`!!document.querySelector('#node-overview img[data-layer="dark"].is-standby')`, 'dark standby layer warmed on hover');
+
+    // Capture exact DOM identity of both layers before toggling theme: neither node is detached or has .src mutated.
+    await page.evaluate(`(() => {
+      window.__lightImg = document.querySelector('#node-overview img[data-layer="light"]');
+      window.__darkImg = document.querySelector('#node-overview img[data-layer="dark"]');
+      window.__lightSrc = window.__lightImg.src;
+      window.__darkSrc = window.__darkImg.src;
+    })()`);
+
+    await page.click(await page.center('.journey-header .theme-option:last-child'));
+    await page.waitFor(`document.documentElement.dataset.theme === 'dark'`, 'dark theme active');
+    const swapped = await page.evaluate(`(() => ({
+      sameLightNode: document.querySelector('#node-overview img[data-layer="light"]') === window.__lightImg,
+      sameDarkNode: document.querySelector('#node-overview img[data-layer="dark"]') === window.__darkImg,
+      lightSrcUnchanged: window.__lightImg.src === window.__lightSrc,
+      darkSrcUnchanged: window.__darkImg.src === window.__darkSrc,
+      darkActive: window.__darkImg.classList.contains('is-active'),
+      lightStandby: window.__lightImg.classList.contains('is-standby'),
+      darkComplete: window.__darkImg.complete && window.__darkImg.naturalWidth > 0,
+    }))()`);
+    assert.deepEqual(swapped, {
+      sameLightNode: true,
+      sameDarkNode: true,
+      lightSrcUnchanged: true,
+      darkSrcUnchanged: true,
+      darkActive: true,
+      lightStandby: true,
+      darkComplete: true,
+    });
+
+    // Reloading while dark is persisted applies data-theme="dark" in <head> before runtime runs (zero FOUC) and injects dark preloads.
+    await page.send('Page.reload');
+    await page.waitFor(`document.readyState === 'complete' && document.documentElement.dataset.theme === 'dark' && [...document.images].every(i => i.complete)`, 'dark reload');
+    const reloadState = await page.evaluate(`(() => ({
+      theme: document.documentElement.dataset.theme,
+      darkPreloads: [...document.querySelectorAll('link[rel="preload"][as="image"]')].filter(l => l.href.includes('-dark.')).length,
+      activeLayer: document.querySelector('#node-overview img.is-active')?.dataset.layer,
+    }))()`);
+    assert.equal(reloadState.theme, 'dark');
+    assert.ok(reloadState.darkPreloads >= 1, 'dark reload injected dark image preloads');
+    assert.equal(reloadState.activeLayer, 'dark');
+    await page.evaluate(`localStorage.removeItem('journey-theme')`);
+  }));
 });

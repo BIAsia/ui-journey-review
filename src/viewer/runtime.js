@@ -97,28 +97,114 @@ export function mountJourney(root, data, options = {}) {
   themeHost.dataset.theme = theme;
   const themeButtons = [];
   const imageBindings = [];
-  const variantFor = screen => screen.variants?.[theme] || screen;
+  const variantFor = (screen, target = theme) => screen.variants?.[target] || screen;
   // Card shape follows the capture's platform: the screen's own, else the journey's, else a portrait capture is mobile.
   const platformFor = screen => screen.platform || data.platform || (screen.variants?.light?.height > screen.variants?.light?.width ? 'mobile' : 'desktop-web');
-  // Light / Dark as two pressed-state icon buttons in the header.
+  const setLqip = (el, variant) => {
+    if (!el) return;
+    if (Number.isInteger(variant?.lqip)) el.style.setProperty('--lqip', String(variant.lqip));
+    else el.style.removeProperty('--lqip');
+  };
+  const decodeImage = img => {
+    if (!img) return Promise.resolve();
+    if (img.complete && img.naturalWidth > 0) return img.decode ? img.decode().catch(() => {}) : Promise.resolve();
+    if (img.decode) return img.decode().catch(() => {});
+    return new Promise(resolve => {
+      const prevLoad = img.onload, prevErr = img.onerror;
+      const done = () => resolve();
+      img.onload = e => { prevLoad?.(e); done(); };
+      img.onerror = e => { prevErr?.(e); done(); };
+    });
+  };
+  function createLayerImage(binding, targetTheme, {priority = 'low', standby = false} = {}) {
+    if (binding.layers[targetTheme]) return binding.layers[targetTheme];
+    const variant = variantFor(binding.screen, targetTheme);
+    const img = make('img', {
+      src: variant.src,
+      alt: standby ? '' : binding.node.title,
+      width: variant.width,
+      height: variant.height,
+      decoding: 'async',
+      fetchpriority: priority,
+      draggable: 'false',
+      class: standby ? 'screen-layer is-standby' : 'screen-layer is-active',
+      'data-layer': targetTheme,
+      ...(standby ? {'aria-hidden': 'true'} : {}),
+    });
+    if (!standby && !img.complete) {
+      img.dataset.loading = 'true';
+      const reveal = () => delete img.dataset.loading;
+      img.onload = reveal;
+      img.onerror = () => {
+        reveal();
+        if (theme === targetTheme) markBindingFailed(binding);
+      };
+    } else {
+      img.onerror = () => {
+        if (theme === targetTheme) markBindingFailed(binding);
+      };
+    }
+    binding.layers[targetTheme] = img;
+    return img;
+  }
+  function markBindingFailed(binding) {
+    if (!binding.button || binding.failed) return;
+    binding.failed = true;
+    binding.button.dataset.failed = 'true';
+    binding.button.setAttribute('aria-label', `Retry loading: ${binding.node.title}`);
+    binding.button.replaceChildren(document.createTextNode('Screenshot unavailable · Click to retry'));
+  }
+  function restoreBindingLayers(binding) {
+    if (!binding.button) return;
+    binding.failed = false;
+    binding.button.removeAttribute('data-failed');
+    binding.button.setAttribute('aria-label', `Enlarge: ${binding.node.title}`);
+    const ordered = [binding.layers[theme], binding.layers[theme === 'light' ? 'dark' : 'light']].filter(Boolean);
+    binding.button.replaceChildren(...ordered);
+  }
+  // Zero-DOM-churn dual-layer swap: never detaches mounted <img> elements or mutates .src during normal theme switches.
+  function switchBindingToTheme(binding, nextTheme) {
+    const prevTheme = nextTheme === 'light' ? 'dark' : 'light';
+    const nextVariant = variantFor(binding.screen, nextTheme);
+    setLqip(binding.button, nextVariant);
+    const nextImg = createLayerImage(binding, nextTheme, {priority: isNodeInViewport(binding.node, 160) ? 'high' : 'low', standby: false});
+    const prevImg = binding.layers[prevTheme];
+    if (binding.failed) {
+      restoreBindingLayers(binding);
+    } else if (binding.button && !nextImg.isConnected) {
+      binding.button.append(nextImg);
+    }
+    nextImg.classList.add('is-active');
+    nextImg.classList.remove('is-standby');
+    nextImg.alt = binding.node.title;
+    nextImg.removeAttribute('aria-hidden');
+    if (prevImg) {
+      prevImg.classList.remove('is-active');
+      prevImg.classList.add('is-standby');
+      prevImg.alt = '';
+      prevImg.setAttribute('aria-hidden', 'true');
+    }
+  }
+  // Light / Dark as two pressed-state icon buttons in the header, with hover/focus intent escalation.
   function themeSwitch() {
     const option = (value, label, iconName) => {
-      const button = make('button', {class:'control theme-option', type:'button', 'aria-label':label, title:label, 'aria-pressed':String(theme === value), onClick:() => { if (theme !== value) setTheme(value, {animate:true}); }}, icon(iconName));
+      const button = make('button', {
+        class: 'control theme-option',
+        type: 'button',
+        'aria-label': label,
+        title: label,
+        'aria-pressed': String(theme === value),
+        onClick: event => { if (theme !== value) setTheme(value, {animate:true, originEvent:event}); },
+      }, icon(iconName));
       themeButtons.push({button, value});
       return button;
     };
-    return make('div', {class:'theme-switch', role:'group', 'aria-label':'Theme'},
+    const group = make('div', {class:'theme-switch', role:'group', 'aria-label':'Theme'},
       option('light', 'Light', 'sun'), option('dark', 'Dark', 'moon'));
-  }
-  function updateImage(binding) {
-    const variant = variantFor(binding.screen);
-    binding.button?.removeAttribute('data-failed');
-    if (binding.button) {
-      binding.button.replaceChildren(binding.image);
-      binding.button.setAttribute('aria-label', `Enlarge: ${binding.image.alt}`);
-    }
-    binding.image.width = variant.width; binding.image.height = variant.height;
-    binding.image.src = variant.src;
+    const escalate = () => escalateOppositeThemeWarmup();
+    group.addEventListener('pointerenter', escalate, {passive:true});
+    group.addEventListener('focusin', escalate, {passive:true});
+    return group;
   }
   function applyTheme(next) {
     const prev = theme;
@@ -126,27 +212,126 @@ export function mountJourney(root, data, options = {}) {
     themeHost.dataset.theme = theme;
     if (persistTheme) { try { localStorage.setItem('journey-theme', theme); } catch {} }
     for (const {button, value} of themeButtons) button.setAttribute('aria-pressed', String(theme === value));
-    for (const binding of imageBindings) updateImage(binding);
+    for (const binding of imageBindings) switchBindingToTheme(binding, theme);
     if (detail.node) {
-      const variant = variantFor(data.screens[detail.node.screen]);
+      const variant = variantFor(data.screens[detail.node.screen], theme);
+      setLqip(imageFrame, variant);
       fullImage.width = variant.width; fullImage.height = variant.height;
       fullImage.src = variant.src;
     }
     drawMinimap();
-    if (prev !== theme) options.onThemeChange?.(theme);
+    if (prev !== theme) {
+      options.onThemeChange?.(theme);
+      scheduleOppositeThemeWarmup(220);
+    }
   }
-  function setTheme(next, {animate = false} = {}) {
-    applyTheme(next);
-    if (animate && !reducedMotion.matches) {
-      for (const {button, value} of themeButtons) {
-        if (value === next) {
-          button.querySelector('.icon')?.animate([
-            {transform:'scale(0.75) rotate(-18deg)'},
-            {transform:'scale(1) rotate(0deg)'},
-          ], {duration:320, easing:SPRING_SNAPPY});
-        }
+  let themeSwitchSeq = 0;
+  let activeThemeTransition = null;
+  function skipActiveThemeTransition() {
+    if (!activeThemeTransition) return;
+    const t = activeThemeTransition;
+    activeThemeTransition = null;
+    try { t.skipTransition?.(); } catch {}
+  }
+  function animateThemeIcon(next) {
+    if (reducedMotion.matches) return;
+    for (const {button, value} of themeButtons) {
+      if (value === next) {
+        button.querySelector('.icon')?.animate([
+          {transform:'scale(0.75) rotate(-18deg)'},
+          {transform:'scale(1) rotate(0deg)'},
+        ], {duration:320, easing:SPRING_SNAPPY});
       }
     }
+  }
+  function setTheme(next, {animate = false, originEvent = null} = {}) {
+    if (next !== 'light' && next !== 'dark') return;
+    if (next === theme) return;
+    const seq = ++themeSwitchSeq;
+    skipActiveThemeTransition();
+    // Non-animated or reduced-motion switches stay synchronous (important for programmatic callers & accessibility).
+    if (!animate || reducedMotion.matches) {
+      applyTheme(next);
+      return;
+    }
+    animateThemeIcon(next);
+    // Feature cascade: Chrome 147+ element-scoped View Transition (embedded) -> Document View Transition Level 2 (standalone).
+    const useScopedVt = !standalone && typeof root.startViewTransition === 'function';
+    const useDocVt = standalone && typeof document.startViewTransition === 'function';
+    if (!useScopedVt && !useDocVt) {
+      applyTheme(next);
+      return;
+    }
+    const vtTarget = useScopedVt ? root : document.documentElement;
+    const vtPseudo = useScopedVt ? '::view-transition-new(ujr-theme)' : '::view-transition-new(root)';
+    const originBtn = originEvent?.currentTarget || themeButtons.find(b => b.value === next)?.button;
+    const rect = originBtn?.getBoundingClientRect?.();
+    const hostRect = useScopedVt ? root.getBoundingClientRect() : {left:0, top:0, width:window.innerWidth, height:window.innerHeight};
+    const x = rect ? (rect.left + rect.width / 2 - hostRect.left) : hostRect.width - 28;
+    const y = rect ? (rect.top + rect.height / 2 - hostRect.top) : 20;
+    const endRadius = Math.ceil(Math.hypot(Math.max(x, hostRect.width - x), Math.max(y, hostRect.height - y)));
+
+    // Pre-decode currently visible cards (and open detail image) behind an 80ms barrier before capturing new snapshot.
+    const decodeBarrier = () => {
+      const pending = [];
+      for (const binding of imageBindings) {
+        if (!isNodeInViewport(binding.node, 160)) continue;
+        const img = createLayerImage(binding, next, {priority:'high', standby:true});
+        pending.push(decodeImage(img));
+      }
+      if (detail.node) {
+        const variant = variantFor(data.screens[detail.node.screen], next);
+        pending.push(warmUrlToCache(variant.src, 'high'));
+      }
+      if (!pending.length) return Promise.resolve();
+      return Promise.race([
+        Promise.all(pending),
+        new Promise(resolve => setTimeout(resolve, 80)),
+      ]);
+    };
+
+    const cleanupVt = () => {
+      if (activeThemeTransition === transition) activeThemeTransition = null;
+      delete themeHost.dataset.themeSwitching;
+      if (useScopedVt) root.style.removeProperty('view-transition-name');
+    };
+
+    const runUpdate = async () => {
+      if (seq !== themeSwitchSeq) return;
+      await decodeBarrier();
+      if (seq !== themeSwitchSeq) return;
+      themeHost.dataset.themeSwitching = '1';
+      applyTheme(next);
+    };
+
+    if (useScopedVt) root.style.viewTransitionName = 'ujr-theme';
+    let transition = null;
+    try {
+      if (useScopedVt) {
+        transition = root.startViewTransition(runUpdate);
+      } else {
+        try {
+          transition = document.startViewTransition({update: runUpdate, types: ['theme-switch']});
+        } catch {
+          transition = document.startViewTransition(runUpdate);
+        }
+      }
+    } catch {
+      cleanupVt();
+      applyTheme(next);
+      return;
+    }
+    activeThemeTransition = transition;
+    transition?.ready?.then(() => {
+      if (seq !== themeSwitchSeq || activeThemeTransition !== transition) return;
+      try {
+        vtTarget.animate(
+          {clipPath: [`circle(0px at ${x.toFixed(1)}px ${y.toFixed(1)}px)`, `circle(${endRadius}px at ${x.toFixed(1)}px ${y.toFixed(1)}px)`]},
+          {duration: 300, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', pseudoElement: vtPseudo},
+        );
+      } catch {}
+    }, () => {});
+    transition?.finished?.then(cleanupVt, cleanupVt);
   }
   const headerActions = make('div', {class:'header-actions'});
   const installButton = data.install ? (() => {
@@ -186,11 +371,16 @@ export function mountJourney(root, data, options = {}) {
         make('span', {class:'loader-progress'}, '0%'))));
   const loaderProgress = loaderEl.querySelector('.loader-progress');
   let initialLoadSettled = false;
+  let initialLoadCapTimer = 0;
   function finishInitialLoader(immediate = false) {
     if (initialLoadSettled) return;
     initialLoadSettled = true;
+    clearTimeout(initialLoadCapTimer);
+    initialLoadCapTimer = 0;
     if (loaderProgress) loaderProgress.textContent = '100%';
     root.classList.remove('is-loading');
+    // Start warming opposite-theme layers only after the active viewport settles so initial bandwidth is uncontested.
+    scheduleOppositeThemeWarmup(180);
     if (immediate || reducedMotion.matches || !loaderEl.isConnected) {
       loaderEl.remove();
       return;
@@ -200,14 +390,20 @@ export function mountJourney(root, data, options = {}) {
     anim.oncancel = () => loaderEl.remove();
   }
   function trackInitialLoad() {
-    const imgs = [...canvas.querySelectorAll('.screen-button img')];
+    syncViewportMetrics();
+    const activeImgs = imageBindings
+      .filter(b => isNodeInViewport(b.node, 240))
+      .map(b => b.layers[theme])
+      .filter(Boolean);
+    const imgs = activeImgs.length ? activeImgs : imageBindings.slice(0, 3).map(b => b.layers[theme]).filter(Boolean);
     const total = imgs.length;
     if (!total) { finishInitialLoader(true); return; }
     let done = imgs.filter(img => img.complete).length;
     if (done >= total) { finishInitialLoader(true); return; }
     root.classList.add('is-loading');
+    // Cap the veil at 850ms (< 1s) so slow networks reveal the pure-CSS --lqip canvas immediately.
+    initialLoadCapTimer = setTimeout(() => finishInitialLoader(false), 850);
     const update = () => {
-      // Reserve 0..15% for HTML/JS boot and 15..100% for initial canvas screenshots.
       const pct = done >= total ? 100 : Math.min(99, Math.round(15 + (done / total) * 85));
       if (loaderProgress) loaderProgress.textContent = `${pct}%`;
       if (done >= total) finishInitialLoader(false);
@@ -950,37 +1146,176 @@ export function mountJourney(root, data, options = {}) {
   });
 
   // ---------------------------------------------------------------------------
-  // Predictive Image Prefetching & Idle Opposite-Theme Warming
+  // Viewport-Prioritized Opposite-Theme Warmup & Retained Decode Cache
   // ---------------------------------------------------------------------------
-  const prefetchedUrls = new Set();
-  function prefetchUrl(url) {
-    if (!url || prefetchedUrls.has(url)) return;
-    prefetchedUrls.add(url);
+  // Retains decoded HTMLImageElement / ImageBitmap refs in a bounded LRU map so Blink/WebKit never evict warm textures.
+  const MAX_DECODE_CACHE = 64;
+  const decodedCache = new Map();
+  let warmTimer = 0;
+  let warmTaskController = null;
+  let warmRunId = 0;
+
+  function isNodeInViewport(node, margin = 120) {
+    if (!node) return false;
+    const w = node.width || 160;
+    const sc = node.kind === 'screen' ? data.screens[node.screen] : null;
+    const v = sc && variantFor(sc);
+    const h = v?.width && v?.height ? w * (v.height / v.width) + 60 : 280;
+    const sx0 = node.x * cam.scale + cam.x;
+    const sy0 = node.y * cam.scale + cam.y;
+    const sx1 = (node.x + w) * cam.scale + cam.x;
+    const sy1 = (node.y + h) * cam.scale + cam.y;
+    const vw = vpWidth || window.innerWidth || 1200;
+    const vh = vpHeight || window.innerHeight || 800;
+    return sx1 >= -margin && sx0 <= vw + margin && sy1 >= -margin && sy0 <= vh + margin;
+  }
+
+  function distanceToViewportCenter(node) {
+    const vw = vpWidth || window.innerWidth || 1200;
+    const vh = vpHeight || window.innerHeight || 800;
+    const wcx = (vw / 2 - cam.x) / Math.max(0.05, cam.scale);
+    const wcy = (vh / 2 - cam.y) / Math.max(0.05, cam.scale);
+    const nx = node.x + (node.width || 160) / 2;
+    const ny = node.y + 140;
+    return Math.hypot(nx - wcx, ny - wcy);
+  }
+
+  function retainDecoded(url, entry) {
+    if (decodedCache.has(url)) decodedCache.delete(url);
+    decodedCache.set(url, entry);
+    if (decodedCache.size > MAX_DECODE_CACHE) {
+      const oldestKey = decodedCache.keys().next().value;
+      const oldest = decodedCache.get(oldestKey);
+      oldest?.bitmap?.close?.();
+      decodedCache.delete(oldestKey);
+    }
+  }
+
+  function warmUrlToCache(url, priority = 'low') {
+    if (!url) return Promise.resolve();
+    const existing = decodedCache.get(url);
+    if (existing) return existing.promise;
     const img = new Image();
     img.decoding = 'async';
+    if ('fetchPriority' in img) img.fetchPriority = priority;
     img.src = url;
-    img.decode?.().catch(() => {});
+    const promise = decodeImage(img).then(() => {
+      // Optional off-main-thread GPU bitmap retention when available (keeps detail/branch switches instant).
+      if (typeof createImageBitmap === 'function' && img.naturalWidth > 0) {
+        return createImageBitmap(img).then(bitmap => {
+          const rec = decodedCache.get(url);
+          if (rec) rec.bitmap = bitmap;
+          else bitmap.close?.();
+        }).catch(() => {});
+      }
+    });
+    retainDecoded(url, {img, bitmap: null, promise});
+    return promise;
   }
+
+  function warmBindingStandby(binding, targetTheme, priority = 'low') {
+    if (!binding?.button?.isConnected || binding.failed) return Promise.resolve();
+    const existing = binding.layers[targetTheme];
+    if (existing?.isConnected && existing.complete && existing.naturalWidth > 0) return Promise.resolve();
+    const img = createLayerImage(binding, targetTheme, {priority, standby: targetTheme !== theme});
+    return decodeImage(img).then(() => {
+      if (signal.aborted || !binding.button.isConnected || binding.failed) return;
+      if (!img.isConnected && img.naturalWidth > 0) {
+        // Attach only after decode completes so DOM never carries half-loaded standby images.
+        binding.button.append(img);
+      }
+    });
+  }
+
   function prefetchDetailNeighbors(index) {
-    for (const offset of [1, -1, 2]) {
+    const alt = theme === 'light' ? 'dark' : 'light';
+    for (const offset of [0, 1, -1, 2]) {
       const entry = sequence[index + offset];
       if (!entry) continue;
       const screen = data.screens[entry.node.screen];
-      if (screen) prefetchUrl(variantFor(screen).src);
+      if (!screen) continue;
+      if (offset !== 0) warmUrlToCache(variantFor(screen, theme).src, 'low');
+      warmUrlToCache(variantFor(screen, alt).src, 'low');
     }
   }
-  function warmOppositeTheme() {
+
+  function runPostTask(fn, taskSignal) {
+    if (typeof window.scheduler?.postTask === 'function') {
+      return window.scheduler.postTask(fn, taskSignal ? {signal: taskSignal} : {priority: 'background'}).catch(() => {});
+    }
+    return new Promise(resolve => {
+      const sched = window.requestIdleCallback || (cb => setTimeout(cb, 16));
+      sched(() => {
+        if (!taskSignal?.aborted) Promise.resolve(fn()).finally(resolve);
+        else resolve();
+      });
+    });
+  }
+
+  function cancelWarmup() {
+    clearTimeout(warmTimer);
+    warmTimer = 0;
+    warmRunId++;
+    try { warmTaskController?.abort(); } catch {}
+    warmTaskController = null;
+  }
+
+  function scheduleOppositeThemeWarmup(delayMs = 200) {
+    if (signal.aborted || !initialLoadSettled) return;
+    cancelWarmup();
+    warmTimer = setTimeout(() => {
+      warmTimer = 0;
+      if (signal.aborted) return;
+      startOppositeThemeWarmup('background');
+    }, Math.min(delayMs, 600));
+  }
+
+  function startOppositeThemeWarmup(initialPriority = 'background') {
+    const runId = ++warmRunId;
     const alt = theme === 'light' ? 'dark' : 'light';
-    let warmed = 0;
-    for (const node of data.graph.nodes) {
-      if (node.kind !== 'screen' || warmed >= 6) continue;
-      const src = data.screens[node.screen]?.variants?.[alt]?.src;
-      if (src) { prefetchUrl(src); warmed++; }
+    const hasTaskCtrl = typeof TaskController === 'function' && typeof window.scheduler?.postTask === 'function';
+    warmTaskController = hasTaskCtrl ? new TaskController({priority: initialPriority}) : null;
+    const taskSignal = warmTaskController?.signal;
+
+    // Sort all mounted cards: currently visible in viewport first, then by distance to viewport center.
+    const ranked = imageBindings
+      .filter(b => !b.layers[alt]?.isConnected)
+      .map(b => ({binding: b, visible: isNodeInViewport(b.node, 160), dist: distanceToViewportCenter(b.node)}))
+      .sort((a, b) => (a.visible === b.visible ? a.dist - b.dist : a.visible ? -1 : 1));
+
+    let cursor = 0;
+    const pump = () => {
+      if (signal.aborted || runId !== warmRunId || taskSignal?.aborted) return;
+      if (cursor >= ranked.length) return;
+      const batch = ranked.slice(cursor, cursor + 3);
+      cursor += batch.length;
+      runPostTask(async () => {
+        if (signal.aborted || runId !== warmRunId) return;
+        await Promise.all(batch.map(({binding, visible}) =>
+          warmBindingStandby(binding, alt, visible ? 'high' : 'low')));
+        pump();
+      }, taskSignal);
+    };
+    pump();
+  }
+
+  function escalateOppositeThemeWarmup() {
+    if (signal.aborted) return;
+    const alt = theme === 'light' ? 'dark' : 'light';
+    // Dynamically promote in-flight scheduler task priority on hover/focus intent (Chrome 94+ / Firefox 142+).
+    if (warmTaskController?.setPriority) {
+      try { warmTaskController.setPriority('user-blocking'); } catch {}
+    }
+    // Immediately kick off high-priority decode for every visible card in the viewport.
+    for (const binding of imageBindings) {
+      if (isNodeInViewport(binding.node, 160)) {
+        warmBindingStandby(binding, alt, 'high');
+      }
+    }
+    if (detail.node) {
+      warmUrlToCache(variantFor(data.screens[detail.node.screen], alt).src, 'high');
     }
   }
-  const idleWarm = window.requestIdleCallback || (fn => setTimeout(fn, 600));
-  const cancelIdleWarm = window.cancelIdleCallback || clearTimeout;
-  const idleWarmHandle = idleWarm(() => { if (!signal.aborted) warmOppositeTheme(); });
 
   let motion = null;
   let rafId = 0;
@@ -1413,6 +1748,7 @@ export function mountJourney(root, data, options = {}) {
       (partner.disabled ? outlineItems.get(node.id)?.firstChild : partner)?.focus();
     }
     imageFrame.dataset.platform = platformFor(screen);
+    setLqip(imageFrame, variant);
     fullImage.width = variant.width; fullImage.height = variant.height;
     fullImage.src = variant.src; fullImage.alt = `${node.title} · ${node.state || screen.title}`;
     dialogActions.replaceChildren(...(data.branches || []).filter(branch => branch.from === node.id).map(branchButton));
@@ -1511,24 +1847,19 @@ export function mountJourney(root, data, options = {}) {
         const screen = data.screens[node.screen];
         const variant = variantFor(screen);
         const priority = node.x < 1400 && node.y < 900 ? 'high' : 'low';
-        const image = make('img', {src:variant.src, alt:node.title, width:variant.width, height:variant.height, decoding:'async', fetchpriority:priority, draggable:'false'});
-        if (!image.complete) {
-          image.dataset.loading = 'true';
-          const reveal = () => delete image.dataset.loading;
-          image.addEventListener('load', reveal, {once:true});
-          image.addEventListener('error', reveal, {once:true});
-        }
+        const binding = {node, screen, button: null, layers: {light: null, dark: null}, failed: false};
+        const image = createLayerImage(binding, theme, {priority, standby: false});
         const button = make('button', {class:'screen-button smooth-corners', type:'button', 'data-platform':platformFor(screen), 'aria-label':`Enlarge: ${node.title}`, onClick:() => {
-          if (button.hasAttribute('data-failed')) {
-            button.removeAttribute('data-failed'); button.replaceChildren(image);
-            button.setAttribute('aria-label', `Enlarge: ${node.title}`); image.src = variantFor(screen).src;
+          if (binding.failed || button.hasAttribute('data-failed')) {
+            binding.layers[theme] = null;
+            const retried = createLayerImage(binding, theme, {priority:'high', standby:false});
+            restoreBindingLayers(binding);
+            retried.src = variantFor(screen).src;
           } else openScreen(node, button);
         }}, image);
-        image.addEventListener('error', () => {
-          button.dataset.failed = 'true'; button.setAttribute('aria-label', `Retry loading: ${node.title}`);
-          button.replaceChildren(document.createTextNode('Screenshot unavailable · Click to retry'));
-        });
-        imageBindings.push({image, button, screen});
+        setLqip(button, variant);
+        binding.button = button;
+        imageBindings.push(binding);
         const frame = make('div', {class:'screen-frame'}, button);
         const branches = (data.branches || []).filter(branch => branch.from === node.id);
         for (const branch of branches) {
@@ -1615,6 +1946,7 @@ export function mountJourney(root, data, options = {}) {
       }
     }
     commitCamera(true);
+    if (initialLoadSettled) scheduleOppositeThemeWarmup(220);
     announcement.textContent = `${data.title}, complete user journey, ${view.nodes.filter(node => node.kind === 'screen').length} screen states`;
   }
   function resolveNode(id) {
@@ -1769,6 +2101,7 @@ export function mountJourney(root, data, options = {}) {
   }
 
   viewport.addEventListener('pointerdown', event => {
+    skipActiveThemeTransition();
     if (dialog.open) return;
     clearFlipGhost();
     const caughtGlide = motion?.mode === 'inertia' && (motion.traveled || 0) > 8 && Math.hypot(motion.vx, motion.vy) > 0.15;
@@ -1944,7 +2277,7 @@ export function mountJourney(root, data, options = {}) {
     if (event.pointerType !== 'mouse' || pointers.size > 0) return;
     const nodeEl = event.target.closest('.journey-node');
     setTracedNode(nodeEl?.dataset.node || null);
-    const img = event.target.closest('.screen-button')?.querySelector('img');
+    const img = event.target.closest('.screen-button')?.querySelector('img.is-active, img');
     if (img) img.decode?.().catch(() => {});
   });
   canvas.addEventListener('pointerleave', () => setTracedNode(null));
@@ -2196,6 +2529,7 @@ export function mountJourney(root, data, options = {}) {
 
   let gesture = null;
   window.addEventListener('wheel', event => {
+    skipActiveThemeTransition();
     const target = event.composedPath?.()[0] || event.target;
     const insideViewer = dialog.open ? dialog.contains(target) : (viewport.contains(target) || root.contains(target));
     if (!standalone && !insideViewer) return;
@@ -2247,7 +2581,7 @@ export function mountJourney(root, data, options = {}) {
   }, {passive:false, signal});
 
   if (syncUrl) window.addEventListener('popstate', () => { applyLocation(); settleHistory(); }, {signal});
-  rebuildView(); render(); setTheme(theme);
+  rebuildView(); render();
   if (syncUrl) applyLocation(true);
   trackInitialLoad();
 
@@ -2257,7 +2591,12 @@ export function mountJourney(root, data, options = {}) {
     stopWheelMotion();
     clearFlipGhost();
     clearTimeout(settleTimer);
-    cancelIdleWarm(idleWarmHandle);
+    clearTimeout(initialLoadCapTimer);
+    skipActiveThemeTransition();
+    cancelWarmup();
+    for (const rec of decodedCache.values()) rec.bitmap?.close?.();
+    decodedCache.clear();
+    delete themeHost.dataset.themeSwitching;
     if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
     for (const obs of observers) obs.disconnect();
     observers.length = 0;
