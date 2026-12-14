@@ -20,6 +20,7 @@ export interface ScreenVariant {
   width: number;
   height: number;
   sha256: string;
+  lqip?: number;
   provenance: CaptureProvenance;
 }
 

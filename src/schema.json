@@ -122,6 +122,12 @@
           "type": "string",
           "pattern": "^[a-f0-9]{64}$"
         },
+        "lqip": {
+          "type": "integer",
+          "minimum": -524288,
+          "maximum": 524287,
+          "description": "Optional 20-bit signed integer encoding a pure-CSS Oklab 3x2 blurry placeholder."
+        },
         "provenance": { "$ref": "#/$defs/Provenance" }
       }
     },

@@ -15,18 +15,85 @@ out = Path(sys.argv[1])
 site_dir = out.parent
 
 
-def png_info(path: Path):
+def webp_info(path: Path):
     data = path.read_bytes()
+    if data[:4] == b'RIFF' and data[8:12] == b'WEBP':
+        chunk = data[12:16]
+        if chunk == b'VP8X':
+            w = 1 + (data[24] | (data[25] << 8) | (data[26] << 16))
+            h = 1 + (data[27] | (data[28] << 8) | (data[29] << 16))
+        elif chunk == b'VP8L' and data[20] == 0x2f:
+            bits = struct.unpack('<I', data[21:25])[0]
+            w = (bits & 0x3fff) + 1
+            h = ((bits >> 14) & 0x3fff) + 1
+        elif chunk == b'VP8 ':
+            w = struct.unpack('<H', data[26:28])[0] & 0x3fff
+            h = struct.unpack('<H', data[28:30])[0] & 0x3fff
+        else:
+            raise ValueError(f'Unsupported WebP chunk: {chunk!r}')
+        return w, h, hashlib.sha256(data).hexdigest()
     w, h = struct.unpack('>II', data[16:24])
     return w, h, hashlib.sha256(data).hexdigest()
+
+
+# Precomputed Lean Rada 20-bit Oklab 3x2 LQIP integers (zero-JS pure-CSS blurry placeholders).
+SITE_LQIPS = {
+    'ios-auth-error-dark.webp': -174748,
+    'ios-auth-error-light.webp': 524260,
+    'ios-billing-activation-dark.webp': -174820,
+    'ios-billing-activation-light.webp': 524252,
+    'ios-billing-member-dark.webp': -174820,
+    'ios-billing-member-light.webp': 524252,
+    'ios-billing-read-error-dark.webp': -524260,
+    'ios-billing-read-error-light.webp': 524252,
+    'ios-captcha-error-dark.webp': -524260,
+    'ios-captcha-error-light.webp': 524252,
+    'ios-channel-chat-dark.webp': -195557,
+    'ios-channel-chat-light.webp': 524251,
+    'ios-connector-sheet-dark.webp': -180197,
+    'ios-connector-sheet-light.webp': 180187,
+    'ios-conversations-dark.webp': -262108,
+    'ios-conversations-light.webp': 524252,
+    'ios-email-signin-dark.webp': -518885,
+    'ios-email-signin-light.webp': 524251,
+    'ios-email-verify-dark.webp': -518884,
+    'ios-email-verify-error-dark.webp': -174821,
+    'ios-email-verify-error-light.webp': 180187,
+    'ios-email-verify-light.webp': 524251,
+    'ios-google-inflight-dark.webp': -174748,
+    'ios-google-inflight-light.webp': 524260,
+    'ios-invite-code-dark.webp': -524260,
+    'ios-invite-code-light.webp': 524252,
+    'ios-onboarding-chat-dark.webp': -196572,
+    'ios-onboarding-chat-light.webp': 524260,
+    'ios-onboarding-interests-dark.webp': -453340,
+    'ios-onboarding-interests-light.webp': 524260,
+    'ios-onboarding-setup-error-dark.webp': -453341,
+    'ios-onboarding-setup-error-light.webp': 524259,
+    'ios-onboarding-workspace-dark.webp': -453341,
+    'ios-onboarding-workspace-light.webp': 524259,
+    'ios-open-reg-error-dark.webp': -174748,
+    'ios-open-reg-error-light.webp': 524260,
+    'ios-waitlist-card-dark.webp': 524251,
+    'ios-waitlist-card-light.webp': 524251,
+    'ios-waitlist-invite-error-dark.webp': -174756,
+    'ios-waitlist-invite-error-light.webp': 524252,
+    'ios-waitlist-load-error-dark.webp': -524261,
+    'ios-waitlist-load-error-light.webp': 524251,
+    'ios-waitlist-referral-dark.webp': -179173,
+    'ios-waitlist-referral-light.webp': 524251,
+    'ios-welcome-dark.webp': -174748,
+    'ios-welcome-light.webp': 524260,
+}
 
 
 def make_ios_screen(key: str, title: str):
     variants = {}
     for theme in ('light', 'dark'):
-        rel = f'assets/ios-{key}-{theme}.png'
-        w, h, digest = png_info(site_dir / rel)
-        variants[theme] = {
+        name = f'ios-{key}-{theme}.webp'
+        rel = f'assets/{name}'
+        w, h, digest = webp_info(site_dir / rel)
+        variant = {
             'src': rel,
             'width': w,
             'height': h,
@@ -41,6 +108,9 @@ def make_ios_screen(key: str, title: str):
                 'captureDate': '2026-12-13',
             },
         }
+        if name in SITE_LQIPS:
+            variant['lqip'] = SITE_LQIPS[name]
+        variants[theme] = variant
     return {
         'title': title,
         'platform': 'mobile',

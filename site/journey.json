@@ -14,10 +14,10 @@
       "versionLabel": "iPhone 17 Pro · iOS 27.0 fixture",
       "variants": {
         "light": {
-          "src": "assets/ios-welcome-light.png",
+          "src": "assets/ios-welcome-light.webp",
           "width": 804,
           "height": 1748,
-          "sha256": "facb43e2c02b6fc4f37ebd509fc512279f4fe9f490f43ed63c32f4090e52ce9f",
+          "sha256": "acd3a1c4f78a5da7504c71e39710ed50ecd5d0ddefc2aa8efb1b27b03d714ef0",
           "provenance": {
             "sourceRevision": "offloop-ios-demo",
             "fixture": true,
@@ -26,13 +26,14 @@
             "theme": "light",
             "locale": "en_US",
             "captureDate": "2026-12-13"
-          }
+          },
+          "lqip": 524260
         },
         "dark": {
-          "src": "assets/ios-welcome-dark.png",
+          "src": "assets/ios-welcome-dark.webp",
           "width": 804,
           "height": 1748,
-          "sha256": "a1d960f4f5ead2b44176ad9a1e81a57f18a0f7f429c7395162d050dfc290bc2a",
+          "sha256": "b261dc11165dd98e1428d5cf122da36a3cc116f713a315287e20e7b263eedc15",
           "provenance": {
             "sourceRevision": "offloop-ios-demo",
             "fixture": true,
@@ -41,7 +42,8 @@
             "theme": "dark",
             "locale": "en_US",
             "captureDate": "2026-12-13"
-          }
+          },
+          "lqip": -174748
         }
       }
     },
@@ -52,10 +54,10 @@
       "versionLabel": "iPhone 17 Pro · iOS 27.0 fixture",
       "variants": {
         "light": {
-          "src": "assets/ios-google-inflight-light.png",
+          "src": "assets/ios-google-inflight-light.webp",
           "width": 804,
           "height": 1748,
-          "sha256": "ac8fe37c6e9653a4e845b992d81ba3c5b23cf274373ba1cb63e04d39cb05197a",
+          "sha256": "1df95b1382ef1dba47a3e493e51fc642a27a9cebec674d4073b5de68e5238f20",
           "provenance": {
             "sourceRevision": "offloop-ios-demo",
             "fixture": true,
@@ -64,13 +66,14 @@
             "theme": "light",
             "locale": "en_US",
             "captureDate": "2026-12-13"
-          }
+          },
+          "lqip": 524260
         },
         "dark": {
-          "src": "assets/ios-google-inflight-dark.png",
+          "src": "assets/ios-google-inflight-dark.webp",
           "width": 804,
           "height": 1748,
-          "sha256": "7cf765648064b8dc4c023b85309957aa3132498220c2ff406eb668025db3fbc8",
+          "sha256": "6a55ccf4593c95ee96dc034a10a7c32d6ba1336d87da131bab092155c2f9d43e",
           "provenance": {
             "sourceRevision": "offloop-ios-demo",
             "fixture": true,
@@ -79,7 +82,8 @@
             "theme": "dark",
             "locale": "en_US",
             "captureDate": "2026-12-13"
-          }
+          },
+          "lqip": -174748
         }
       }
     },
@@ -90,10 +94,10 @@
       "versionLabel": "iPhone 17 Pro · iOS 27.0 fixture",
       "variants": {
         "light": {
-          "src": "assets/ios-email-signin-light.png",
+          "src": "assets/ios-email-signin-light.webp",
           "width": 804,
           "height": 1748,
-          "sha256": "2c7b7f6a00f21c5a9073650463377f83cb7affa5e5bd2296582d2af89f2b05ca",
+          "sha256": "a37a14f592fe91d9aefc6ac2f9d07f59370fbf54e04fa02354bfe052c350df85",
           "provenance": {
             "sourceRevision": "offloop-ios-demo",
             "fixture": true,
@@ -102,13 +106,14 @@
             "theme": "light",
             "locale": "en_US",
             "captureDate": "2026-12-13"
-          }
+          },
+          "lqip": 524251
         },
         "dark": {
-          "src": "assets/ios-email-signin-dark.png",
+          "src": "assets/ios-email-signin-dark.webp",
           "width": 804,
           "height": 1748,
-          "sha256": "271c269fc4940af820e1a051d345ca0c528203c3630cb5f8620d5c60c3d58a37",
+          "sha256": "384121c4372922757aa4b6da02d99f204cbf243005e5abb9bb53fc0e3d4278d7",
           "provenance": {
             "sourceRevision": "offloop-ios-demo",
             "fixture": true,
@@ -117,7 +122,8 @@
             "theme": "dark",
             "locale": "en_US",
             "captureDate": "2026-12-13"
-          }
+          },
+          "lqip": -518885
         }
       }
     },
@@ -128,10 +134,10 @@
       "versionLabel": "iPhone 17 Pro · iOS 27.0 fixture",
       "variants": {
         "light": {
-          "src": "assets/ios-email-verify-light.png",
+          "src": "assets/ios-email-verify-light.webp",
           "width": 804,
           "height": 1748,
-          "sha256": "56b53682d03bad899f41fc83c5dc8f0a6e8c2a5394a22e7eb8dc9e2e62e2a489",
+          "sha256": "a17e1cbf0266507c26c79c59bcdd64f9b066752976f9f194201f2b90ff2f1bd1",
           "provenance": {
             "sourceRevision": "offloop-ios-demo",
             "fixture": true,
@@ -140,13 +146,14 @@
             "theme": "light",
             "locale": "en_US",
             "captureDate": "2026-12-13"
-          }
+          },
+          "lqip": 524251
         },
         "dark": {
-          "src": "assets/ios-email-verify-dark.png",
+          "src": "assets/ios-email-verify-dark.webp",
           "width": 804,
           "height": 1748,
-          "sha256": "4bd1f2199a968c017b13022fda33ce54286bcdce2853492d42a705c2b1029c37",
+          "sha256": "f19b322de4949cb25f449bd151962871c67bad3bbdb2fe8b6f570b1e0aaed7fc",
           "provenance": {
             "sourceRevision": "offloop-ios-demo",
             "fixture": true,
@@ -155,7 +162,8 @@
             "theme": "dark",
             "locale": "en_US",
             "captureDate": "2026-12-13"
-          }
+          },
+          "lqip": -518884
         }
       }
     },
@@ -166,10 +174,10 @@
       "versionLabel": "iPhone 17 Pro · iOS 27.0 fixture",
       "variants": {
         "light": {
-          "src": "assets/ios-email-verify-error-light.png",
+          "src": "assets/ios-email-verify-error-light.webp",
           "width": 804,
           "height": 1748,
-          "sha256": "f22f9c181baca9207610e3ff8bfb52c59a8e86a14c1c4f0b822c526e51926527",
+          "sha256": "8c7cd6b5e242c9da2a12d2200ed6a87e21c907d10c2b0eabf323acf219e664b7",
           "provenance": {
             "sourceRevision": "offloop-ios-demo",
             "fixture": true,
@@ -178,13 +186,14 @@
             "theme": "light",
             "locale": "en_US",
             "captureDate": "2026-12-13"
-          }
+          },
+          "lqip": 180187
         },
         "dark": {
-          "src": "assets/ios-email-verify-error-dark.png",
+          "src": "assets/ios-email-verify-error-dark.webp",
           "width": 804,
           "height": 1748,
-          "sha256": "93ac37953e33fc28a6bd295c87083ecfefe1abd2b6da4134e93bde7f34496d08",
+          "sha256": "71fd8432ecb21f1307e9b2227d0f02ba137f0968e57b237fa60f884cb427c9a2",
           "provenance": {
             "sourceRevision": "offloop-ios-demo",
             "fixture": true,
@@ -193,7 +202,8 @@
             "theme": "dark",
             "locale": "en_US",
             "captureDate": "2026-12-13"
-          }
+          },
+          "lqip": -174821
         }
       }
     },
@@ -204,10 +214,10 @@
       "versionLabel": "iPhone 17 Pro · iOS 27.0 fixture",
       "variants": {
         "light": {
-          "src": "assets/ios-auth-error-light.png",
+          "src": "assets/ios-auth-error-light.webp",
           "width": 804,
           "height": 1748,
-          "sha256": "5a44ca2b4f96bf369a58d3249ad20942ca44f3d5f4f250cb2cb527e580234542",
+          "sha256": "fb9cdf0565b8a2a0613d6c0c3affe04f703ad473755c5c0fb345d7f5c122a4cd",
           "provenance": {
             "sourceRevision": "offloop-ios-demo",
             "fixture": true,
@@ -216,13 +226,14 @@
             "theme": "light",
             "locale": "en_US",
             "captureDate": "2026-12-13"
-          }
+          },
+          "lqip": 524260
         },
         "dark": {
-          "src": "assets/ios-auth-error-dark.png",
+          "src": "assets/ios-auth-error-dark.webp",
           "width": 804,
           "height": 1748,
-          "sha256": "41b4d22449015aa3a00cafff66b262f0222123a374ac476a3b65780860747e2c",
+          "sha256": "ea69371c493cd8ae1e904247f5d937ee3e8edb6dad9a6317ea24cab0153bca5d",
           "provenance": {
             "sourceRevision": "offloop-ios-demo",
             "fixture": true,
@@ -231,7 +242,8 @@
             "theme": "dark",
             "locale": "en_US",
             "captureDate": "2026-12-13"
-          }
+          },
+          "lqip": -174748
         }
       }
     },
@@ -242,10 +254,10 @@
       "versionLabel": "iPhone 17 Pro · iOS 27.0 fixture",
       "variants": {
         "light": {
-          "src": "assets/ios-captcha-error-light.png",
+          "src": "assets/ios-captcha-error-light.webp",
           "width": 804,
           "height": 1748,
-          "sha256": "aeb3246c7d8c98cd961e7116bb720e77632899e869c65789f1421f307a3b1352",
+          "sha256": "3f65fe97ff4041fae96b96e167048a507c56a0044014b2beacee3287dfe988ac",
           "provenance": {
             "sourceRevision": "offloop-ios-demo",
             "fixture": true,
@@ -254,13 +266,14 @@
             "theme": "light",
             "locale": "en_US",
             "captureDate": "2026-12-13"
-          }
+          },
+          "lqip": 524252
         },
         "dark": {
-          "src": "assets/ios-captcha-error-dark.png",
+          "src": "assets/ios-captcha-error-dark.webp",
           "width": 804,
           "height": 1748,
-          "sha256": "a6b04909c68fc438ef7d2e692bc509bf7337abec1f3870c614bcabd166636a49",
+          "sha256": "00d7bb046c784b221511a15fd733d55f59e0fce6a0688f97955e9256e8329c13",
           "provenance": {
             "sourceRevision": "offloop-ios-demo",
             "fixture": true,
@@ -269,7 +282,8 @@
             "theme": "dark",
             "locale": "en_US",
             "captureDate": "2026-12-13"
-          }
+          },
+          "lqip": -524260
         }
       }
     },
@@ -280,10 +294,10 @@
       "versionLabel": "iPhone 17 Pro · iOS 27.0 fixture",
       "variants": {
         "light": {
-          "src": "assets/ios-waitlist-card-light.png",
+          "src": "assets/ios-waitlist-card-light.webp",
           "width": 804,
           "height": 1748,
-          "sha256": "3b2b7061475eb1368ccb3b6db92ce2d97ba03a29c489276e02af023a39d41ad6",
+          "sha256": "f34fcf72100a41f34dcfb6a87efccc7453387ca0572e7912b38fc22140269996",
           "provenance": {
             "sourceRevision": "offloop-ios-demo",
             "fixture": true,
@@ -292,13 +306,14 @@
             "theme": "light",
             "locale": "en_US",
             "captureDate": "2026-12-13"
-          }
+          },
+          "lqip": 524251
         },
         "dark": {
-          "src": "assets/ios-waitlist-card-dark.png",
+          "src": "assets/ios-waitlist-card-dark.webp",
           "width": 804,
           "height": 1748,
-          "sha256": "3b2b7061475eb1368ccb3b6db92ce2d97ba03a29c489276e02af023a39d41ad6",
+          "sha256": "f34fcf72100a41f34dcfb6a87efccc7453387ca0572e7912b38fc22140269996",
           "provenance": {
             "sourceRevision": "offloop-ios-demo",
             "fixture": true,
@@ -307,7 +322,8 @@
             "theme": "dark",
             "locale": "en_US",
             "captureDate": "2026-12-13"
-          }
+          },
+          "lqip": 524251
         }
       }
     },
@@ -318,10 +334,10 @@
       "versionLabel": "iPhone 17 Pro · iOS 27.0 fixture",
       "variants": {
         "light": {
-          "src": "assets/ios-waitlist-referral-light.png",
+          "src": "assets/ios-waitlist-referral-light.webp",
           "width": 804,
           "height": 1748,
-          "sha256": "e337a7dbc1b6eb7032f7303ff3e0dd9f4ad66dcc83d5112b1412f5c99998cab3",
+          "sha256": "184c93aa6979f6263e798bd51e3b8874ec9f1ed2d494a517816b178ead71d95b",
           "provenance": {
             "sourceRevision": "offloop-ios-demo",
             "fixture": true,
@@ -330,13 +346,14 @@
             "theme": "light",
             "locale": "en_US",
             "captureDate": "2026-12-13"
-          }
+          },
+          "lqip": 524251
         },
         "dark": {
-          "src": "assets/ios-waitlist-referral-dark.png",
+          "src": "assets/ios-waitlist-referral-dark.webp",
           "width": 804,
           "height": 1748,
-          "sha256": "b52cc572f7d5e40472e316c345945d32f952d65fc4ca8aa42b7c951766200ec9",
+          "sha256": "930db1a5dbd967c7625b9863859a42a3fd5451dbf71691bfbb26ab9a1db9539e",
           "provenance": {
             "sourceRevision": "offloop-ios-demo",
             "fixture": true,
@@ -345,7 +362,8 @@
             "theme": "dark",
             "locale": "en_US",
             "captureDate": "2026-12-13"
-          }
+          },
+          "lqip": -179173
         }
       }
     },
@@ -356,10 +374,10 @@
       "versionLabel": "iPhone 17 Pro · iOS 27.0 fixture",
       "variants": {
         "light": {
-          "src": "assets/ios-waitlist-load-error-light.png",
+          "src": "assets/ios-waitlist-load-error-light.webp",
           "width": 804,
           "height": 1748,
-          "sha256": "4cf9b21bc20e58937a8abe27464cbf0c721d774cae4c1f3373592b575b04e325",
+          "sha256": "e4c17cc908c660a720e5ba5fc0a8aa5fac6fe17827740fbc0aac011ba7b39ab9",
           "provenance": {
             "sourceRevision": "offloop-ios-demo",
             "fixture": true,
@@ -368,13 +386,14 @@
             "theme": "light",
             "locale": "en_US",
             "captureDate": "2026-12-13"
-          }
+          },
+          "lqip": 524251
         },
         "dark": {
-          "src": "assets/ios-waitlist-load-error-dark.png",
+          "src": "assets/ios-waitlist-load-error-dark.webp",
           "width": 804,
           "height": 1748,
-          "sha256": "cc13d3a92b45f891780b18c76d0d22341f32b445cfa5e0548302c1c4c1953383",
+          "sha256": "163946bc0d28fe517077bd9f8f9ee1febe6b1b16ee3eb53dbc579b64dd99c849",
           "provenance": {
             "sourceRevision": "offloop-ios-demo",
             "fixture": true,
@@ -383,7 +402,8 @@
             "theme": "dark",
             "locale": "en_US",
             "captureDate": "2026-12-13"
-          }
+          },
+          "lqip": -524261
         }
       }
     },
@@ -394,10 +414,10 @@
       "versionLabel": "iPhone 17 Pro · iOS 27.0 fixture",
       "variants": {
         "light": {
-          "src": "assets/ios-invite-code-light.png",
+          "src": "assets/ios-invite-code-light.webp",
           "width": 804,
           "height": 1748,
-          "sha256": "c51a7c4b8bfeafecfa8fe6965fec456110a99f901af71d1ed6af6df43da80aaa",
+          "sha256": "2030f26128d314bcd04798508ecc874214176f3fedb9f5530985b09030680e9f",
           "provenance": {
             "sourceRevision": "offloop-ios-demo",
             "fixture": true,
@@ -406,13 +426,14 @@
             "theme": "light",
             "locale": "en_US",
             "captureDate": "2026-12-13"
-          }
+          },
+          "lqip": 524252
         },
         "dark": {
-          "src": "assets/ios-invite-code-dark.png",
+          "src": "assets/ios-invite-code-dark.webp",
           "width": 804,
           "height": 1748,
-          "sha256": "e24504d7f0a480724bd459babbf2e9060dca262abf7d648dcb91a1074932cf71",
+          "sha256": "836147cdb405fa745e957be6845725abf6d84fba1793deea42f578ad3ccb9cf8",
           "provenance": {
             "sourceRevision": "offloop-ios-demo",
             "fixture": true,
@@ -421,7 +442,8 @@
             "theme": "dark",
             "locale": "en_US",
             "captureDate": "2026-12-13"
-          }
+          },
+          "lqip": -524260
         }
       }
     },
@@ -432,10 +454,10 @@
       "versionLabel": "iPhone 17 Pro · iOS 27.0 fixture",
       "variants": {
         "light": {
-          "src": "assets/ios-waitlist-invite-error-light.png",
+          "src": "assets/ios-waitlist-invite-error-light.webp",
           "width": 804,
           "height": 1748,
-          "sha256": "d55e8e9b3c60e6a4ea231fe79135902860d2aff218abb9051f249cb939be60e9",
+          "sha256": "f18ae4c82f8d1a23aad5881a1b7c5ca5ba167cec196d8baaff6886e77154f504",
           "provenance": {
             "sourceRevision": "offloop-ios-demo",
             "fixture": true,
@@ -444,13 +466,14 @@
             "theme": "light",
             "locale": "en_US",
             "captureDate": "2026-12-13"
-          }
+          },
+          "lqip": 524252
         },
         "dark": {
-          "src": "assets/ios-waitlist-invite-error-dark.png",
+          "src": "assets/ios-waitlist-invite-error-dark.webp",
           "width": 804,
           "height": 1748,
-          "sha256": "d3296a212729392ce2bf1191198fd324440f2a7c531390fdfe00e8bdd6e7cb9a",
+          "sha256": "911a62f7a7b17d551ab937060b4f2c0228fbcd3b996caf64605c14813fea7ee7",
           "provenance": {
             "sourceRevision": "offloop-ios-demo",
             "fixture": true,
@@ -459,7 +482,8 @@
             "theme": "dark",
             "locale": "en_US",
             "captureDate": "2026-12-13"
-          }
+          },
+          "lqip": -174756
         }
       }
     },
@@ -470,10 +494,10 @@
       "versionLabel": "iPhone 17 Pro · iOS 27.0 fixture",
       "variants": {
         "light": {
-          "src": "assets/ios-open-reg-error-light.png",
+          "src": "assets/ios-open-reg-error-light.webp",
           "width": 804,
           "height": 1748,
-          "sha256": "a0d192199be666f962e361417eb7219023ceda791be47b8239e654c906558efd",
+          "sha256": "c6cbe18c916a8400a62f0364c274918aab86fb30bb7b004213975c91725f4b22",
           "provenance": {
             "sourceRevision": "offloop-ios-demo",
             "fixture": true,
@@ -482,13 +506,14 @@
             "theme": "light",
             "locale": "en_US",
             "captureDate": "2026-12-13"
-          }
+          },
+          "lqip": 524260
         },
         "dark": {
-          "src": "assets/ios-open-reg-error-dark.png",
+          "src": "assets/ios-open-reg-error-dark.webp",
           "width": 804,
           "height": 1748,
-          "sha256": "bd03189f2a70c8adb693fe463c1110a087f74b005e15986964e11b6afb80e759",
+          "sha256": "4c87bb988df4ca0b373ee045e35bb09b1bb40321e0b807eb613b137c810d4217",
           "provenance": {
             "sourceRevision": "offloop-ios-demo",
             "fixture": true,
@@ -497,7 +522,8 @@
             "theme": "dark",
             "locale": "en_US",
             "captureDate": "2026-12-13"
-          }
+          },
+          "lqip": -174748
         }
       }
     },
@@ -508,10 +534,10 @@
       "versionLabel": "iPhone 17 Pro · iOS 27.0 fixture",
       "variants": {
         "light": {
-          "src": "assets/ios-onboarding-interests-light.png",
+          "src": "assets/ios-onboarding-interests-light.webp",
           "width": 804,
           "height": 1748,
-          "sha256": "a6281c54388418ea86ecafe7721075f0056735c9a9967f0f4458318a84969575",
+          "sha256": "f3cd7a54216372460a099067cbf0590c5c9afc833994245bfd334b45ec8f3caf",
           "provenance": {
             "sourceRevision": "offloop-ios-demo",
             "fixture": true,
@@ -520,13 +546,14 @@
             "theme": "light",
             "locale": "en_US",
             "captureDate": "2026-12-13"
-          }
+          },
+          "lqip": 524260
         },
         "dark": {
-          "src": "assets/ios-onboarding-interests-dark.png",
+          "src": "assets/ios-onboarding-interests-dark.webp",
           "width": 804,
           "height": 1748,
-          "sha256": "62995986c954d45094c74e59363d4e2925a1816781e205fefeb46b0f4a9aac8e",
+          "sha256": "9dcc68c48aa23d531ab3cfa1d9d65168e709c91dfdae91d877367cc45442e638",
           "provenance": {
             "sourceRevision": "offloop-ios-demo",
             "fixture": true,
@@ -535,7 +562,8 @@
             "theme": "dark",
             "locale": "en_US",
             "captureDate": "2026-12-13"
-          }
+          },
+          "lqip": -453340
         }
       }
     },
@@ -546,10 +574,10 @@
       "versionLabel": "iPhone 17 Pro · iOS 27.0 fixture",
       "variants": {
         "light": {
-          "src": "assets/ios-onboarding-workspace-light.png",
+          "src": "assets/ios-onboarding-workspace-light.webp",
           "width": 804,
           "height": 1748,
-          "sha256": "e0629d877e3d9821dda64b9607277b0ed475736c1f692690a39a2a85d96faffe",
+          "sha256": "b6ea6ef9d5025cd7a60129144f94af5ed7b5453ce8e6bd5a13ceb87da2d85bfc",
           "provenance": {
             "sourceRevision": "offloop-ios-demo",
             "fixture": true,
@@ -558,13 +586,14 @@
             "theme": "light",
             "locale": "en_US",
             "captureDate": "2026-12-13"
-          }
+          },
+          "lqip": 524259
         },
         "dark": {
-          "src": "assets/ios-onboarding-workspace-dark.png",
+          "src": "assets/ios-onboarding-workspace-dark.webp",
           "width": 804,
           "height": 1748,
-          "sha256": "ef087113c78cd693fea6a2c48bb736c3af10ce5d3731508353c85a21e860ee50",
+          "sha256": "08897a319ef1a114888110f854a6e6cd852f69ab1adfcafd07159343000ebf2a",
           "provenance": {
             "sourceRevision": "offloop-ios-demo",
             "fixture": true,
@@ -573,7 +602,8 @@
             "theme": "dark",
             "locale": "en_US",
             "captureDate": "2026-12-13"
-          }
+          },
+          "lqip": -453341
         }
       }
     },
@@ -584,10 +614,10 @@
       "versionLabel": "iPhone 17 Pro · iOS 27.0 fixture",
       "variants": {
         "light": {
-          "src": "assets/ios-connector-sheet-light.png",
+          "src": "assets/ios-connector-sheet-light.webp",
           "width": 804,
           "height": 1748,
-          "sha256": "d3fde5e4573b50f54325afbc60a70716546ffe1e4af1067f991f7e45cf1561d9",
+          "sha256": "51d5a819dd36d9bdeec650091bc1afb670e9c5020c74040fec558d9fa4f305f8",
           "provenance": {
             "sourceRevision": "offloop-ios-demo",
             "fixture": true,
@@ -596,13 +626,14 @@
             "theme": "light",
             "locale": "en_US",
             "captureDate": "2026-12-13"
-          }
+          },
+          "lqip": 180187
         },
         "dark": {
-          "src": "assets/ios-connector-sheet-dark.png",
+          "src": "assets/ios-connector-sheet-dark.webp",
           "width": 804,
           "height": 1748,
-          "sha256": "d7389d831dc2a2a268749ab3967d6749d4fc234bcab97df2348f7b3a710b17ca",
+          "sha256": "db22750077c28db89bae7f09bb094134cbb5ee6f1df48af6312144a81f315869",
           "provenance": {
             "sourceRevision": "offloop-ios-demo",
             "fixture": true,
@@ -611,7 +642,8 @@
             "theme": "dark",
             "locale": "en_US",
             "captureDate": "2026-12-13"
-          }
+          },
+          "lqip": -180197
         }
       }
     },
@@ -622,10 +654,10 @@
       "versionLabel": "iPhone 17 Pro · iOS 27.0 fixture",
       "variants": {
         "light": {
-          "src": "assets/ios-onboarding-setup-error-light.png",
+          "src": "assets/ios-onboarding-setup-error-light.webp",
           "width": 804,
           "height": 1748,
-          "sha256": "f9dcb8fea13f2d66e36e0598c5550e290706d9ff341f2f05120c0d4c19f47b89",
+          "sha256": "33634c46c8c3a8f453a1cee22dc2d3d1037be67746df1132e623227816b7f6bb",
           "provenance": {
             "sourceRevision": "offloop-ios-demo",
             "fixture": true,
@@ -634,13 +666,14 @@
             "theme": "light",
             "locale": "en_US",
             "captureDate": "2026-12-13"
-          }
+          },
+          "lqip": 524259
         },
         "dark": {
-          "src": "assets/ios-onboarding-setup-error-dark.png",
+          "src": "assets/ios-onboarding-setup-error-dark.webp",
           "width": 804,
           "height": 1748,
-          "sha256": "e0294433b310ca4640e4034892b486bd91694cd97acdff270b87db0ecf818308",
+          "sha256": "e6855c44096dd2a2047a6c426db0fd28cda3fec6238ba1d607b8e745fe886ad7",
           "provenance": {
             "sourceRevision": "offloop-ios-demo",
             "fixture": true,
@@ -649,7 +682,8 @@
             "theme": "dark",
             "locale": "en_US",
             "captureDate": "2026-12-13"
-          }
+          },
+          "lqip": -453341
         }
       }
     },
@@ -660,10 +694,10 @@
       "versionLabel": "iPhone 17 Pro · iOS 27.0 fixture",
       "variants": {
         "light": {
-          "src": "assets/ios-billing-activation-light.png",
+          "src": "assets/ios-billing-activation-light.webp",
           "width": 804,
           "height": 1748,
-          "sha256": "d580deb1040465d31b7a83fd367b902e56f9db4adfcabdc06bb9bcae9d07de5e",
+          "sha256": "ada07c7dfb8da3c6968591124e4a3a678a460a8aad5c8e02571bf67a133debe3",
           "provenance": {
             "sourceRevision": "offloop-ios-demo",
             "fixture": true,
@@ -672,13 +706,14 @@
             "theme": "light",
             "locale": "en_US",
             "captureDate": "2026-12-13"
-          }
+          },
+          "lqip": 524252
         },
         "dark": {
-          "src": "assets/ios-billing-activation-dark.png",
+          "src": "assets/ios-billing-activation-dark.webp",
           "width": 804,
           "height": 1748,
-          "sha256": "d5a673afa33aae92a31ca0ebb35927da54d0f9de81f751e6008efb700cc0f8a9",
+          "sha256": "b7dffb6e7b012d03f264fadba1648926baa0a208a2606bea33f8b3de5d321955",
           "provenance": {
             "sourceRevision": "offloop-ios-demo",
             "fixture": true,
@@ -687,7 +722,8 @@
             "theme": "dark",
             "locale": "en_US",
             "captureDate": "2026-12-13"
-          }
+          },
+          "lqip": -174820
         }
       }
     },
@@ -698,10 +734,10 @@
       "versionLabel": "iPhone 17 Pro · iOS 27.0 fixture",
       "variants": {
         "light": {
-          "src": "assets/ios-billing-member-light.png",
+          "src": "assets/ios-billing-member-light.webp",
           "width": 804,
           "height": 1748,
-          "sha256": "526f7541e4f9424054e3b19c97e177f81f49b89a649e9d88ba6242afa71f9605",
+          "sha256": "2f80d578344a218895325777cc66da7c25bf809b7886fd5a644c9655f1e71427",
           "provenance": {
             "sourceRevision": "offloop-ios-demo",
             "fixture": true,
@@ -710,13 +746,14 @@
             "theme": "light",
             "locale": "en_US",
             "captureDate": "2026-12-13"
-          }
+          },
+          "lqip": 524252
         },
         "dark": {
-          "src": "assets/ios-billing-member-dark.png",
+          "src": "assets/ios-billing-member-dark.webp",
           "width": 804,
           "height": 1748,
-          "sha256": "c92690fcf524f431863435f08990f89839b725d919a6deb71733e5cd971bddda",
+          "sha256": "8c7b1cc29ed4e6f95da6873d0532a9469f190413c2893573b83f7d3c11ec0fb0",
           "provenance": {
             "sourceRevision": "offloop-ios-demo",
             "fixture": true,
@@ -725,7 +762,8 @@
             "theme": "dark",
             "locale": "en_US",
             "captureDate": "2026-12-13"
-          }
+          },
+          "lqip": -174820
         }
       }
     },
@@ -736,10 +774,10 @@
       "versionLabel": "iPhone 17 Pro · iOS 27.0 fixture",
       "variants": {
         "light": {
-          "src": "assets/ios-billing-read-error-light.png",
+          "src": "assets/ios-billing-read-error-light.webp",
           "width": 804,
           "height": 1748,
-          "sha256": "80667df57daf47ef6019f0ca5ebc8aa730714bcbc30f6bb8074ca1ff76bf1875",
+          "sha256": "f829fcd587c3f6050e067885ccd5e92affb3634ae497beffccbefc8ad87152c5",
           "provenance": {
             "sourceRevision": "offloop-ios-demo",
             "fixture": true,
@@ -748,13 +786,14 @@
             "theme": "light",
             "locale": "en_US",
             "captureDate": "2026-12-13"
-          }
+          },
+          "lqip": 524252
         },
         "dark": {
-          "src": "assets/ios-billing-read-error-dark.png",
+          "src": "assets/ios-billing-read-error-dark.webp",
           "width": 804,
           "height": 1748,
-          "sha256": "aeba895e6f4ad1747ab98046cab261d0a3ddabfe59f4295ac07d08ac42886bbf",
+          "sha256": "01cbfdb3b89cefc3ea786d8397a7c9f924d73932d316ebbb29ca31a9d797d3ad",
           "provenance": {
             "sourceRevision": "offloop-ios-demo",
             "fixture": true,
@@ -763,7 +802,8 @@
             "theme": "dark",
             "locale": "en_US",
             "captureDate": "2026-12-13"
-          }
+          },
+          "lqip": -524260
         }
       }
     },
@@ -774,10 +814,10 @@
       "versionLabel": "iPhone 17 Pro · iOS 27.0 fixture",
       "variants": {
         "light": {
-          "src": "assets/ios-onboarding-chat-light.png",
+          "src": "assets/ios-onboarding-chat-light.webp",
           "width": 804,
           "height": 1748,
-          "sha256": "d48aca416b5033105598c4f629dd8c43476fef595eeaa3d07df149a3cedb26fc",
+          "sha256": "b8596128025d294ce40f80c9aaae9c2f29ba7345845ffcd0e59e563b34a2585d",
           "provenance": {
             "sourceRevision": "offloop-ios-demo",
             "fixture": true,
@@ -786,13 +826,14 @@
             "theme": "light",
             "locale": "en_US",
             "captureDate": "2026-12-13"
-          }
+          },
+          "lqip": 524260
         },
         "dark": {
-          "src": "assets/ios-onboarding-chat-dark.png",
+          "src": "assets/ios-onboarding-chat-dark.webp",
           "width": 804,
           "height": 1748,
-          "sha256": "3969ab64363cb43dd090d675898354813f323f9374ccca7d71dc108c92c67454",
+          "sha256": "e4bf6c71d277c4845a375be39dde13f4d8ec0a80693535e8c87250c82b941a6b",
           "provenance": {
             "sourceRevision": "offloop-ios-demo",
             "fixture": true,
@@ -801,7 +842,8 @@
             "theme": "dark",
             "locale": "en_US",
             "captureDate": "2026-12-13"
-          }
+          },
+          "lqip": -196572
         }
       }
     },
@@ -812,10 +854,10 @@
       "versionLabel": "iPhone 17 Pro · iOS 27.0 fixture",
       "variants": {
         "light": {
-          "src": "assets/ios-conversations-light.png",
+          "src": "assets/ios-conversations-light.webp",
           "width": 804,
           "height": 1748,
-          "sha256": "a86fd7931ba22c4c0026a633ad93a103b59574dcd3f896e7eb1dbfcefe3388aa",
+          "sha256": "531e67b7af8bf3dcab5ba7e6c8533f31385925e63b460d41e366e36c1711810a",
           "provenance": {
             "sourceRevision": "offloop-ios-demo",
             "fixture": true,
@@ -824,13 +866,14 @@
             "theme": "light",
             "locale": "en_US",
             "captureDate": "2026-12-13"
-          }
+          },
+          "lqip": 524252
         },
         "dark": {
-          "src": "assets/ios-conversations-dark.png",
+          "src": "assets/ios-conversations-dark.webp",
           "width": 804,
           "height": 1748,
-          "sha256": "f990a8c9dcd93d7660ad324e24203d4ef5f74a2c92ab8f5ff034ddfbd6ef0cc5",
+          "sha256": "67c55ef83fee43caa28989f553b55a66e9faccc36168ae1ea45fc8c869268f1b",
           "provenance": {
             "sourceRevision": "offloop-ios-demo",
             "fixture": true,
@@ -839,7 +882,8 @@
             "theme": "dark",
             "locale": "en_US",
             "captureDate": "2026-12-13"
-          }
+          },
+          "lqip": -262108
         }
       }
     },
@@ -850,10 +894,10 @@
       "versionLabel": "iPhone 17 Pro · iOS 27.0 fixture",
       "variants": {
         "light": {
-          "src": "assets/ios-channel-chat-light.png",
+          "src": "assets/ios-channel-chat-light.webp",
           "width": 804,
           "height": 1748,
-          "sha256": "e7bf7aea92abed4b2acd1cd4ee98b5f3b37692cc0defba4f5706b7f6b47efd7e",
+          "sha256": "752f4eed62d04158fdf69107b7911b2a67981174be13585c351da5fa44dfb456",
           "provenance": {
             "sourceRevision": "offloop-ios-demo",
             "fixture": true,
@@ -862,13 +906,14 @@
             "theme": "light",
             "locale": "en_US",
             "captureDate": "2026-12-13"
-          }
+          },
+          "lqip": 524251
         },
         "dark": {
-          "src": "assets/ios-channel-chat-dark.png",
+          "src": "assets/ios-channel-chat-dark.webp",
           "width": 804,
           "height": 1748,
-          "sha256": "4c71b75111324bb83beeb98560c2599a7b9b8c148cb4932247ff012d891df540",
+          "sha256": "c01cc9dd37e322da849feec9556ba90aef2986d28d7b9bae933267825b4288ad",
           "provenance": {
             "sourceRevision": "offloop-ios-demo",
             "fixture": true,
@@ -877,7 +922,8 @@
             "theme": "dark",
             "locale": "en_US",
             "captureDate": "2026-12-13"
-          }
+          },
+          "lqip": -195557
         }
       }
     }

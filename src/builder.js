@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { copyFile, mkdir, readFile, realpath, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { computePngLqip } from './image.js';
 
 const SRC_DIR = path.dirname(fileURLToPath(import.meta.url));
 const VIEWER_DIR = path.join(SRC_DIR, 'viewer');
@@ -290,13 +291,18 @@ export async function validateJourney(data, options = {}) {
   return files;
 }
 
-function runtimeData(data) {
+function runtimeData(data, lqipBySrc = new Map()) {
   const screens = {};
   for (const [key, screen] of Object.entries(data.screens)) {
     const variants = {};
     for (const [theme, v] of Object.entries(screen.variants)) {
       const version = String(v.sha256).slice(0, 10);
-      variants[theme] = { src: `${v.src}?v=${version}`, width: v.width, height: v.height };
+      const entry = { src: `${v.src}?v=${version}`, width: v.width, height: v.height };
+      const lqip = Number.isInteger(v.lqip) ? v.lqip : lqipBySrc.get(v.src);
+      if (Number.isInteger(lqip) && lqip >= -524288 && lqip <= 524287) {
+        entry.lqip = lqip;
+      }
+      variants[theme] = entry;
     }
     const { variants: _ignored, ...rest } = screen;
     screens[key] = { ...rest, variants };
@@ -304,12 +310,13 @@ function runtimeData(data) {
   return { ...data, screens };
 }
 
-function openingPreloads(data, limit = 3) {
+function openingPreloads(data, theme = 'light', limit = 3) {
   const candidates = [];
   for (const node of data.graph.nodes) {
     if (node.kind !== 'screen') continue;
     if (node.x < 1400 && node.y < 900) {
-      candidates.push([node.x + node.y, data.screens[node.screen].variants.light.src]);
+      const src = data.screens[node.screen]?.variants?.[theme]?.src;
+      if (src) candidates.push([node.x + node.y, src]);
     }
   }
   candidates.sort((a, b) => a[0] - b[0]);
@@ -325,10 +332,18 @@ function openingPreloads(data, limit = 3) {
   return urls;
 }
 
-function renderHtml({ title, cssHref, fontHref, dataHref, jsHref, preloads }) {
+function renderHtml({ title, cssHref, fontHref, dataHref, jsHref, preloads, darkPreloads = [] }) {
   const preloadTags = preloads
     .map(href => `<link rel="preload" href="${escapeHtml(href)}" as="image" fetchpriority="high"/>`)
     .join('');
+  // Zero-FOUC theme bootstrap: applies persisted theme before first paint and prioritizes dark preloads when dark.
+  const safeDark = JSON.stringify(darkPreloads).replaceAll('<', '\\u003c');
+  const themeInit =
+    `<script data-theme-init="">` +
+    `(function(){try{var t=localStorage.getItem('journey-theme')==='dark'?'dark':'light';document.documentElement.dataset.theme=t;` +
+    `if(t==='dark'){for(var h of ${safeDark}){var l=document.createElement('link');l.rel='preload';l.as='image';l.fetchPriority='high';l.href=h;document.head.appendChild(l);}}` +
+    `}catch(e){}})();` +
+    `</script>`;
   return (
     '<!DOCTYPE html>' +
     '<html lang="en">' +
@@ -337,6 +352,7 @@ function renderHtml({ title, cssHref, fontHref, dataHref, jsHref, preloads }) {
     '<meta name="viewport" content="width=device-width,initial-scale=1"/>' +
     `<title>${escapeHtml(title)}</title>` +
     '<link rel="icon" href="data:,"/>' +
+    themeInit +
     `<link rel="preload" href="${escapeHtml(fontHref)}" as="font" type="font/woff2" crossorigin=""/>` +
     `<link rel="stylesheet" href="${escapeHtml(cssHref)}"/>` +
     `<link rel="preload" href="${escapeHtml(dataHref)}" as="script"/>` +
@@ -385,12 +401,17 @@ export async function buildJourney(options) {
   const files = await validateJourney(data, { baseDir, checkFiles: true });
   await mkdir(outputDir, { recursive: true });
 
+  const lqipBySrc = new Map();
   for (const [src, imagePath] of files.entries()) {
     const target = path.resolve(outputDir, src);
     requireCond(isSubPath(target, outputDir), 'Output asset escapes export directory');
     await mkdir(path.dirname(target), { recursive: true });
     if (imagePath !== target) {
       await copyFile(imagePath, target);
+    }
+    if (path.extname(src).toLowerCase() === '.png') {
+      const lqip = computePngLqip(await readFile(imagePath));
+      if (lqip !== null) lqipBySrc.set(src, lqip);
     }
   }
 
@@ -416,7 +437,7 @@ export async function buildJourney(options) {
   await writeFile(path.join(outputDir, 'journey.css'), minifyCss(rawCss.replaceAll(`url("${FONT_FILE}")`, `url("${fontHref}")`)), 'utf-8');
   await writeFile(path.join(outputDir, 'journey.js'), minifyJs(rawJs), 'utf-8');
 
-  const lean = runtimeData(data);
+  const lean = runtimeData(data, lqipBySrc);
   const dataScript = 'journey-data.js';
   await writeFile(path.join(outputDir, dataScript), `window.JOURNEY = ${JSON.stringify(lean)};\n`, 'utf-8');
 
@@ -430,7 +451,8 @@ export async function buildJourney(options) {
     fontHref,
     dataHref,
     jsHref,
-    preloads: openingPreloads(lean),
+    preloads: openingPreloads(lean, 'light'),
+    darkPreloads: openingPreloads(lean, 'dark'),
   });
   const indexPath = path.join(outputDir, 'index.html');
   await writeFile(indexPath, html, 'utf-8');

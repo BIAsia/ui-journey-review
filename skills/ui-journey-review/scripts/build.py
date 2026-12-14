@@ -9,9 +9,11 @@ from pathlib import Path
 import re
 import shutil
 import signal
+import struct
 import tempfile
 import xml.etree.ElementTree as ET
 from xml.dom import minidom
+import zlib
 
 RUNTIME = Path(__file__).resolve().parent
 # Official GitHub Mona Sans variable font (opsz + wght, native double-story "a", SIL OFL-1.1),
@@ -180,28 +182,156 @@ def minify_js(source):
     return '\n'.join(lines) + '\n'
 
 
-def runtime_data(data):
+def _srgb_to_linear(c):
+    v = c / 255.0
+    return v / 12.92 if v <= 0.04045 else ((v + 0.055) / 1.055) ** 2.4
+
+
+def _rgb_to_oklab(r, g, b):
+    rl, gl, bl = _srgb_to_linear(r), _srgb_to_linear(g), _srgb_to_linear(b)
+    l = 0.4122214708 * rl + 0.5363325363 * gl + 0.0514459929 * bl
+    m = 0.2119034982 * rl + 0.6806995451 * gl + 0.1073969566 * bl
+    s = 0.0883024619 * rl + 0.2817188376 * gl + 0.6299787005 * bl
+    l_ = math.copysign(abs(l) ** (1.0 / 3.0), l)
+    m_ = math.copysign(abs(m) ** (1.0 / 3.0), m)
+    s_ = math.copysign(abs(s) ** (1.0 / 3.0), s)
+    return (
+        0.2104542553 * l_ + 0.7936177850 * m_ - 0.0040720468 * s_,
+        1.9779984951 * l_ - 2.4285922050 * m_ + 0.4505937099 * s_,
+        0.0259040371 * l_ + 0.7827717662 * m_ - 0.8086757660 * s_,
+    )
+
+
+def compute_png_lqip(data: bytes):
+    """Compute a Lean Rada 20-bit signed integer Oklab 3x2 LQIP from a PNG byte buffer."""
+    if len(data) < 33 or data[:8] != b'\x89PNG\r\n\x1a\n':
+        return None
+    pos = 8
+    w = h = bit_depth = color_type = interlace = 0
+    idat = bytearray()
+    plte = None
+    while pos + 8 <= len(data):
+        length, ctype = struct.unpack('>I4s', data[pos:pos + 8])
+        chunk = data[pos + 8:pos + 8 + length]
+        pos += 12 + length
+        if ctype == b'IHDR' and length >= 13:
+            w, h, bit_depth, color_type, _, _, interlace = struct.unpack('>IIBBBBB', chunk[:13])
+        elif ctype == b'PLTE':
+            plte = chunk
+        elif ctype == b'IDAT':
+            idat.extend(chunk)
+        elif ctype == b'IEND':
+            break
+    bpp = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}.get(color_type)
+    if not w or not h or bit_depth != 8 or interlace != 0 or not bpp or not idat:
+        return None
+    try:
+        raw = zlib.decompress(bytes(idat))
+    except zlib.error:
+        return None
+    stride = w * bpp
+    if len(raw) < h * (stride + 1):
+        return None
+    sums = [[0.0, 0.0, 0.0, 0] for _ in range(6)]
+    prev = bytearray(stride)
+    row_step = max(1, h // 48)
+    col_step = max(1, w // 48)
+    for y in range(h):
+        row_start = y * (stride + 1)
+        ftype = raw[row_start]
+        row = bytearray(raw[row_start + 1:row_start + 1 + stride])
+        if ftype == 1:
+            for i in range(bpp, stride):
+                row[i] = (row[i] + row[i - bpp]) & 0xff
+        elif ftype == 2:
+            for i in range(stride):
+                row[i] = (row[i] + prev[i]) & 0xff
+        elif ftype == 3:
+            for i in range(stride):
+                left = row[i - bpp] if i >= bpp else 0
+                row[i] = (row[i] + ((left + prev[i]) >> 1)) & 0xff
+        elif ftype == 4:
+            for i in range(stride):
+                a = row[i - bpp] if i >= bpp else 0
+                b = prev[i]
+                c = prev[i - bpp] if i >= bpp else 0
+                p = a + b - c
+                pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
+                pr = a if (pa <= pb and pa <= pc) else (b if pb <= pc else c)
+                row[i] = (row[i] + pr) & 0xff
+        prev = row
+        if y % row_step != 0:
+            continue
+        cy = 0 if y * 2 < h else 1
+        for x in range(0, w, col_step):
+            cx = min(2, (x * 3) // w)
+            off = x * bpp
+            if color_type in (2, 6):
+                r, g, b = row[off], row[off + 1], row[off + 2]
+            elif color_type == 3 and plte and row[off] * 3 + 2 < len(plte):
+                idx = row[off] * 3
+                r, g, b = plte[idx], plte[idx + 1], plte[idx + 2]
+            else:
+                r = g = b = row[off]
+            cell = sums[cy * 3 + cx]
+            cell[0] += r
+            cell[1] += g
+            cell[2] += b
+            cell[3] += 1
+    avg_l = avg_a = avg_b = 0.0
+    cell_l = []
+    for r, g, b, count in sums:
+        n = max(1, count)
+        l_val, a_val, b_val = _rgb_to_oklab(r / n, g / n, b / n)
+        cell_l.append(l_val)
+        avg_l += l_val
+        avg_a += a_val
+        avg_b += b_val
+    avg_l /= 6.0
+    avg_a /= 6.0
+    avg_b /= 6.0
+    clamp = lambda v, lo, hi: max(lo, min(hi, int(round(v))))
+    ll = clamp((avg_l - 0.12) / 0.80 * 3, 0, 3)
+    aaa = clamp((avg_a + 0.35) / 0.70 * 7, 0, 7)
+    bbb = clamp((avg_b + 0.35) / 0.70 * 7, 0, 7)
+    cs = [clamp(lv * 3, 0, 3) for lv in cell_l]
+    packed = (
+        (cs[0] << 18) | (cs[1] << 16) | (cs[2] << 14) |
+        (cs[3] << 12) | (cs[4] << 10) | (cs[5] << 8) |
+        (ll << 6) | (aaa << 3) | bbb
+    )
+    return packed - 524288
+
+
+def runtime_data(data, lqip_by_src=None):
     """Return a lean copy of validated journey data: strip build-only provenance/sha and version image URLs."""
+    lqip_by_src = lqip_by_src or {}
     screens = {}
     for key, screen in data['screens'].items():
         variants = {}
         for theme, v in screen['variants'].items():
             version = v['sha256'][:10]
-            variants[theme] = {'src': f"{v['src']}?v={version}", 'width': v['width'], 'height': v['height']}
+            variant = {'src': f"{v['src']}?v={version}", 'width': v['width'], 'height': v['height']}
+            lqip = v.get('lqip') if type(v.get('lqip')) is int else lqip_by_src.get(v['src'])
+            if type(lqip) is int and -524288 <= lqip <= 524287:
+                variant['lqip'] = lqip
+            variants[theme] = variant
         entry = {k: v for k, v in screen.items() if k != 'variants'}
         entry['variants'] = variants
         screens[key] = entry
     return {**data, 'screens': screens}
 
 
-def opening_preloads(data, limit=3):
-    """Select above-the-fold light-theme screenshots for Round-Trip-1 <link rel=preload>."""
+def opening_preloads(data, theme='light', limit=3):
+    """Select above-the-fold screenshots for Round-Trip-1 <link rel=preload>."""
     candidates = []
     for node in data['graph']['nodes']:
         if node['kind'] != 'screen':
             continue
         if node['x'] < 1400 and node['y'] < 900:
-            candidates.append((node['x'] + node['y'], data['screens'][node['screen']]['variants']['light']['src']))
+            src = data['screens'][node['screen']]['variants'].get(theme, {}).get('src')
+            if src:
+                candidates.append((node['x'] + node['y'], src))
     candidates.sort(key=lambda item: item[0])
     seen, urls = set(), []
     for _, src in candidates:
@@ -219,12 +349,17 @@ def build(source, output):
     files = validate(data, source.parent)
     require(not output.is_relative_to(RUNTIME), 'Export outside the framework source directory')
     output.mkdir(parents=True, exist_ok=True)
+    lqip_by_src = {}
     for src, image in files.items():
         target = output / src
         require(target.resolve().is_relative_to(output), 'Output asset escapes export directory')
         target.parent.mkdir(parents=True, exist_ok=True)
         if image != target.resolve():
             shutil.copyfile(image, target)
+        if image.suffix.lower() == '.png':
+            lqip = compute_png_lqip(image.read_bytes())
+            if lqip is not None:
+                lqip_by_src[str(src).replace('\\', '/')] = lqip
     def versioned(name):
         return name + '?v=' + hashlib.sha256((output / name).read_bytes()).hexdigest()[:12]
 
@@ -233,7 +368,7 @@ def build(source, output):
     css_text = (RUNTIME / 'journey.css').read_text(encoding='utf-8').replace(f'url("{FONT_FILE}")', f'url("{font_href}")')
     (output / 'journey.css').write_text(minify_css(css_text), encoding='utf-8')
     (output / 'journey.js').write_text(minify_js((RUNTIME / 'journey.js').read_text(encoding='utf-8')), encoding='utf-8')
-    lean = runtime_data(data)
+    lean = runtime_data(data, lqip_by_src)
     # External scripts and DOM serialization keep content out of inline HTML parsing.
     script = 'journey-data.js'
     (output / script).write_text('window.JOURNEY = ' + json.dumps(lean, ensure_ascii=False, separators=(',', ':'), allow_nan=False) + ';\n', encoding='utf-8')
@@ -243,6 +378,16 @@ def build(source, output):
     ET.SubElement(head, 'meta', {'name': 'viewport', 'content': 'width=device-width,initial-scale=1'})
     ET.SubElement(head, 'title').text = data['title']
     ET.SubElement(head, 'link', {'rel': 'icon', 'href': 'data:,'})
+    dark_preloads = opening_preloads(lean, 'dark')
+    safe_dark = json.dumps(dark_preloads, separators=(',', ':')).replace('<', '\\u003c')
+    init_script = ET.SubElement(head, 'script', {'data-theme-init': ''})
+    init_script.text = (
+        "(function(){try{var t=localStorage.getItem('journey-theme')==='dark'?'dark':'light';"
+        "document.documentElement.dataset.theme=t;"
+        f"if(t==='dark'){{for(var h of {safe_dark}){{var l=document.createElement('link');"
+        "l.rel='preload';l.as='image';l.fetchPriority='high';l.href=h;document.head.appendChild(l);}}"
+        "}catch(e){}})();"
+    )
 
     css_href = versioned('journey.css')
     data_href = versioned(script)
@@ -251,7 +396,7 @@ def build(source, output):
     ET.SubElement(head, 'link', {'rel': 'stylesheet', 'href': css_href})
     ET.SubElement(head, 'link', {'rel': 'preload', 'href': data_href, 'as': 'script'})
     ET.SubElement(head, 'link', {'rel': 'preload', 'href': js_href, 'as': 'script'})
-    for image_href in opening_preloads(lean):
+    for image_href in opening_preloads(lean, 'light'):
         ET.SubElement(head, 'link', {'rel': 'preload', 'href': image_href, 'as': 'image', 'fetchpriority': 'high'})
     body = ET.SubElement(root, 'body')
     main = ET.SubElement(body, 'main', {'id': 'journey', 'class': 'is-loading'})

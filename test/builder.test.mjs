@@ -25,6 +25,8 @@ describe('Node builder & validator parity', () => {
       const runtimeData = await readFile(path.join(r1.outputDir, 'journey-data.js'), 'utf-8');
       assert.doesNotMatch(runtimeData, /"provenance"/);
       assert.doesNotMatch(runtimeData, /"sha256"/);
+      assert.match(runtimeData, /"lqip":-?\d+/);
+      assert.match(html, /data-theme-init=/);
 
       const r2 = await buildJourney({ input: OUTLINE, output: path.join(tmp, 'outline') });
       assert.equal(r2.screenshots, 0);
@@ -72,12 +74,18 @@ describe('Node builder & validator parity', () => {
   });
 
   test('inspectImage & readImageDimensions parse PNG, JPEG, and WebP headers natively', async () => {
-    const pngPath = path.join(ROOT, 'site/assets/ios-welcome-light.png');
+    const pngPath = path.join(path.dirname(WALKTHROUGH), 'assets/outline-light.png');
     const pngInfo = await inspectImage(pngPath);
     assert.equal(pngInfo.format, 'png');
-    assert.equal(pngInfo.width, 804);
-    assert.equal(pngInfo.height, 1748);
+    assert.ok(pngInfo.width > 0 && pngInfo.height > 0);
     assert.equal(pngInfo.sha256.length, 64);
+
+    const webpPath = path.join(ROOT, 'site/assets/ios-welcome-light.webp');
+    const webpInfo = await inspectImage(webpPath);
+    assert.equal(webpInfo.format, 'webp');
+    assert.equal(webpInfo.width, 804);
+    assert.equal(webpInfo.height, 1748);
+    assert.equal(webpInfo.sha256.length, 64);
 
     // Minimal synthetic JPEG with SOF0 marker (width=320, height=240)
     const jpeg = Buffer.from([

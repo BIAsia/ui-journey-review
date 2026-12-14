@@ -16,7 +16,7 @@ describe('layoutJourney & defineJourney auto-layout engine', () => {
     try {
       const assetsDir = path.join(work, 'assets');
       await mkdir(assetsDir, { recursive: true });
-      for (const name of ['ios-welcome-light.png', 'ios-welcome-dark.png', 'ios-auth-error-light.png', 'ios-auth-error-dark.png']) {
+      for (const name of ['ios-welcome-light.webp', 'ios-welcome-dark.webp', 'ios-auth-error-light.webp', 'ios-auth-error-dark.webp']) {
         await copyFile(path.join(SITE_ASSETS, name), path.join(assetsDir, name));
       }
       for (const name of ['outline-light.png', 'outline-dark.png', 'zoom-light.png', 'zoom-dark.png']) {
@@ -32,16 +32,16 @@ describe('layoutJourney & defineJourney auto-layout engine', () => {
             title: 'Login',
             platform: 'mobile',
             variants: {
-              light: { src: 'assets/ios-welcome-light.png' },
-              dark: { src: 'assets/ios-welcome-dark.png' },
+              light: { src: 'assets/ios-welcome-light.webp' },
+              dark: { src: 'assets/ios-welcome-dark.webp' },
             },
           },
           authError: {
             title: 'Auth error',
             platform: 'mobile',
             variants: {
-              light: { src: 'assets/ios-auth-error-light.png' },
-              dark: { src: 'assets/ios-auth-error-dark.png' },
+              light: { src: 'assets/ios-auth-error-light.webp' },
+              dark: { src: 'assets/ios-auth-error-dark.webp' },
             },
           },
           overview: {

@@ -52,7 +52,7 @@ class JourneyBuildTests(unittest.TestCase):
             self.assertEqual(document.doctype.lower(), 'doctype html')
             for tag, attribute in [('script', 'src'), ('link', 'href')]:
                 for element_tag, attributes in document.elements:
-                    if element_tag != tag:
+                    if element_tag != tag or attribute not in attributes:
                         continue
                     name = attributes[attribute].split('?')[0]
                     if not name.startswith('data:'):
@@ -133,13 +133,18 @@ class JourneyBuildTests(unittest.TestCase):
             data_js = (output / 'journey-data.js').read_text()
             self.assertNotIn('"provenance"', data_js)
             self.assertNotIn('"sha256"', data_js)
+            self.assertRegex(data_js, r'"lqip":-?\d+')
             document = ExportParser((output / 'index.html').read_text())
             preloads = [attrs for tag, attrs in document.elements if tag == 'link' and attrs.get('rel') == 'preload']
             image_preloads = [a for a in preloads if a.get('as') == 'image']
             self.assertTrue(image_preloads, 'opening screenshots are preloaded')
             self.assertEqual(image_preloads[0].get('fetchpriority'), 'high')
             scripts = [attrs for tag, attrs in document.elements if tag == 'script']
-            self.assertTrue(all('defer' in s for s in scripts), 'scripts defer execution')
+            init_scripts = [s for s in scripts if 'data-theme-init' in s]
+            ext_scripts = [s for s in scripts if 'src' in s]
+            self.assertEqual(len(init_scripts), 1, 'blocking zero-FOUC theme init script is present')
+            self.assertEqual(len(ext_scripts), 2, 'external runtime scripts are separate')
+            self.assertTrue(all('defer' in s for s in ext_scripts), 'external scripts defer execution')
 
     def test_title_is_serialized_as_text(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -153,9 +158,11 @@ class JourneyBuildTests(unittest.TestCase):
             path.write_text(json.dumps(data))
             output = Path(directory) / 'output'
             build(path, output)
-            document = ExportParser((output / 'index.html').read_text())
+            html = (output / 'index.html').read_text()
+            document = ExportParser(html)
             self.assertEqual(document.title, data['title'])
-            self.assertEqual(len([tag for tag, attrs in document.elements if tag == 'script']), 2)
+            self.assertEqual(len([tag for tag, attrs in document.elements if tag == 'script']), 3)
+            self.assertNotIn('<script>alert(1)</script>', html)
 
 
 if __name__ == '__main__':

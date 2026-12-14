@@ -137,13 +137,41 @@ button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible,
 .journey-node { position:absolute; margin:0; contain:layout style; }
 .screen-title { font-weight:500; font-size:var(--text-md); line-height:1.45; color:var(--ink); margin:0 0 3.5px; }
 .screen-state { min-height:24px; margin:0 0 22px; font-size:var(--text-xs); line-height:1.5; color:var(--ink-3); }
-.screen-button { --smooth-corner-radius:var(--radius-md); display:block; width:100%; border:.5px solid var(--line); padding:0; background:var(--bg); overflow:hidden; isolation:isolate; box-shadow:var(--shadow-sm); transition:border-color var(--t-fast) ease, box-shadow var(--t-base) var(--ease), transform var(--t-base) var(--ease); }
+.screen-button { --smooth-corner-radius:var(--radius-md); display:grid; width:100%; border:.5px solid var(--line); padding:0; background-color:var(--bg); overflow:hidden; isolation:isolate; box-shadow:var(--shadow-sm); transition:border-color var(--t-fast) ease, box-shadow var(--t-base) var(--ease), transform var(--t-base) var(--ease); }
 .screen-button[data-platform="mobile"] { --smooth-corner-radius:var(--radius-device); }
 .screen-button:active { transform:scale(.985); }
-.screen-button img { width:100%; height:auto; display:block; transition:opacity var(--t-base) var(--ease); }
+.screen-button img { grid-area:1 / 1; width:100%; height:auto; display:block; transition:opacity var(--t-base) var(--ease); }
+.screen-button img.screen-layer { transition:opacity var(--t-fast) var(--ease); }
+.screen-button img.is-standby { opacity:0; pointer-events:none; z-index:0; }
+.screen-button img.is-active { opacity:1; z-index:1; }
 .screen-button img[data-loading="true"] { opacity:0; }
-.screen-button:has(img[data-loading="true"]) { background:var(--fill); }
+.screen-button:has(img.is-active[data-loading="true"]) { background-color:var(--fill); }
 .screen-button[data-failed] { --smooth-corner-radius:var(--radius-sm); height:348px; display:grid; place-items:center; padding:16px; font-size:var(--text-md); }
+/* Lean Rada 20-bit single-integer pure-CSS Oklab 3x2 blurry placeholder (zero JS, zero base64). */
+@supports (color: oklab(0.5 0 0)) and (opacity: mod(round(down, 5.5), 3)) {
+ .screen-button[style*="--lqip:"], .dialog-image[style*="--lqip:"] {
+  --lqip-u:calc(var(--lqip) + 524288);
+  --lqip-ca:mod(round(down, calc(var(--lqip-u) / 262144)), 4);
+  --lqip-cb:mod(round(down, calc(var(--lqip-u) / 65536)), 4);
+  --lqip-cc:mod(round(down, calc(var(--lqip-u) / 16384)), 4);
+  --lqip-cd:mod(round(down, calc(var(--lqip-u) / 4096)), 4);
+  --lqip-ce:mod(round(down, calc(var(--lqip-u) / 1024)), 4);
+  --lqip-cf:mod(round(down, calc(var(--lqip-u) / 256)), 4);
+  --lqip-ll:mod(round(down, calc(var(--lqip-u) / 64)), 4);
+  --lqip-aaa:mod(round(down, calc(var(--lqip-u) / 8)), 8);
+  --lqip-bbb:mod(var(--lqip-u), 8);
+  --lqip-base:oklab(calc(var(--lqip-ll) / 3 * 0.8 + 0.12) calc(var(--lqip-aaa) / 7 * 0.7 - 0.35) calc(var(--lqip-bbb) / 7 * 0.7 - 0.35));
+  background-color:var(--lqip-base);
+  background-image:
+   radial-gradient(55% 75% at 16.67% 25%, hsl(0 0% calc(var(--lqip-ca) / 3 * 100%) / .36), transparent),
+   radial-gradient(55% 75% at 50% 25%, hsl(0 0% calc(var(--lqip-cb) / 3 * 100%) / .36), transparent),
+   radial-gradient(55% 75% at 83.33% 25%, hsl(0 0% calc(var(--lqip-cc) / 3 * 100%) / .36), transparent),
+   radial-gradient(55% 75% at 16.67% 75%, hsl(0 0% calc(var(--lqip-cd) / 3 * 100%) / .36), transparent),
+   radial-gradient(55% 75% at 50% 75%, hsl(0 0% calc(var(--lqip-ce) / 3 * 100%) / .36), transparent),
+   radial-gradient(55% 75% at 83.33% 75%, hsl(0 0% calc(var(--lqip-cf) / 3 * 100%) / .36), transparent),
+   linear-gradient(0deg, var(--lqip-base), var(--lqip-base));
+ }
+}
 .decision { display:flex; align-items:center; justify-content:center; text-align:center; min-height:76px; padding:12px 18px; font-weight:500; font-size:var(--text-md); line-height:1.45; color:var(--ink); }
 .decision-outline { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
 .decision-outline polygon { fill:var(--bg); stroke:var(--line); stroke-width:1.25; }
@@ -269,8 +297,32 @@ button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible,
 .palette-meta { font-weight:400; font-size:var(--text-xs); line-height:1.45; color:var(--ink-3); flex-shrink:0; }
 .palette-empty { padding:18px 14px; text-align:center; font-size:var(--text-sm); color:var(--ink-3); }
 
-/* Smooth surface theme transitions */
+/* Smooth surface theme transitions (suspended during GPU View Transition capture) */
 .edge-label,.zoom-controls,.fit-control { transition:background-color var(--t-base) var(--ease), border-color var(--t-base) var(--ease), color var(--t-fast) ease; }
+[data-theme-switching], [data-theme-switching] * { transition:none!important; }
+:host([data-theme-switching]), :host([data-theme-switching]) * { transition:none!important; }
+
+/* GPU-composited View Transitions (animated via WAAPI pseudoElement in runtime.js; never blocks pointer input). */
+::view-transition,
+::view-transition-group(root),
+::view-transition-image-pair(root),
+::view-transition-old(root),
+::view-transition-new(root),
+::view-transition-group(ujr-theme),
+::view-transition-image-pair(ujr-theme),
+::view-transition-old(ujr-theme),
+::view-transition-new(ujr-theme) {
+ pointer-events:none;
+}
+::view-transition-old(root),
+::view-transition-new(root),
+::view-transition-old(ujr-theme),
+::view-transition-new(ujr-theme) {
+ animation:none;
+ mix-blend-mode:normal;
+}
+::view-transition-old(root),::view-transition-old(ujr-theme) { z-index:1; }
+::view-transition-new(root),::view-transition-new(ujr-theme) { z-index:2; }
 
 /* Smooth corners: large surfaces only (cards, enlarged card, branch frames). Pills stay round. */
 .smooth-corners { border-radius:var(--smooth-corner-radius, var(--radius-md)); }
@@ -283,5 +335,5 @@ button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible,
 button,a { touch-action:manipulation; }
 @media(prefers-reduced-motion:reduce) {
  * { transition:none!important; animation:none!important; scroll-behavior:auto!important; }
- ::view-transition-old(root),::view-transition-new(root) { animation:none!important; }
+ ::view-transition-old(root),::view-transition-new(root),::view-transition-old(ujr-theme),::view-transition-new(ujr-theme) { animation:none!important; }
 }
