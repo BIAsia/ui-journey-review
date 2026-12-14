@@ -4,6 +4,8 @@
 
 Connect real screenshots, actions, decisions, errors, and collapsible branches onto a single portable pan-and-zoom review canvas—with self-hosted Mona Sans (SIL OFL-1.1), zero external dependencies, and zero remote network requests.
 
+[![ui-journey-review interactive user flow canvas](docs/preview.png)](https://ui-journey.bymona.dev)
+
 ## Install as an Agent Skill (Recommended)
 
 One command installs the self-contained `ui-journey-review` skill (`SKILL.md`, `references/`, `scripts/`, `assets/examples/`, and `agents/`). It needs only **Python 3.10+** and a modern browser, works offline across any repository (iOS, macOS, Electron, Web, Python, Go, etc.), and never touches your project's `package.json`:
