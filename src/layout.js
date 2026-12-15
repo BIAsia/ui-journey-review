@@ -9,7 +9,8 @@ const HEADER_H = 54;
 const DECISION_H = 76;
 const TEXT_H = 88;
 const SPINE_GAP = 104;
-const BRANCH_COL_GAP = 32;
+const BRANCH_COL_GAP = 56;
+const BRANCH_LABELED_COL_GAP = 104;
 const BRANCH_ROW_GAP = 48;
 const BRANCH_PAD_X = 28;
 const BRANCH_PAD_TOP = 64;
@@ -82,6 +83,55 @@ async function hydrateScreens(rawScreens, { baseDir, defaultProvenance }) {
     screens[key] = { ...rest, variants };
   }
   return screens;
+}
+
+function routeBranchEdge(fromItem, toItem, { isFromSpine = false, isFirstBranchNode = false, branchBoxY = 0 } = {}) {
+  const fromNode = fromItem.node;
+  const fromH = fromItem.height;
+  const toNode = toItem.node;
+  const toH = toItem.height;
+
+  if (isFromSpine) {
+    const ax = Math.round(fromNode.x + fromNode.width / 2);
+    const ay = fromNode.y + fromH + 52;
+    const bx = Math.round(toNode.x + toNode.width / 2);
+    const by = isFirstBranchNode ? branchBoxY : toNode.y;
+    const midY = Math.round((ay + by) / 2);
+    const points = ax === bx ? [[ax, ay], [bx, by]] : [[ax, ay], [ax, midY], [bx, midY], [bx, by]];
+    const labelAt = [Math.round((ax + bx) / 2), ax === bx ? midY : midY - 18];
+    return { points, labelAt };
+  }
+
+  const overlapTop = Math.max(fromNode.y, toNode.y);
+  const overlapBot = Math.min(fromNode.y + fromH, toNode.y + toH);
+  if (overlapTop < overlapBot && (fromNode.x + fromNode.width <= toNode.x || toNode.x + toNode.width <= fromNode.x)) {
+    const midY = Math.round((overlapTop + overlapBot) / 2);
+    const [x1, x2] = fromNode.x + fromNode.width <= toNode.x
+      ? [fromNode.x + fromNode.width, toNode.x]
+      : [fromNode.x, toNode.x + toNode.width];
+    return {
+      points: [[x1, midY], [x2, midY]],
+      labelAt: [Math.round((x1 + x2) / 2), midY - 20],
+    };
+  }
+
+  if (toNode.y + toH <= fromNode.y) {
+    const ax = Math.round(fromNode.x + fromNode.width / 2);
+    const ay = fromNode.y;
+    const bx = Math.round(toNode.x + toNode.width / 2);
+    const by = toNode.y + toH;
+    const midY = Math.round((ay + by) / 2);
+    const points = ax === bx ? [[ax, ay], [bx, by]] : [[ax, ay], [ax, midY], [bx, midY], [bx, by]];
+    return { points, labelAt: [Math.round((ax + bx) / 2), midY] };
+  }
+
+  const ax = Math.round(fromNode.x + fromNode.width / 2);
+  const ay = fromNode.y + fromH;
+  const bx = Math.round(toNode.x + toNode.width / 2);
+  const by = toNode.y;
+  const midY = Math.round((ay + by) / 2);
+  const points = ax === bx ? [[ax, ay], [bx, by]] : [[ax, ay], [ax, midY], [bx, midY], [bx, by]];
+  return { points, labelAt: [Math.round((ax + bx) / 2), midY] };
 }
 
 /**
@@ -191,11 +241,17 @@ export async function layoutJourney(spec, options = {}) {
     if (!anchor) throw new Error(`Branch ${branch.id} references unknown spine screen: ${branch.from}`);
 
     const branchNodesSpec = branch.nodes || [];
+    if (!branchNodesSpec.length) throw new Error(`Branch ${branch.id} requires at least one node`);
     const measured = branchNodesSpec.map(n => {
       const width = defaultWidthForNode(n, screens, defaultPlatform);
       const height = estimateNodeHeight(n, screens, width);
       return { node: n, width, height };
     });
+
+    const hasBranchLabels =
+      branchNodesSpec.some(n => Boolean(n.nextLabel)) ||
+      (Array.isArray(branch.edges) && branch.edges.some(e => Boolean(e.label)));
+    const colGap = hasBranchLabels ? BRANCH_LABELED_COL_GAP : BRANCH_COL_GAP;
 
     const isMobileBranch = measured.every(m => m.width <= 260);
     const cols = Math.min(measured.length, branch.cols ?? options.maxBranchCols ?? (isMobileBranch ? 3 : 3));
@@ -210,7 +266,7 @@ export async function layoutJourney(spec, options = {}) {
       rowHeights[r] = Math.max(rowHeights[r], m.height);
     });
 
-    const innerW = colWidths.reduce((sum, w) => sum + w, 0) + Math.max(0, cols - 1) * BRANCH_COL_GAP;
+    const innerW = colWidths.reduce((sum, w) => sum + w, 0) + Math.max(0, cols - 1) * colGap;
     const innerH = rowHeights.reduce((sum, h) => sum + h, 0) + Math.max(0, rows - 1) * BRANCH_ROW_GAP;
     const boxW = innerW + BRANCH_PAD_X * 2;
     const boxH = innerH + BRANCH_PAD_TOP + BRANCH_PAD_BOTTOM;
@@ -226,7 +282,7 @@ export async function layoutJourney(spec, options = {}) {
       const c = idx % cols;
       const r = Math.floor(idx / cols);
       let nx = boxX + BRANCH_PAD_X;
-      for (let i = 0; i < c; i++) nx += colWidths[i] + BRANCH_COL_GAP;
+      for (let i = 0; i < c; i++) nx += colWidths[i] + colGap;
       let ny = boxY + BRANCH_PAD_TOP;
       for (let i = 0; i < r; i++) ny += rowHeights[i] + BRANCH_ROW_GAP;
       const placed = { ...m.node, x: m.node.x ?? nx, y: m.node.y ?? ny, width: m.width };
@@ -234,6 +290,8 @@ export async function layoutJourney(spec, options = {}) {
       branchNodeById.set(placed.id, { node: placed, height: m.height });
     });
 
+    const bounds = branch.bounds ?? { x: boxX, y: boxY, width: boxW, height: boxH };
+    const firstBranchNodeId = nodes[0]?.id;
     const edges = [];
     if (Array.isArray(branch.edges) && branch.edges.length > 0) {
       for (const edge of branch.edges) {
@@ -241,45 +299,51 @@ export async function layoutJourney(spec, options = {}) {
           edges.push(edge);
           continue;
         }
-        const from = branchNodeById.get(edge.from) || spineById.get(edge.from);
+        const fromSpine = spineById.get(edge.from);
+        const from = branchNodeById.get(edge.from) || fromSpine;
         const to = branchNodeById.get(edge.to) || spineById.get(edge.to);
         if (!from || !to) throw new Error(`Branch ${branch.id} edge references unknown node: ${edge.from} -> ${edge.to}`);
-        const ax = Math.round(from.node.x + from.node.width / 2);
-        const ay = from.node.y + from.height;
-        const bx = Math.round(to.node.x + to.node.width / 2);
-        const by = to.node.y;
-        const midY = Math.round((ay + by) / 2);
-        const pts = ax === bx ? [[ax, ay], [bx, by]] : [[ax, ay], [ax, midY], [bx, midY], [bx, by]];
-        const built = { ...edge, points: pts };
-        if (edge.label && !edge.labelAt) built.labelAt = [Math.round((ax + bx) / 2), midY];
+        const routed = routeBranchEdge(from, to, {
+          isFromSpine: Boolean(fromSpine && !branchNodeById.has(edge.from)),
+          isFirstBranchNode: edge.to === firstBranchNodeId,
+          branchBoxY: bounds.y,
+        });
+        const built = { ...edge, points: routed.points };
+        if (edge.label && !edge.labelAt) built.labelAt = routed.labelAt;
         edges.push(built);
       }
     } else if (nodes.length > 0) {
-      const anchorX = Math.round(anchor.node.x + anchor.node.width / 2);
-      const anchorBottom = anchor.node.y + anchor.height + 52;
-      const firstX = Math.round(nodes[0].x + nodes[0].width / 2);
-      const targetY = boxY;
-      const midY = Math.round((anchorBottom + targetY) / 2);
-      edges.push({
-        from: branch.from,
-        to: nodes[0].id,
-        points: anchorX === firstX
-          ? [[anchorX, anchorBottom], [firstX, targetY]]
-          : [[anchorX, anchorBottom], [anchorX, midY], [firstX, midY], [firstX, targetY]],
+      const entry = routeBranchEdge(anchor, branchNodeById.get(nodes[0].id), {
+        isFromSpine: true,
+        isFirstBranchNode: true,
+        branchBoxY: bounds.y,
       });
+      edges.push({ from: branch.from, to: nodes[0].id, points: entry.points });
+      for (let i = 0; i < nodes.length - 1; i++) {
+        const a = nodes[i];
+        const b = nodes[i + 1];
+        const routed = routeBranchEdge(branchNodeById.get(a.id), branchNodeById.get(b.id));
+        const edge = { from: a.id, to: b.id, points: routed.points };
+        if (a.nextLabel) {
+          edge.label = a.nextLabel;
+          edge.labelAt = routed.labelAt;
+        }
+        edges.push(edge);
+      }
     }
 
-    const bounds = branch.bounds ?? { x: boxX, y: boxY, width: boxW, height: boxH };
-    canvasMaxX = Math.max(canvasMaxX, bounds.x + bounds.width + CANVAS_PAD_X);
-    canvasMaxY = Math.max(canvasMaxY, bounds.y + bounds.height + CANVAS_PAD_Y);
-
+    const cleanBranchNodes = nodes.map(({ nextLabel: _n, ...rest }) => rest);
     const { cols: _c, ...restBranch } = branch;
     placedBranches.push({
       ...restBranch,
       bounds,
-      nodes,
+      nodes: cleanBranchNodes,
       edges,
     });
+  }
+
+  if (placedBranches.length > 0) {
+    canvasMaxY = spineBottom + 52 + CANVAS_PAD_Y;
   }
 
   const out = {

@@ -11,11 +11,13 @@ import tempfile
 import unittest
 from urllib.request import urlopen
 
+ROOT = Path(__file__).resolve().parent.parent
+SCRIPTS_DIR = ROOT / 'skills/ui-journey-review/scripts'
+sys.path.insert(0, str(SCRIPTS_DIR))
 from build import build, validate
 from layout import inspect_image, layout_journey, read_image_dimensions
 
-SCRIPTS_DIR = Path(__file__).resolve().parent
-EXAMPLE_DIR = SCRIPTS_DIR.parent / 'assets/examples/viewer-walkthrough'
+EXAMPLE_DIR = ROOT / 'skills/ui-journey-review/assets/examples/viewer-walkthrough'
 EXAMPLE_JSON = EXAMPLE_DIR / 'journey.json'
 
 
@@ -209,6 +211,109 @@ class SkillLayoutAndCliTests(unittest.TestCase):
             }
             with self.assertRaisesRegex(ValueError, 'missing or external capture'):
                 validate(data, proj)
+
+    def test_branch_horizontal_routing_next_label_and_collapsed_canvas_height(self):
+        spec = {
+            'id': 'branch-routing',
+            'title': 'Branch routing regression',
+            'defaultProvenance': {
+                'sourceRevision': 'rev1',
+                'device': 'Chrome 1280x820',
+                'runtime': 'Chromium',
+                'locale': 'en',
+                'captureDate': '2026-12-15T00:00:00Z',
+                'fixture': True,
+            },
+            'screens': {
+                'overview': {
+                    'title': 'Overview',
+                    'variants': {
+                        'light': {'src': 'assets/outline-light.png'},
+                        'dark': {'src': 'assets/outline-dark.png'},
+                    },
+                },
+                'zoom': {
+                    'title': 'Zoom',
+                    'variants': {
+                        'light': {'src': 'assets/zoom-light.png'},
+                        'dark': {'src': 'assets/zoom-dark.png'},
+                    },
+                },
+            },
+            'nodes': [
+                {'id': 'main-overview', 'kind': 'screen', 'screen': 'overview', 'title': 'Overview'},
+            ],
+            'branches': [
+                {
+                    'id': 'auto-chain',
+                    'from': 'main-overview',
+                    'title': 'Auto chained branch',
+                    'action': 'Explore auto chain',
+                    'nodes': [
+                        {'id': 'step-1', 'kind': 'screen', 'screen': 'zoom', 'title': 'Step 1', 'nextLabel': 'Retry'},
+                        {'id': 'step-2', 'kind': 'screen', 'screen': 'overview', 'title': 'Step 2'},
+                    ],
+                },
+                {
+                    'id': 'explicit-edges',
+                    'from': 'main-overview',
+                    'title': 'Explicit branch edges',
+                    'action': 'Explore explicit',
+                    'nodes': [
+                        {'id': 'e1', 'kind': 'screen', 'screen': 'zoom', 'title': 'E1'},
+                        {'id': 'e2', 'kind': 'screen', 'screen': 'overview', 'title': 'E2'},
+                    ],
+                    'edges': [
+                        {'from': 'main-overview', 'to': 'e1'},
+                        {'from': 'e1', 'to': 'e2', 'label': 'Next'},
+                    ],
+                },
+            ],
+        }
+        journey = layout_journey(spec, base_dir=EXAMPLE_DIR)
+        validate(journey, EXAMPLE_DIR)
+
+        # Collapsed initial canvas height should NOT include collapsed branch height
+        self.assertLess(journey['graph']['height'], journey['branches'][0]['bounds']['y'])
+
+        # Auto-chained branch: nextLabel stripped & horizontal edge connects right-edge -> left-edge cleanly
+        b_auto = journey['branches'][0]
+        self.assertNotIn('nextLabel', b_auto['nodes'][0])
+        self.assertEqual(len(b_auto['edges']), 2)
+        chain_edge = b_auto['edges'][1]
+        self.assertEqual(chain_edge['from'], 'step-1')
+        self.assertEqual(chain_edge['to'], 'step-2')
+        self.assertEqual(chain_edge['label'], 'Retry')
+        n1, n2 = b_auto['nodes']
+        self.assertEqual(len(chain_edge['points']), 2)
+        self.assertEqual(chain_edge['points'][0][0], n1['x'] + n1['width'])
+        self.assertEqual(chain_edge['points'][1][0], n2['x'])
+        self.assertEqual(chain_edge['points'][0][1], chain_edge['points'][1][1])
+
+        # Explicit main -> branch edge lands at bounds.y (not cutting through header) and horizontal edge stays horizontal
+        b_exp = journey['branches'][1]
+        entry_edge, sibling_edge = b_exp['edges']
+        self.assertEqual(entry_edge['points'][-1][1], b_exp['bounds']['y'])
+        e1, e2 = b_exp['nodes']
+        self.assertEqual(sibling_edge['points'][0][0], e1['x'] + e1['width'])
+        self.assertEqual(sibling_edge['points'][1][0], e2['x'])
+        self.assertEqual(sibling_edge['points'][0][1], sibling_edge['points'][1][1])
+
+        # --output in a different directory without assets/ fails cleanly without writing dangling journey.json
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            shutil.copytree(EXAMPLE_DIR / 'assets', tmp_path / 'assets')
+            spec_path = tmp_path / 'spec.json'
+            spec_path.write_text(json.dumps(spec), encoding='utf-8')
+            other_json = tmp_path / 'other-dir' / 'journey.json'
+            other_site = tmp_path / 'other-dir' / 'site'
+            proc = subprocess.run(
+                [sys.executable, str(SCRIPTS_DIR / 'layout.py'), str(spec_path), '--output', str(other_json), '--build', str(other_site)],
+                capture_output=True, text=True,
+            )
+            self.assertNotEqual(proc.returncode, 0)
+            self.assertIn('Cannot build journey:', proc.stderr)
+            self.assertFalse(other_json.exists(), 'should not leave broken journey.json behind')
 
 
 if __name__ == '__main__':

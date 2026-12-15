@@ -54,21 +54,24 @@
     ]
   },
   "sideEffects": [
-    "**/*.css"
+    "**/*.css",
+    "./src/viewer/index.js"
   ],
   "files": [
     "src",
     "skills/ui-journey-review/SKILL.md",
     "skills/ui-journey-review/agents/openai.yaml",
     "skills/ui-journey-review/references",
+    "skills/ui-journey-review/scripts/build.py",
+    "skills/ui-journey-review/scripts/layout.py",
     "README.md",
     "LICENSE"
   ],
   "scripts": {
     "sync": "node scripts/sync-runtime.mjs",
     "test:node": "node --test test/builder.test.mjs test/layout.test.mjs test/cli.test.mjs",
-    "test:browser": "node --test skills/ui-journey-review/scripts/test_journey.mjs test/viewer-embed.test.mjs",
-    "test:python": "python3 -m unittest discover -s skills/ui-journey-review/scripts -p 'test_*.py' -v",
+    "test:browser": "node --test test/test_journey.mjs test/viewer-embed.test.mjs",
+    "test:python": "python3 -m unittest discover -s test -p 'test_*.py' -v",
     "test": "npm run test:python && npm run test:node && npm run test:browser",
     "build:site": "node src/cli.js build site/journey.json --output dist/site",
     "pack:check": "npm pack --dry-run"

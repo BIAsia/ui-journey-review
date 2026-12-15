@@ -109,6 +109,7 @@ describe('layoutJourney & defineJourney auto-layout engine', () => {
       // Non-overlapping branch bounds
       const [b1, b2] = built.branches;
       assert.ok(b1.bounds.x + b1.bounds.width < b2.bounds.x, 'adjacent branches never overlap horizontally');
+      assert.ok(built.graph.height < b1.bounds.y, 'collapsed initial canvas height excludes collapsed branch boxes');
 
       // Passes strict validator AND full static build
       const files = await validateJourney(built, { baseDir: work, checkFiles: true });
@@ -120,5 +121,63 @@ describe('layoutJourney & defineJourney auto-layout engine', () => {
     } finally {
       await rm(work, { recursive: true, force: true });
     }
+  });
+
+  test('routes horizontal sibling nodes inside branches cleanly and chains/strips nextLabel', async () => {
+    const built = await layoutJourney({
+      id: 'branch-siblings',
+      title: 'Branch siblings',
+      defaultProvenance: {
+        sourceRevision: 'rev1',
+        device: 'Desktop',
+        runtime: 'Chrome',
+        locale: 'en',
+        captureDate: '2026-12-15T00:00:00Z',
+        fixture: true,
+      },
+      screens: {
+        overview: {
+          title: 'Overview',
+          variants: {
+            light: { src: 'assets/outline-light.png' },
+            dark: { src: 'assets/outline-dark.png' },
+          },
+        },
+        zoom: {
+          title: 'Zoom',
+          variants: {
+            light: { src: 'assets/zoom-light.png' },
+            dark: { src: 'assets/zoom-dark.png' },
+          },
+        },
+      },
+      nodes: [{ id: 'overview', kind: 'screen', screen: 'overview', title: 'Overview' }],
+      branches: [
+        {
+          id: 'auto-chain',
+          from: 'overview',
+          title: 'Auto chain',
+          action: 'Inspect chain',
+          nodes: [
+            { id: 'b1', kind: 'screen', screen: 'zoom', title: 'B1', nextLabel: 'Retry' },
+            { id: 'b2', kind: 'screen', screen: 'overview', title: 'B2' },
+          ],
+        },
+      ],
+    }, { baseDir: path.dirname(WALKTHROUGH_ASSETS) });
+
+    await validateJourney(built, { baseDir: path.dirname(WALKTHROUGH_ASSETS), checkFiles: true });
+    const branch = built.branches[0];
+    assert.equal('nextLabel' in branch.nodes[0], false);
+    assert.equal(branch.edges.length, 2);
+    const [entry, chain] = branch.edges;
+    assert.equal(entry.points.at(-1)[1], branch.bounds.y);
+    assert.equal(chain.from, 'b1');
+    assert.equal(chain.to, 'b2');
+    assert.equal(chain.label, 'Retry');
+    assert.equal(chain.points.length, 2);
+    assert.equal(chain.points[0][0], branch.nodes[0].x + branch.nodes[0].width);
+    assert.equal(chain.points[1][0], branch.nodes[1].x);
+    assert.equal(chain.points[0][1], chain.points[1][1]);
   });
 });

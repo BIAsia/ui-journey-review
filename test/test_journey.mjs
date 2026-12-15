@@ -1,6 +1,6 @@
 // Viewer interaction coverage in a real headless Chrome, with no packages:
 // node:test drives the DevTools protocol over Node's built-in WebSocket.
-// Run from the repository root: node --test skills/ui-journey-review/scripts/test_journey.mjs
+// Run from the repository root: node --test test/test_journey.mjs
 // Requires Node 22+ and Chrome or Chromium (set CHROME_PATH if it is not found).
 // Without a browser the suite is skipped locally and fails under CI.
 import { after, before, describe, test } from 'node:test';
@@ -12,8 +12,9 @@ import { tmpdir } from 'node:os';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const scripts = fileURLToPath(new URL('.', import.meta.url));
-const example = join(scripts, '../assets/examples/viewer-walkthrough');
+const root = fileURLToPath(new URL('..', import.meta.url));
+const scripts = join(root, 'skills/ui-journey-review/scripts');
+const example = join(root, 'skills/ui-journey-review/assets/examples/viewer-walkthrough');
 const chromePath = [
   process.env.CHROME_PATH,
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',

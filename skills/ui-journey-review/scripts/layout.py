@@ -15,7 +15,8 @@ HEADER_H = 54
 DECISION_H = 76
 TEXT_H = 88
 SPINE_GAP = 104
-BRANCH_COL_GAP = 32
+BRANCH_COL_GAP = 56
+BRANCH_LABELED_COL_GAP = 104
 BRANCH_ROW_GAP = 48
 BRANCH_PAD_X = 28
 BRANCH_PAD_TOP = 64
@@ -169,6 +170,58 @@ def _hydrate_screens(raw_screens: dict | None, base_dir: Path | None, default_pr
     return screens
 
 
+def _route_branch_edge(
+    from_item: tuple[dict, int],
+    to_item: tuple[dict, int],
+    *,
+    is_from_spine: bool = False,
+    is_first_branch_node: bool = False,
+    branch_box_y: int | float = 0,
+) -> tuple[list[list[int]], list[int]]:
+    from_node, from_h = from_item
+    to_node, to_h = to_item
+
+    if is_from_spine:
+        ax = round(from_node['x'] + from_node['width'] / 2)
+        ay = from_node['y'] + from_h + 52
+        bx = round(to_node['x'] + to_node['width'] / 2)
+        by = branch_box_y if is_first_branch_node else to_node['y']
+        mid_y = round((ay + by) / 2)
+        pts = [[ax, ay], [bx, by]] if ax == bx else [[ax, ay], [ax, mid_y], [bx, mid_y], [bx, by]]
+        label_at = [round((ax + bx) / 2), mid_y if ax == bx else mid_y - 18]
+        return pts, label_at
+
+    overlap_top = max(from_node['y'], to_node['y'])
+    overlap_bot = min(from_node['y'] + from_h, to_node['y'] + to_h)
+    if overlap_top < overlap_bot and (
+        from_node['x'] + from_node['width'] <= to_node['x']
+        or to_node['x'] + to_node['width'] <= from_node['x']
+    ):
+        mid_y = round((overlap_top + overlap_bot) / 2)
+        if from_node['x'] + from_node['width'] <= to_node['x']:
+            x1, x2 = from_node['x'] + from_node['width'], to_node['x']
+        else:
+            x1, x2 = from_node['x'], to_node['x'] + to_node['width']
+        return [[x1, mid_y], [x2, mid_y]], [round((x1 + x2) / 2), mid_y - 20]
+
+    if to_node['y'] + to_h <= from_node['y']:
+        ax = round(from_node['x'] + from_node['width'] / 2)
+        ay = from_node['y']
+        bx = round(to_node['x'] + to_node['width'] / 2)
+        by = to_node['y'] + to_h
+        mid_y = round((ay + by) / 2)
+        pts = [[ax, ay], [bx, by]] if ax == bx else [[ax, ay], [ax, mid_y], [bx, mid_y], [bx, by]]
+        return pts, [round((ax + bx) / 2), mid_y]
+
+    ax = round(from_node['x'] + from_node['width'] / 2)
+    ay = from_node['y'] + from_h
+    bx = round(to_node['x'] + to_node['width'] / 2)
+    by = to_node['y']
+    mid_y = round((ay + by) / 2)
+    pts = [[ax, ay], [bx, by]] if ax == bx else [[ax, ay], [ax, mid_y], [bx, mid_y], [bx, by]]
+    return pts, [round((ax + bx) / 2), mid_y]
+
+
 def layout_journey(
     spec: dict,
     *,
@@ -264,6 +317,12 @@ def layout_journey(
             height = _estimate_node_height(n, screens, width)
             measured.append((n, width, height))
 
+        raw_branch_edges = branch.get('edges')
+        has_branch_labels = any(n.get('nextLabel') for n in branch_nodes_spec) or (
+            isinstance(raw_branch_edges, list) and any(e.get('label') for e in raw_branch_edges)
+        )
+        col_gap = BRANCH_LABELED_COL_GAP if has_branch_labels else BRANCH_COL_GAP
+
         cols = min(len(measured), branch.get('cols') or max_branch_cols or 3)
         col_widths = [0] * cols
         rows = math.ceil(len(measured) / cols)
@@ -275,7 +334,7 @@ def layout_journey(
             col_widths[c] = max(col_widths[c], w)
             row_heights[r] = max(row_heights[r], h)
 
-        inner_w = sum(col_widths) + max(0, cols - 1) * BRANCH_COL_GAP
+        inner_w = sum(col_widths) + max(0, cols - 1) * col_gap
         inner_h = sum(row_heights) + max(0, rows - 1) * BRANCH_ROW_GAP
         box_w = inner_w + BRANCH_PAD_X * 2
         box_h = inner_h + BRANCH_PAD_TOP + BRANCH_PAD_BOTTOM
@@ -290,7 +349,7 @@ def layout_journey(
         for idx, (n, w, h) in enumerate(measured):
             c = idx % cols
             r = idx // cols
-            nx = box_x + BRANCH_PAD_X + sum(col_widths[i] + BRANCH_COL_GAP for i in range(c))
+            nx = box_x + BRANCH_PAD_X + sum(col_widths[i] + col_gap for i in range(c))
             ny = box_y + BRANCH_PAD_TOP + sum(row_heights[i] + BRANCH_ROW_GAP for i in range(r))
             placed = {
                 **n,
@@ -301,46 +360,55 @@ def layout_journey(
             nodes.append(placed)
             branch_node_by_id[placed['id']] = (placed, h)
 
+        bounds = branch.get('bounds') or {'x': box_x, 'y': box_y, 'width': box_w, 'height': box_h}
+        first_branch_node_id = nodes[0]['id']
         edges = []
-        raw_branch_edges = branch.get('edges')
         if isinstance(raw_branch_edges, list) and raw_branch_edges:
             for edge in raw_branch_edges:
                 if isinstance(edge.get('points'), list) and len(edge['points']) >= 2:
                     edges.append(edge)
                     continue
-                src = branch_node_by_id.get(edge['from']) or spine_by_id.get(edge['from'])
+                from_spine = spine_by_id.get(edge['from'])
+                src = branch_node_by_id.get(edge['from']) or from_spine
                 dst = branch_node_by_id.get(edge['to']) or spine_by_id.get(edge['to'])
                 if not src or not dst:
                     raise ValueError(f"Branch {branch['id']} edge references unknown node: {edge['from']} -> {edge['to']}")
-                ax = round(src[0]['x'] + src[0]['width'] / 2)
-                ay = src[0]['y'] + src[1]
-                bx = round(dst[0]['x'] + dst[0]['width'] / 2)
-                by = dst[0]['y']
-                mid_y = round((ay + by) / 2)
-                pts = [[ax, ay], [bx, by]] if ax == bx else [[ax, ay], [ax, mid_y], [bx, mid_y], [bx, by]]
+                pts, label_at = _route_branch_edge(
+                    src,
+                    dst,
+                    is_from_spine=bool(from_spine and edge['from'] not in branch_node_by_id),
+                    is_first_branch_node=edge['to'] == first_branch_node_id,
+                    branch_box_y=bounds['y'],
+                )
                 built = {**edge, 'points': pts}
                 if edge.get('label') and not edge.get('labelAt'):
-                    built['labelAt'] = [round((ax + bx) / 2), mid_y]
+                    built['labelAt'] = label_at
                 edges.append(built)
         else:
-            anchor_x = round(anchor[0]['x'] + anchor[0]['width'] / 2)
-            anchor_bottom = anchor[0]['y'] + anchor[1] + 52
-            first_x = round(nodes[0]['x'] + nodes[0]['width'] / 2)
-            target_y = box_y
-            mid_y = round((anchor_bottom + target_y) / 2)
-            pts = (
-                [[anchor_x, anchor_bottom], [first_x, target_y]]
-                if anchor_x == first_x
-                else [[anchor_x, anchor_bottom], [anchor_x, mid_y], [first_x, mid_y], [first_x, target_y]]
+            entry_pts, _ = _route_branch_edge(
+                anchor,
+                branch_node_by_id[nodes[0]['id']],
+                is_from_spine=True,
+                is_first_branch_node=True,
+                branch_box_y=bounds['y'],
             )
-            edges.append({'from': branch['from'], 'to': nodes[0]['id'], 'points': pts})
+            edges.append({'from': branch['from'], 'to': nodes[0]['id'], 'points': entry_pts})
+            for idx in range(len(nodes) - 1):
+                a = nodes[idx]
+                b = nodes[idx + 1]
+                pts, label_at = _route_branch_edge(branch_node_by_id[a['id']], branch_node_by_id[b['id']])
+                built = {'from': a['id'], 'to': b['id'], 'points': pts}
+                if a.get('nextLabel'):
+                    built['label'] = a['nextLabel']
+                    built['labelAt'] = label_at
+                edges.append(built)
 
-        bounds = branch.get('bounds') or {'x': box_x, 'y': box_y, 'width': box_w, 'height': box_h}
-        canvas_max_x = max(canvas_max_x, bounds['x'] + bounds['width'] + CANVAS_PAD_X)
-        canvas_max_y = max(canvas_max_y, bounds['y'] + bounds['height'] + CANVAS_PAD_Y)
-
+        clean_branch_nodes = [{k: v for k, v in n.items() if k != 'nextLabel'} for n in nodes]
         rest_branch = {k: v for k, v in branch.items() if k != 'cols'}
-        placed_branches.append({**rest_branch, 'bounds': bounds, 'nodes': nodes, 'edges': edges})
+        placed_branches.append({**rest_branch, 'bounds': bounds, 'nodes': clean_branch_nodes, 'edges': edges})
+
+    if placed_branches:
+        canvas_max_y = spine_bottom + 52 + CANVAS_PAD_Y
 
     out = {
         'schemaVersion': 2,
@@ -397,6 +465,12 @@ def main(argv=None):
 
         if args.output:
             out_path = args.output.resolve()
+            if args.build and journey['screens'] and out_path.parent != base_dir and not (out_path.parent / 'assets').is_dir():
+                parser.exit(
+                    1,
+                    f'Cannot build journey: --output directory ({out_path.parent}) does not contain assets/; '
+                    f'write journey.json alongside assets/ (e.g. {base_dir / "journey.json"}) or copy assets/ there first.\n',
+                )
             out_path.parent.mkdir(parents=True, exist_ok=True)
             out_path.write_text(rendered, encoding='utf-8')
             branch_count = len(journey.get('branches', []))
@@ -406,8 +480,11 @@ def main(argv=None):
                 f"({journey['graph']['width']}x{journey['graph']['height']})"
             )
             if args.build:
-                from build import build as build_site
-                build_site(out_path, args.build)
+                try:
+                    from build import build as build_site
+                    build_site(out_path, args.build)
+                except (ValueError, KeyError, TypeError, OSError) as error:
+                    parser.exit(1, f'Cannot build journey: {error}\n')
         else:
             if args.build:
                 parser.error('--build requires --output so build.py has a journey.json file alongside assets/')

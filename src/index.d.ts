@@ -187,6 +187,7 @@ export interface LayoutJourneySpec {
   platform?: JourneyPlatform;
   install?: string;
   repo?: string;
+  defaultProvenance?: Partial<Omit<CaptureProvenance, 'theme'>>;
   screens: Record<string, LayoutScreenInput>;
   nodes?: LayoutNodeInput[];
   edges?: LayoutEdgeInput[];
@@ -211,6 +212,8 @@ export function defineJourney<T extends JourneyDocument | LayoutJourneySpec>(spe
 export function validateJourney(data: JourneyDocument | Record<string, unknown>, options?: ValidateJourneyOptions): Promise<Map<string, string>>;
 export function buildJourney(options: BuildJourneyOptions): Promise<BuildJourneyResult>;
 export function layoutJourney(spec: LayoutJourneySpec, options?: LayoutJourneyOptions): Promise<JourneyDocument>;
-export function readImageDimensions(buf: Buffer): ImageDimensions;
-export function sha256Buffer(buf: Buffer): string;
+export function readImageDimensions(buf: Uint8Array): ImageDimensions;
+export function sha256Buffer(buf: Uint8Array): string;
 export function inspectImage(filePath: string | URL): Promise<ImageInspection>;
+export function minifyCss(source: string): string;
+export function minifyJs(source: string): string;

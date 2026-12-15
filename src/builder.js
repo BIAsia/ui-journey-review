@@ -152,6 +152,10 @@ export async function validateJourney(data, options = {}) {
   const realBaseDir = baseDir ? await realpath(baseDir).catch(() => baseDir) : null;
 
   requireCond(data && typeof data === 'object' && !Array.isArray(data), 'Journey document must be an object');
+  const looksLikeSpec = ('nodes' in data || 'defaultProvenance' in data) && (!data.graph || data.schemaVersion !== 2);
+  if (looksLikeSpec) {
+    throw new Error('Input looks like a concise layout spec; run `ui-journey-review layout` (or `layoutJourney()`) first to produce a v2 journey.json');
+  }
   requireCond(data.schemaVersion === 2, 'schemaVersion must be 2');
   for (const key of ['id', 'title']) {
     requireCond(isNonEmptyString(data[key]), `${key} is required`);

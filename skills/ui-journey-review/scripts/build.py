@@ -40,6 +40,11 @@ def text(value):
 
 def validate(data, base):
     """The single build-time contract; runtime guards only protect opening broken exports."""
+    if not isinstance(data, dict):
+        raise ValueError('Journey JSON must be an object')
+    looks_like_spec = ('nodes' in data or 'defaultProvenance' in data) and ('graph' not in data or data.get('schemaVersion') != 2)
+    if looks_like_spec:
+        raise ValueError('Input looks like a concise layout spec; run layout.py first to produce a v2 journey.json')
     require(data.get('schemaVersion') == 2, 'schemaVersion must be 2')
     for key in ('id', 'title'):
         require(isinstance(data.get(key), str) and data[key].strip(), f'{key} is required')
@@ -50,7 +55,8 @@ def validate(data, base):
         require(isinstance(data['repo'], str) and re.fullmatch(r'https://[^\s]+', data['repo']) is not None, 'repo must be an https:// URL')
     platforms = ('desktop-web', 'mobile')
     require(data.get('platform', 'desktop-web') in platforms, 'platform must be desktop-web or mobile')
-    graph = data['graph']
+    graph = data.get('graph')
+    require(isinstance(graph, dict), 'graph is required')
     require(all(number(graph.get(k)) and graph[k] > 0 for k in ('width', 'height')), 'Invalid canvas size')
     require(isinstance(graph['nodes'], list) and graph['nodes'], 'A journey needs nodes')
     branches = data.get('branches', [])
@@ -409,11 +415,11 @@ def build(source, output):
     for href in (data_href, js_href):
         ET.SubElement(body, 'script', {'src': href, 'defer': ''})
     document = minidom.parseString(ET.tostring(root, encoding='utf-8'))
-    document.insertBefore(document.implementation.createDocumentType('html', '', ''), document.documentElement)
     # HTML script elements need explicit closing tags even when empty.
     for element in document.getElementsByTagName('script'):
         element.appendChild(document.createTextNode(''))
-    (output / 'index.html').write_bytes(document.toxml(encoding='utf-8'))
+    html_output = '<!DOCTYPE html>' + document.documentElement.toxml()
+    (output / 'index.html').write_bytes(html_output.encode('utf-8'))
     manifest = {'journey': data['id'], 'inputSHA256': hashlib.sha256(source.read_bytes()).hexdigest(),
                 'frameworkSHA256': {name: hashlib.sha256((RUNTIME / name).read_bytes()).hexdigest() for name in ('build.py', 'journey.js', 'journey.css', FONT_FILE)},
                 'screenshots': len(files)}

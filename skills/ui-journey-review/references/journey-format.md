@@ -43,12 +43,69 @@ Branch nodes use global canvas coordinates. Branch edges can reference their own
 
 ## Concise layout spec (`scripts/layout.py`)
 
-Instead of hand-computing PNG/JPEG/WebP dimensions, SHA-256 hashes, pixel coordinates, and branch bounds, you can author a concise spec JSON and run `python3 "$SKILL_DIR/scripts/layout.py" spec.json --output journey.json --build site`:
+Instead of hand-computing PNG/JPEG/WebP dimensions, SHA-256 hashes, pixel coordinates, and branch bounds, you can author a concise spec JSON and run `python3 "$SKILL_DIR/scripts/layout.py" spec.json --output journey.json --build site` (or `npx ui-journey-review layout spec.json --output journey.json --build site` in npm projects):
 
+- `schemaVersion` may be omitted in `spec.json` (`layout.py` always emits `schemaVersion: 2`).
 - Put shared capture metadata under top-level `defaultProvenance` (everything except `theme`, which is filled automatically for `light` and `dark`); `layout.py` merges it into every variant and strips `defaultProvenance` from the emitted v2 `journey.json`.
 - Under `screens.<key>.variants.{light,dark}`, provide only `src` (and optional per-variant `provenance` overrides); `width`, `height`, and `sha256` are computed automatically from disk.
 - Put main-spine nodes in top-level `nodes` without `x`/`y`, optionally using `nextLabel` on a node to label the auto-routed edge to the next spine node (or supply `edges` without `points`).
-- Put branches in `branches[]` without `bounds`, node `x`/`y`, or edge `points`; `layout.py` places sibling branches below the spine with guaranteed zero horizontal overlap.
+- Put branches in `branches[]` without `bounds`, node `x`/`y`, or edge `points`; `layout.py` places sibling branches below the spine with guaranteed zero horizontal overlap. When a branch omits `edges`, `layout.py` connects `from` to its first node and chains consecutive branch nodes (honoring `nextLabel` on branch nodes and stripping it from emitted JSON).
+
+```json
+{
+  "id": "checkout-flow",
+  "title": "Checkout Flow Review",
+  "subtitle": "Light & Dark captures",
+  "platform": "desktop-web",
+  "defaultProvenance": {
+    "sourceRevision": "abc1234",
+    "device": "Chrome 1280x820",
+    "runtime": "Chromium 135",
+    "locale": "en",
+    "captureDate": "2026-12-15T12:00:00Z",
+    "fixture": false
+  },
+  "screens": {
+    "cart": {
+      "title": "Cart",
+      "variants": {
+        "light": { "src": "assets/cart-light.png" },
+        "dark": { "src": "assets/cart-dark.png" }
+      }
+    },
+    "confirm": {
+      "title": "Order confirmed",
+      "variants": {
+        "light": { "src": "assets/confirm-light.png" },
+        "dark": { "src": "assets/confirm-dark.png" }
+      }
+    },
+    "declined": {
+      "title": "Card declined",
+      "variants": {
+        "light": { "src": "assets/declined-light.png" },
+        "dark": { "src": "assets/declined-dark.png" }
+      }
+    }
+  },
+  "nodes": [
+    { "id": "cart", "kind": "screen", "screen": "cart", "title": "Review cart", "nextLabel": "Pay" },
+    { "id": "confirm", "kind": "screen", "screen": "confirm", "title": "Confirmed" }
+  ],
+  "branches": [
+    {
+      "id": "payment-error",
+      "from": "cart",
+      "title": "Payment error & retry",
+      "action": "Card declined",
+      "nodes": [
+        { "id": "declined", "kind": "screen", "screen": "declined", "title": "Declined", "nextLabel": "Retry" },
+        { "id": "retry-ok", "kind": "text", "title": "Retry succeeds", "state": "Returns to confirmation" }
+      ]
+    }
+  ]
+}
+```
 
 ## Viewer state
 
