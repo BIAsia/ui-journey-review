@@ -117,12 +117,13 @@ async function openPage(path = '/', {width = 900, height = 700, reducedMotion = 
   };
   const page = {
     send, evaluate, waitFor, center, mouse, camera, waitForSettle, wheelPan, bringIntoView,
-    // A precise mouse drag: press, cross the 4px threshold, move to target, release.
+    // A precise mouse drag: press, cross the 4px threshold, move to target, pause briefly so release does not trigger flick inertia, then release.
     async drag(from, [dx, dy], options = {}) {
       const to = [from[0] + dx, from[1] + dy];
       await mouse('mousePressed', from, options);
       await mouse('mouseMoved', [from[0] + Math.sign(dx) * 6, from[1] + Math.sign(dy) * 6], options);
       await mouse('mouseMoved', to, options);
+      await sleep(100);
       await mouse('mouseReleased', to, {button:options.button || 'left', buttons:0});
     },
     // A realistic timed flick gesture that builds release velocity.
@@ -205,7 +206,7 @@ before(async () => {
   {stdio:['ignore', 'ignore', 'pipe']});
   const endpoint = await new Promise((resolve, reject) => {
     let log = '';
-    const timer = setTimeout(() => reject(new Error(`Chrome did not start:\n${log}`)), 15000);
+    const timer = setTimeout(() => reject(new Error(`Chrome did not start:\n${log}`)), 30000);
     chrome.stderr.on('data', chunk => {
       log += chunk;
       const match = log.match(/DevTools listening on (ws:\/\/\S+)/);

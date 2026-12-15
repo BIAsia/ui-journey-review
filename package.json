@@ -70,7 +70,7 @@
   "scripts": {
     "sync": "node scripts/sync-runtime.mjs",
     "test:node": "node --test test/builder.test.mjs test/layout.test.mjs test/cli.test.mjs",
-    "test:browser": "node --test test/test_journey.mjs test/viewer-embed.test.mjs",
+    "test:browser": "node --test --test-concurrency=1 test/test_journey.mjs test/viewer-embed.test.mjs",
     "test:python": "python3 -m unittest discover -s test -p 'test_*.py' -v",
     "test": "npm run test:python && npm run test:node && npm run test:browser",
     "build:site": "node src/cli.js build site/journey.json --output dist/site",
