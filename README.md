@@ -1,5 +1,11 @@
 # ui-journey-review
 
+[![npm version](https://img.shields.io/npm/v/ui-journey-review)](https://www.npmjs.com/package/ui-journey-review)
+[![npm downloads](https://img.shields.io/npm/dm/ui-journey-review)](https://www.npmjs.com/package/ui-journey-review)
+[![skills.sh](https://www.skills.sh/b/BIAsia/ui-journey-review)](https://skills.sh/BIAsia/ui-journey-review)
+[![CI](https://img.shields.io/github/actions/workflow/status/BIAsia/ui-journey-review/validate.yml?branch=main&logo=github&label=CI)](https://github.com/BIAsia/ui-journey-review/actions/workflows/validate.yml)
+[![license](https://img.shields.io/github/license/BIAsia/ui-journey-review?color=blue)](LICENSE)
+
 **Ask your coding agent to show what it built as an interactive user flow.**
 
 Connect real screenshots, actions, decisions, errors, and collapsible branches onto a single portable pan-and-zoom review canvas—with self-hosted Mona Sans (SIL OFL-1.1), zero external dependencies, and zero remote network requests.
