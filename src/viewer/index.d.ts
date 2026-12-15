@@ -1,5 +1,11 @@
 import type { JourneyDocument, JourneyNode, JourneyTheme } from '../index.js';
 
+export interface JourneyPaletteAction {
+  label: string;
+  meta?: string;
+  run: () => void;
+}
+
 export interface MountJourneyOptions {
   /** Mount as full-page standalone viewer (default: false). */
   standalone?: boolean;
@@ -21,6 +27,8 @@ export interface MountJourneyOptions {
   onThemeChange?: (theme: JourneyTheme) => void;
   /** Callback fired whenever a screen is opened or stepped to in the detail viewer. */
   onSelectScreen?: (node: JourneyNode) => void;
+  /** Optional custom actions appended to the quick-jump command palette (`Cmd/Ctrl+K`). */
+  actions?: JourneyPaletteAction[];
 }
 
 export interface JourneyController {
@@ -33,6 +41,8 @@ export interface JourneyController {
   closeDetail(options?: { restore?: boolean; animate?: boolean }): void;
   expandBranch(id: string): void;
   collapseBranch(id: string): void;
+  openPalette(): void;
+  addPaletteAction(action: JourneyPaletteAction): void;
 }
 
 export const VIEWER_CSS: string;

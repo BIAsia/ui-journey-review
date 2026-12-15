@@ -1042,6 +1042,7 @@ function mountJourney(root, data, options = {}) {
   overlayHost.append(paletteOverlay);
 
   let paletteOpen = false, paletteMatches = [], paletteIndex = 0, paletteReturnFocus = null;
+  const extraActions = Array.isArray(options.actions) ? [...options.actions] : [];
 
   function paletteEntries() {
     const entries = [];
@@ -1061,6 +1062,11 @@ function mountJourney(root, data, options = {}) {
       {kind:'action', label:`${minimapUserHidden ? 'Show' : 'Hide'} minimap`, meta:'M', run:() => { minimapUserHidden = !minimapUserHidden; drawMinimap(); }},
     );
     if (installButton) entries.push({kind:'action', label:'Copy install command', meta:'CLI', run:() => installButton.click()});
+    for (const action of extraActions) {
+      if (action && typeof action.label === 'string' && typeof action.run === 'function') {
+        entries.push({kind:'action', label:action.label, meta:typeof action.meta === 'string' ? action.meta : '', run:action.run});
+      }
+    }
     return entries;
   }
 
@@ -2619,6 +2625,8 @@ function mountJourney(root, data, options = {}) {
     closeDetail: opts => closeDetail(opts),
     expandBranch: id => { const b = (data.branches || []).find(item => item.id === id); if (b) toggleBranch(b, true); },
     collapseBranch: id => { const b = (data.branches || []).find(item => item.id === id); if (b) toggleBranch(b, false); },
+    openPalette: () => openPalette(),
+    addPaletteAction: action => { if (action && typeof action.label === 'string' && typeof action.run === 'function') extraActions.push(action); },
   };
 }
 
