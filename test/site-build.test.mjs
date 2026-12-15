@@ -41,7 +41,7 @@ describe('Showcase site SEO, GEO, feeds, and Agent Discovery build', () => {
       assert.match(html, /<link rel="alternate" type="application\/feed\+json" href="\/feed\.json"/);
       assert.match(html, /<link rel="describedby" type="application\/json" href="\/\.well-known\/agent-skills\/index\.json"/);
       assert.match(html, /data-seo-summary=""/);
-      assert.match(html, /npx skills add BIAsia\/ui-journey-review --skill ui-journey-review/);
+      assert.match(html, /npx skills add OffloopHQ\/ui-journey-review --skill ui-journey-review/);
       assert.match(html, /site-runtime\.js\?v=[a-f0-9]{12}/);
       assert.match(html, /app\.rybbit\.io\/api\/script\.js" data-site-id="site-123"/);
       assert.match(html, /"vercelAnalytics":false/);

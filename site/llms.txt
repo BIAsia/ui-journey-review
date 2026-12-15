@@ -4,7 +4,7 @@
 
 ## 1. Install the Agent Skill (recommended, works in any repo)
 ```sh
-npx skills add BIAsia/ui-journey-review --skill ui-journey-review
+npx skills add OffloopHQ/ui-journey-review --skill ui-journey-review
 ```
 Self-contained with zero runtime dependencies (requires only **Python 3.10+** and a modern browser). Works across iOS, macOS, Electron, Web, and any repository without touching `package.json`. Read `SKILL.md` and `references/` inside the installed skill before starting a review.
 
@@ -36,4 +36,4 @@ For JavaScript/TypeScript pipelines or embedding `<ui-journey-review>` inside a 
 - [Complete Documentation (llms-full.txt)](https://ui-journey.bymona.dev/llms-full.txt): Single-file flattened context (`README.md`, `SKILL.md`, and reference specifications).
 - [Agent Skills Discovery (RFC v0.2.0)](https://ui-journey.bymona.dev/.well-known/agent-skills/index.json): Machine-readable skill manifest with SHA-256 digest.
 - [Atom Release Feed](https://ui-journey.bymona.dev/feed.xml) / [JSON Feed 1.1](https://ui-journey.bymona.dev/feed.json): Subscribe to package and skill releases.
-- [GitHub Repository](https://github.com/BIAsia/ui-journey-review): Source code, issue tracker, and MIT license.
+- [GitHub Repository](https://github.com/OffloopHQ/ui-journey-review): Source code, issue tracker, and MIT license.

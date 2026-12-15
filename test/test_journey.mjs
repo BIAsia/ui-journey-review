@@ -184,8 +184,8 @@ before(async () => {
   cpSync(example, source, {recursive:true});
   const journey = JSON.parse(readFileSync(join(source, 'journey.json'), 'utf8'));
   journey.graph.width = 1600; journey.graph.height = 1400;
-  journey.install = 'npx skills add BIAsia/ui-journey-review';
-  journey.repo = 'https://github.com/BIAsia/ui-journey-review';
+  journey.install = 'npx skills add OffloopHQ/ui-journey-review';
+  journey.repo = 'https://github.com/OffloopHQ/ui-journey-review';
   // One capture declared mobile, to cover both card shapes.
   journey.screens.zoom.platform = 'mobile';
   writeFileSync(join(source, 'journey.json'), JSON.stringify(journey));
@@ -641,9 +641,9 @@ describe('journey viewer interactions', {skip}, () => {
     await page.evaluate(`navigator.clipboard.writeText = text => { window.__copied = text; return Promise.resolve(); }`);
     await page.click(await page.center('.header-install'));
     await page.waitFor(`document.querySelector('.header-install-status').textContent === 'Copied'`);
-    assert.equal(await page.evaluate('window.__copied'), 'npx skills add BIAsia/ui-journey-review');
+    assert.equal(await page.evaluate('window.__copied'), 'npx skills add OffloopHQ/ui-journey-review');
     assert.deepEqual(await page.evaluate(`(() => { const a = document.querySelector('.header-repo'); return [a.href, a.target, a.rel]; })()`),
-      ['https://github.com/BIAsia/ui-journey-review', '_blank', 'noopener noreferrer']);
+      ['https://github.com/OffloopHQ/ui-journey-review', '_blank', 'noopener noreferrer']);
   }));
 
   test('locates nodes without shifting a canvas that fits across, and collapsing restores the view', () => withPage('/?node=overview', {width:1700, height:1000}, async page => {

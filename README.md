@@ -2,9 +2,9 @@
 
 [![npm version](https://img.shields.io/npm/v/ui-journey-review)](https://www.npmjs.com/package/ui-journey-review)
 [![npm downloads](https://img.shields.io/npm/dm/ui-journey-review)](https://www.npmjs.com/package/ui-journey-review)
-[![skills.sh](https://www.skills.sh/b/BIAsia/ui-journey-review)](https://skills.sh/BIAsia/ui-journey-review)
-[![CI](https://img.shields.io/github/actions/workflow/status/BIAsia/ui-journey-review/validate.yml?branch=main&logo=github&label=CI)](https://github.com/BIAsia/ui-journey-review/actions/workflows/validate.yml)
-[![license](https://img.shields.io/github/license/BIAsia/ui-journey-review?color=blue)](LICENSE)
+[![skills.sh](https://www.skills.sh/b/OffloopHQ/ui-journey-review)](https://skills.sh/OffloopHQ/ui-journey-review)
+[![CI](https://img.shields.io/github/actions/workflow/status/OffloopHQ/ui-journey-review/validate.yml?branch=main&logo=github&label=CI)](https://github.com/OffloopHQ/ui-journey-review/actions/workflows/validate.yml)
+[![license](https://img.shields.io/github/license/OffloopHQ/ui-journey-review?color=blue)](LICENSE)
 
 **Ask your coding agent to show what it built as an interactive user flow.**
 
@@ -17,7 +17,7 @@ Connect real screenshots, actions, decisions, errors, and collapsible branches o
 One command installs the self-contained `ui-journey-review` skill (`SKILL.md`, `references/`, `scripts/`, `assets/examples/`, and `agents/`). It needs only **Python 3.10+** and a modern browser, works offline across any repository (iOS, macOS, Electron, Web, Python, Go, etc.), and never touches your project's `package.json`:
 
 ```sh
-npx skills add BIAsia/ui-journey-review --skill ui-journey-review
+npx skills add OffloopHQ/ui-journey-review --skill ui-journey-review
 ```
 
 For non-interactive / CI shells without a TTY, pass `--agent <name> -y` (for example `--agent '*' -y`).

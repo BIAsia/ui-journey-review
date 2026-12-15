@@ -138,7 +138,7 @@
         meta: 'Releases',
         run: () => {
           track('open_releases');
-          window.open(`${cfg.repo || 'https://github.com/BIAsia/ui-journey-review'}/releases`, '_blank', 'noopener,noreferrer');
+          window.open(`${cfg.repo || 'https://github.com/OffloopHQ/ui-journey-review'}/releases`, '_blank', 'noopener,noreferrer');
         },
       },
       {
@@ -269,9 +269,9 @@
         annotations: { readOnlyHint: true },
         execute: async () => ({
           version: cfg.version || '',
-          agentSkillInstall: 'npx skills add BIAsia/ui-journey-review --skill ui-journey-review',
+          agentSkillInstall: 'npx skills add OffloopHQ/ui-journey-review --skill ui-journey-review',
           npmInstall: cfg.npmCmd || 'npm i ui-journey-review',
-          repo: cfg.repo || 'https://github.com/BIAsia/ui-journey-review',
+          repo: cfg.repo || 'https://github.com/OffloopHQ/ui-journey-review',
           endpoints: {
             llmsTxt: `${siteUrl}/llms.txt`,
             llmsFullTxt: `${siteUrl}/llms-full.txt`,

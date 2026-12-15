@@ -5,13 +5,13 @@
   "type": "module",
   "license": "MIT",
   "author": "BIAsia",
-  "homepage": "https://github.com/BIAsia/ui-journey-review#readme",
+  "homepage": "https://github.com/OffloopHQ/ui-journey-review#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/BIAsia/ui-journey-review.git"
+    "url": "git+https://github.com/OffloopHQ/ui-journey-review.git"
   },
   "bugs": {
-    "url": "https://github.com/BIAsia/ui-journey-review/issues"
+    "url": "https://github.com/OffloopHQ/ui-journey-review/issues"
   },
   "keywords": [
     "ui-review",

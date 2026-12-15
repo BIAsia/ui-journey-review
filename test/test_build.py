@@ -113,7 +113,7 @@ class JourneyBuildTests(unittest.TestCase):
             validate(self.data, EXAMPLE.parent)
 
     def test_optional_header_install_and_repo_are_validated(self):
-        validate({**self.data, 'install': 'npx skills add BIAsia/ui-journey-review', 'repo': 'https://github.com/BIAsia/ui-journey-review'}, EXAMPLE.parent)
+        validate({**self.data, 'install': 'npx skills add OffloopHQ/ui-journey-review', 'repo': 'https://github.com/OffloopHQ/ui-journey-review'}, EXAMPLE.parent)
         with self.assertRaisesRegex(ValueError, 'install'):
             validate({**self.data, 'install': '   '}, EXAMPLE.parent)
         with self.assertRaisesRegex(ValueError, 'repo'):

@@ -50,7 +50,7 @@ function parseSkillFrontmatter(markdown) {
 }
 
 function getReleaseEntries(pkg) {
-  const repoUrl = 'https://github.com/BIAsia/ui-journey-review';
+  const repoUrl = 'https://github.com/OffloopHQ/ui-journey-review';
   const fallbackDate = new Date().toISOString();
   try {
     const out = execFileSync(
@@ -142,7 +142,7 @@ function buildJsonFeed({ siteUrl, entries }) {
           url: e.url,
           title: e.title,
           summary: e.summary,
-          content_text: `${e.title}: ${e.summary}\nInstall Agent Skill: npx skills add BIAsia/ui-journey-review --skill ui-journey-review\nInstall npm package: npm i ui-journey-review@${e.version}`,
+          content_text: `${e.title}: ${e.summary}\nInstall Agent Skill: npx skills add OffloopHQ/ui-journey-review --skill ui-journey-review\nInstall npm package: npm i ui-journey-review@${e.version}`,
           date_published: e.date,
           tags: ['release', 'agent-skill', 'ui-review'],
         })),
@@ -306,7 +306,7 @@ function buildSemanticSummaryHtml({ journey, pkg, siteUrl, repoUrl }) {
     `<h1>UI Journey Review</h1>` +
     `<p><strong>Ask your coding agent to show what it built as an interactive user flow.</strong> ${escapeHtml(SITE_DESCRIPTION)}</p>` +
     `<h2>Install as an Agent Skill (Zero Dependencies, Python 3.10+)</h2>` +
-    `<pre><code class="language-sh">npx skills add BIAsia/ui-journey-review --skill ui-journey-review</code></pre>` +
+    `<pre><code class="language-sh">npx skills add OffloopHQ/ui-journey-review --skill ui-journey-review</code></pre>` +
     `<h2>Optional npm Package (Node 22+ CLI, TypeScript API &amp; Shadow DOM Web Component)</h2>` +
     `<pre><code class="language-sh">npm i ui-journey-review</code></pre>` +
     `<h2>Live Demo Canvas (${screenCount} Screens · ${captureCount} Verified Light/Dark Captures · ${(journey.branches || []).length} Collapsible Branches)</h2>` +
@@ -335,7 +335,7 @@ export async function buildShowcaseSite({
   const outputDir = path.resolve(output);
   const pkg = JSON.parse(await readFile(path.join(ROOT, 'package.json'), 'utf-8'));
   const journey = JSON.parse(await readFile(path.join(SITE_DIR, 'journey.json'), 'utf-8'));
-  const repoUrl = journey.repo || 'https://github.com/BIAsia/ui-journey-review';
+  const repoUrl = journey.repo || 'https://github.com/OffloopHQ/ui-journey-review';
 
   // 1. Run core zero-dependency builder & validator (verifies all 46 capture SHA-256 checksums)
   const buildResult = await buildJourney({
@@ -506,7 +506,7 @@ export async function buildShowcaseSite({
     `<noscript><div style="max-width:680px;margin:48px auto;padding:0 20px;font-family:system-ui,sans-serif;line-height:1.6">` +
       `<h1>UI Journey Review</h1>` +
       `<p>${escapeHtml(SITE_DESCRIPTION)}</p>` +
-      `<p><strong>Install Agent Skill:</strong> <code>npx skills add BIAsia/ui-journey-review --skill ui-journey-review</code></p>` +
+      `<p><strong>Install Agent Skill:</strong> <code>npx skills add OffloopHQ/ui-journey-review --skill ui-journey-review</code></p>` +
       `<p><strong>npm Package:</strong> <code>npm i ui-journey-review</code></p>` +
       `<p>Enable JavaScript to explore the interactive canvas, or read <a href="/llms.txt">llms.txt</a>, <a href="/llms-full.txt">llms-full.txt</a>, <a href="/feed.xml">Atom feed</a>, or <a href="${escapeHtml(repoUrl)}">GitHub</a>.</p>` +
       `</div></noscript>`,
@@ -516,7 +516,7 @@ export async function buildShowcaseSite({
     siteUrl: normalizedUrl,
     repo: repoUrl,
     version: pkg.version,
-    installCmd: journey.install || 'npx skills add BIAsia/ui-journey-review',
+    installCmd: journey.install || 'npx skills add OffloopHQ/ui-journey-review',
     npmCmd: 'npm i ui-journey-review',
     vercelAnalytics: env.SITE_VERCEL_ANALYTICS === '1',
     subscribeUrl: (env.SITE_SUBSCRIBE_URL || '').trim() || undefined,
