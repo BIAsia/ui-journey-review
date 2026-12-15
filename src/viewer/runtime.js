@@ -95,6 +95,18 @@ export function mountJourney(root, data, options = {}) {
     try { theme = localStorage.getItem('journey-theme') === 'dark' ? 'dark' : 'light'; } catch {}
   }
   themeHost.dataset.theme = theme;
+  // A page that frames the viewer may set data-theme on the theme host as well. Follow it, so the screenshots and the
+  // page colours never disagree; when that page clears the attribute, follow the system colour scheme.
+  const hostTheme = new MutationObserver(() => {
+    const value = themeHost.dataset.theme;
+    if (value === theme) return;
+    const next = value === 'dark' || value === 'light' ? value
+      : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    if (next !== theme) setTheme(next);
+    else themeHost.dataset.theme = theme;
+  });
+  hostTheme.observe(themeHost, {attributes:true, attributeFilter:['data-theme']});
+  observers.push(hostTheme);
   const themeButtons = [];
   const imageBindings = [];
   const variantFor = (screen, target = theme) => screen.variants?.[target] || screen;
