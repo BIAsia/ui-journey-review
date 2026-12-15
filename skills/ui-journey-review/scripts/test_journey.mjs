@@ -882,4 +882,24 @@ describe('journey viewer interactions', {skip}, () => {
     assert.equal(reloadState.activeLayer, 'dark');
     await page.evaluate(`localStorage.removeItem('journey-theme')`);
   }));
+
+  test('follows a data-theme set by the host page, and the system scheme when the host clears it', () => withPage('/', async page => {
+    const state = `(() => ({
+      pressed: document.querySelector('.journey-header .theme-option[aria-pressed="true"]')?.getAttribute('aria-label'),
+      layer: document.querySelector('#node-overview img.is-active')?.dataset.layer,
+      theme: document.documentElement.dataset.theme,
+    }))()`;
+    const layer = name => `document.querySelector('#node-overview img.is-active')?.dataset.layer === '${name}'`;
+    await page.evaluate(`document.documentElement.dataset.theme = 'dark'`);
+    await page.waitFor(layer('dark'), 'dark screenshots after the host set dark');
+    assert.deepEqual(await page.evaluate(state), {pressed:'Dark', layer:'dark', theme:'dark'});
+    await page.evaluate(`document.documentElement.dataset.theme = 'light'`);
+    await page.waitFor(layer('light'), 'light screenshots after the host set light');
+    assert.deepEqual(await page.evaluate(state), {pressed:'Light', layer:'light', theme:'light'});
+    await page.send('Emulation.setEmulatedMedia', {features:[{name:'prefers-color-scheme', value:'dark'}]});
+    await page.evaluate(`document.documentElement.removeAttribute('data-theme')`);
+    await page.waitFor(`document.documentElement.dataset.theme === 'dark' && ${layer('dark')}`, 'the system scheme after the host cleared it');
+    assert.deepEqual(await page.evaluate(state), {pressed:'Dark', layer:'dark', theme:'dark'});
+    await page.evaluate(`localStorage.removeItem('journey-theme')`);
+  }));
 });
