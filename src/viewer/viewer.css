@@ -210,9 +210,8 @@ button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible,
 .flip-veil { position:fixed; inset:0; pointer-events:none; z-index:9998; background:color-mix(in srgb, var(--bg) 90%, transparent); will-change:opacity; }
 /* Detail bottom bar: compact 200px Prev/Next pair; branch chips float cleanly above without shifting buttons. */
 .detail-bar { position:absolute; left:50%; bottom:24px; z-index:2; transform:translateX(-50%); display:flex; align-items:center; justify-content:space-between; width:200px; height:var(--control-h); }
-.detail-bar .dialog-actions { position:absolute; left:50%; bottom:calc(100% + 10px); transform:translateX(-50%); display:flex; justify-content:center; align-items:center; gap:8px; }
+.detail-bar .dialog-actions { position:absolute; left:50%; bottom:calc(100% + 10px); transform:translateX(-50%); display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:8px; width:max-content; max-width:calc(100vw - 32px); }
 .detail-bar .dialog-actions:empty { display:none; }
-.detail-bar .branch-trigger { white-space:nowrap; max-height:var(--control-h); }
 .detail-step { color:var(--ink-2); padding:6px 10px; height:var(--control-h); gap:5px; border-radius:var(--radius-md); }
 .detail-step-icon { display:grid; place-items:center; width:16px; height:16px; opacity:.67; transition:transform var(--t-base) var(--spring), opacity var(--t-fast) ease; }
 .detail-step:disabled { opacity:.35; cursor:default; }
@@ -249,17 +248,17 @@ button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible,
 .screen-frame { position:relative; }
 .screen-hotspot { position:absolute; border:0; padding:0; background:transparent; border-radius:var(--radius-sm); transition:outline-color var(--t-fast) ease; }
 .screen-hotspot:hover { outline:2px solid var(--ink); outline-offset:2px; }
-.branch-trigger { margin-top:16px; padding:6px 14px; border-radius:var(--radius-md); background:var(--fill); color:var(--ink-2); text-align:left; white-space:normal; }
+.branch-triggers { display:flex; flex-wrap:wrap; align-items:flex-start; gap:8px; margin-top:16px; }
+.branch-trigger { padding:6px 14px; border-radius:var(--radius-md); background:var(--fill); color:var(--ink-2); text-align:left; white-space:normal; max-width:100%; }
 .branch-trigger .icon { opacity:.6; transform:rotate(-90deg); transition:transform 260ms var(--spring); }
 .branch-trigger[aria-expanded="true"] .icon { transform:rotate(0deg); }
-.dialog-actions .branch-trigger { margin-top:0; }
 .branch-node .screen-state { min-height:40px; }
 
 .branch-region { position:absolute; pointer-events:none; --smooth-corner-radius:var(--radius-lg); background:var(--branch-bg); transition:background-color var(--t-base) var(--ease); }
 .branch-region-bar { position:absolute; left:16px; right:12px; top:12px; z-index:2; display:flex; align-items:center; justify-content:space-between; gap:12px; pointer-events:none; }
-.branch-region-title { display:inline-flex; align-items:baseline; gap:8px; padding:5px 4px; color:var(--ink-2); font-weight:500; font-size:var(--text-md); line-height:1.45; white-space:nowrap; }
-.branch-region-title strong { font-weight:500; color:var(--ink); }
-.branch-region-count { font-weight:400; font-size:var(--text-xs); line-height:1.45; color:var(--ink-3); }
+.branch-region-title { display:inline-flex; align-items:baseline; gap:8px; min-width:0; padding:5px 4px; color:var(--ink-2); font-weight:500; font-size:var(--text-md); line-height:1.45; white-space:nowrap; }
+.branch-region-title strong { font-weight:500; color:var(--ink); min-width:0; overflow:hidden; text-overflow:ellipsis; }
+.branch-region-count { flex-shrink:0; font-weight:400; font-size:var(--text-xs); line-height:1.45; color:var(--ink-3); }
 .branch-collapse { pointer-events:auto; min-width:28px; width:28px; min-height:28px; height:28px; padding:0; border-radius:999px; color:var(--ink-3); transition:color var(--t-fast) ease, opacity var(--t-fast) ease, transform var(--t-fast) var(--ease); }
 .branch-collapse:active:not(:disabled) { transform:scale(.92); }
 

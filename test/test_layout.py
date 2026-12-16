@@ -315,6 +315,327 @@ class SkillLayoutAndCliTests(unittest.TestCase):
             self.assertIn('Cannot build journey:', proc.stderr)
             self.assertFalse(other_json.exists(), 'should not leave broken journey.json behind')
 
+    def test_multi_branch_triggers_long_labels_and_wrapped_branch_rows(self):
+        spec = {
+            'id': 'multi-branch-layout',
+            'title': 'Multi Branch & Long Labels',
+            'defaultProvenance': {
+                'sourceRevision': 'rev1',
+                'device': 'Chrome 1440x960',
+                'runtime': 'Chromium',
+                'locale': 'en',
+                'captureDate': '2026-12-16T00:00:00Z',
+                'fixture': True,
+            },
+            'screens': {
+                'overview': {
+                    'title': 'Overview',
+                    'variants': {
+                        'light': {'src': 'assets/outline-light.png'},
+                        'dark': {'src': 'assets/outline-dark.png'},
+                    },
+                },
+                'zoom': {
+                    'title': 'Zoom',
+                    'variants': {
+                        'light': {'src': 'assets/zoom-light.png'},
+                        'dark': {'src': 'assets/zoom-dark.png'},
+                    },
+                },
+            },
+            'nodes': [
+                {
+                    'id': 's1',
+                    'kind': 'screen',
+                    'screen': 'overview',
+                    'title': 'Landing / (Open mode)',
+                    'state': 'Start for free → /login',
+                    'nextLabel': 'Unregistered user creates workspace',
+                },
+                {
+                    'id': 's2',
+                    'kind': 'screen',
+                    'screen': 'zoom',
+                    'title': 'Sign up',
+                    'nextLabel': 'Signed in without permission',
+                },
+                {
+                    'id': 's3',
+                    'kind': 'text',
+                    'title': 'Done',
+                    'state': 'Continues downstream',
+                },
+            ],
+            'branches': [
+                {
+                    'id': 'b1',
+                    'from': 's1',
+                    'title': 'Invite-required & Waitlist',
+                    'action': 'If registrationAccess = invite_required',
+                    'nodes': [
+                        {
+                            'id': 'b1a',
+                            'kind': 'screen',
+                            'screen': 'zoom',
+                            'title': 'Waitlist intake form with extended validation headline',
+                            'state': 'Multi-line email and invite code requirements for workspace access',
+                            'nextLabel': 'Invalid email',
+                        },
+                        {'id': 'b1b', 'kind': 'screen', 'screen': 'overview', 'title': 'Inline validation', 'nextLabel': 'Valid submit → POST /waitlist'},
+                        {'id': 'b1c', 'kind': 'screen', 'screen': 'zoom', 'title': 'Joined', 'state': 'Rank + referrals', 'nextLabel': 'Check Pricing'},
+                        {'id': 'b1d', 'kind': 'screen', 'screen': 'overview', 'title': 'Pricing (Invite-required)', 'state': 'Switch CTA'},
+                    ],
+                },
+                {
+                    'id': 'b2',
+                    'from': 's1',
+                    'title': 'Referral Link',
+                    'action': 'Open /invite/referral#<token>',
+                    'nodes': [{'id': 'b2a', 'kind': 'screen', 'screen': 'overview', 'title': 'Referral preview'}],
+                },
+                {
+                    'id': 'b3',
+                    'from': 's1',
+                    'title': 'Shared Links',
+                    'action': 'Arrive via /share/channel or /share/file',
+                    'nodes': [{'id': 'b3a', 'kind': 'screen', 'screen': 'zoom', 'title': 'Shared preview'}],
+                },
+                {
+                    'id': 'b4',
+                    'from': 's1',
+                    'title': 'Protected Site Gate',
+                    'action': 'Arrive via /site-access',
+                    'nodes': [{'id': 'b4a', 'kind': 'screen', 'screen': 'overview', 'title': 'Sign in required'}],
+                },
+                {
+                    'id': 'b5',
+                    'from': 's2',
+                    'title': 'Verification Outcomes',
+                    'action': 'Other verification outcomes',
+                    'nodes': [{'id': 'b5a', 'kind': 'screen', 'screen': 'zoom', 'title': 'Expired link'}],
+                },
+            ],
+        }
+
+        journey = layout_journey(spec, base_dir=EXAMPLE_DIR)
+        validate(journey, EXAMPLE_DIR)
+
+        s1, s2, s3 = journey['graph']['nodes']
+        # Long spine labels widen gaps beyond default 104px so pills do not clip adjacent cards
+        self.assertGreater(s2['x'] - (s1['x'] + s1['width']), 180)
+        self.assertGreater(s3['x'] - (s2['x'] + s2['width']), 180)
+
+        # Collapsed canvas height covers all 4 wrapped trigger pill rows while staying above branch bounds.y
+        b1, b2, b3, b4, b5 = journey['branches']
+        self.assertLess(journey['graph']['height'], b1['bounds']['y'])
+        # s1 card bottom (440 * 760/1200 + ~70 = ~350) + 4 rows of trigger pills (~184) = ~590
+        self.assertGreater(b1['bounds']['y'], s1['y'] + 520)
+
+        # Entry arrow starts strictly below all wrapped trigger pills on s1
+        b1_entry = b1['edges'][0]
+        self.assertGreater(b1_entry['points'][0][1], s1['y'] + 500)
+        self.assertLess(b1_entry['points'][0][1], b1_entry['points'][1][1])
+
+        # Branches from different origin nodes (s1 vs s2) use separate horizontal bus lanes
+        s1_lane_y = b2['edges'][0]['points'][1][1]
+        s2_lane_y = b5['edges'][0]['points'][1][1]
+        self.assertNotEqual(s1_lane_y, s2_lane_y)
+
+        # Long horizontal branch label widens col gap between b1b and b1c
+        b1b, b1c, b1d = b1['nodes'][1], b1['nodes'][2], b1['nodes'][3]
+        self.assertGreater(b1c['x'] - (b1b['x'] + b1b['width']), 160)
+
+        # Wrapped row-wrap edge ("Check Pricing") clears BOTH tall row-0 sibling (b1a) and shorter b1c
+        wrap_edge = [e for e in b1['edges'] if e['from'] == 'b1c' and e['to'] == 'b1d'][0]
+        self.assertEqual(wrap_edge['label'], 'Check Pricing')
+        b1a = b1['nodes'][0]
+        approx_img_h = round(440 * (760 / 1200))
+        self.assertGreater(wrap_edge['labelAt'][1], b1a['y'] + approx_img_h + 80 + 20)
+        self.assertGreater(wrap_edge['labelAt'][1], b1c['y'] + approx_img_h + 60 + 20)
+        self.assertLess(wrap_edge['labelAt'][1], b1d['y'] - 20)
+
+        # Sibling branches stay strictly non-overlapping horizontally
+        for prev, nxt in zip(journey['branches'], journey['branches'][1:]):
+            self.assertGreater(nxt['bounds']['x'], prev['bounds']['x'] + prev['bounds']['width'])
+
+    def test_explicit_branch_routing_return_upward_labeled_lanes_and_narrow_wrap(self):
+        spec = {
+            'id': 'explicit-branch-routing',
+            'title': 'Explicit Branch Routing',
+            'defaultProvenance': {
+                'sourceRevision': 'rev1',
+                'device': 'Chrome 1440x960',
+                'runtime': 'Chrome',
+                'locale': 'en',
+                'captureDate': '2026-12-16T00:00:00Z',
+                'fixture': True,
+            },
+            'screens': {
+                'overview': {
+                    'title': 'Overview',
+                    'variants': {
+                        'light': {'src': 'assets/outline-light.png'},
+                        'dark': {'src': 'assets/outline-dark.png'},
+                    },
+                },
+                'mobile': {
+                    'title': 'Mobile',
+                    'platform': 'mobile',
+                    'variants': {
+                        'light': {'src': 'assets/zoom-light.png'},
+                        'dark': {'src': 'assets/zoom-dark.png'},
+                    },
+                },
+            },
+            'nodes': [
+                {'id': 's1', 'kind': 'screen', 'screen': 'overview', 'title': 'Start', 'nextLabel': 'Primary flow\nsecond line'},
+                {'id': 's2', 'kind': 'screen', 'screen': 'overview', 'title': 'Next step'},
+            ],
+            'branches': [
+                {
+                    'id': 'b1',
+                    'from': 's1',
+                    'title': 'Explicit routes',
+                    'action': 'Open routes',
+                    'cols': 2,
+                    'nodes': [
+                        {'id': 'b1a', 'kind': 'screen', 'screen': 'overview', 'title': 'Long row-0 card wrapping across multiple lines cleanly', 'state': 'Tall row 0 sibling'},
+                        {'id': 'b1b', 'kind': 'screen', 'screen': 'overview', 'title': 'Sibling'},
+                        {'id': 'b1c', 'kind': 'screen', 'screen': 'overview', 'title': 'Row 1 target'},
+                    ],
+                    'edges': [
+                        {'from': 's1', 'to': 'b1b', 'label': 'Enter row 0\nline two\nline three'},
+                        {'from': 's1', 'to': 'b1c', 'label': 'Deep entry row 1'},
+                        {'from': 'b1c', 'to': 'b1b', 'label': 'Retry up'},
+                        {'from': 'b1c', 'to': 's2', 'label': 'Return to spine'},
+                    ],
+                },
+                {
+                    'id': 'b2',
+                    'from': 's2',
+                    'title': 'Mobile col-1',
+                    'action': 'Compact mobile branch trigger',
+                    'cols': 1,
+                    'nodes': [
+                        {'id': 'm1', 'kind': 'screen', 'screen': 'mobile', 'title': 'Step 1', 'nextLabel': 'Very long explanatory transition label in 1-col mobile flow'},
+                        {'id': 'm2', 'kind': 'screen', 'screen': 'mobile', 'title': 'Step 2'},
+                    ],
+                },
+                {
+                    'id': 'b3',
+                    'from': 's2',
+                    'title': 'Labeled second origin',
+                    'action': 'Trigger s2 edge label',
+                    'nodes': [{'id': 'x1', 'kind': 'screen', 'screen': 'overview', 'title': 'Alt'}],
+                    'edges': [
+                        {'from': 's2', 'to': 'x1', 'label': 'Lane 1 label'},
+                        {'from': 'x1', 'to': 's1', 'label': 'Return\nto main\nspine'},
+                    ],
+                },
+            ],
+        }
+        journey = layout_journey(spec, base_dir=EXAMPLE_DIR)
+        validate(journey, EXAMPLE_DIR)
+
+        spine_edge = journey['graph']['edges'][0]
+        self.assertLessEqual(spine_edge['labelAt'][1], spine_edge['points'][0][1] - 28)
+
+        b1, b2, b3 = journey['branches']
+        row0_edge = [e for e in b1['edges'] if e['from'] == 's1' and e['to'] == 'b1b'][0]
+        row1_edge = [e for e in b1['edges'] if e['from'] == 's1' and e['to'] == 'b1c'][0]
+        retry_edge = [e for e in b1['edges'] if e['from'] == 'b1c' and e['to'] == 'b1b'][0]
+        return_edge = [e for e in b1['edges'] if e['from'] == 'b1c' and e['to'] == 's2'][0]
+
+        self.assertEqual(row0_edge['points'][-1][1], b1['bounds']['y'])
+        self.assertGreaterEqual(row0_edge['points'][1][1] - row0_edge['points'][0][1], 60)
+        self.assertEqual(len(row1_edge['points']), 6)
+        approx_img_h = round(440 * (760 / 1200))
+        self.assertGreater(retry_edge['labelAt'][1], b1['nodes'][0]['y'] + approx_img_h + 80)
+        s2 = journey['graph']['nodes'][1]
+        self.assertEqual(len(return_edge['points']), 6)
+        self.assertGreaterEqual(return_edge['points'][-1][1], s2['y'] + 340 + 8)
+        self.assertNotEqual(return_edge['points'][-1][0], b2['edges'][0]['points'][0][0])
+        self.assertLess(return_edge['points'][3][1], b1['bounds']['y'])
+        b1a, b1b = b1['nodes'][0], b1['nodes'][1]
+        for px, py in return_edge['points'][1:-1]:
+            in_b1a = b1a['x'] < px < b1a['x'] + b1a['width'] and b1a['y'] < py < b1a['y'] + approx_img_h + 80
+            in_b1b = b1b['x'] < px < b1b['x'] + b1b['width'] and b1b['y'] < py < b1b['y'] + approx_img_h + 60
+            self.assertFalse(in_b1a or in_b1b)
+        self.assertGreaterEqual(b3['edges'][0]['points'][1][1] - row0_edge['points'][1][1], 70)
+        multi_ret_edge = [e for e in b3['edges'] if e['from'] == 'x1' and e['to'] == 's1'][0]
+        self.assertGreaterEqual(multi_ret_edge['labelAt'][1] - 31, b3['edges'][0]['points'][1][1] + 12)
+        self.assertLess(multi_ret_edge['labelAt'][1] + 31, b3['bounds']['y'])
+        self.assertGreater(b2['bounds']['width'], b2['nodes'][0]['width'] + 56)
+        self.assertGreater(b3['bounds']['x'], b2['bounds']['x'] + b2['bounds']['width'])
+
+        side_aligned = layout_journey({
+            'id': 'side-x-align',
+            'title': 'Side X Align',
+            'defaultProvenance': spec['defaultProvenance'],
+            'screens': {
+                'overview': spec['screens']['overview'],
+            },
+            'nodes': [
+                {'id': 'n1', 'kind': 'screen', 'screen': 'overview', 'title': 'S1', 'nextLabel': 'Yes — Proceed →'},
+                {'id': 'n2', 'kind': 'screen', 'screen': 'overview', 'title': 'S2'},
+            ],
+            'branches': [{
+                'id': 'b',
+                'from': 'n1',
+                'title': 'Two rows',
+                'action': 'Open',
+                'cols': 1,
+                'nodes': [
+                    {'id': 'r0', 'kind': 'screen', 'screen': 'overview', 'title': 'R0', 'width': 748},
+                    {'id': 'r1', 'kind': 'screen', 'screen': 'overview', 'title': 'R1', 'width': 748},
+                ],
+                'edges': [
+                    {'from': 'n1', 'to': 'r0'},
+                    {'from': 'r0', 'to': 'r1'},
+                    {'from': 'n2', 'to': 'r1', 'label': 'Aligned side'},
+                ],
+            }],
+        }, base_dir=EXAMPLE_DIR)
+        sn1, sn2 = side_aligned['graph']['nodes']
+        self.assertEqual(sn2['x'] - (sn1['x'] + sn1['width']), 158)
+        sb = side_aligned['branches'][0]
+        ax_side_edge = [e for e in sb['edges'] if e['from'] == 'n2' and e['to'] == 'r1'][0]
+        self.assertEqual(len(ax_side_edge['points']), 4)
+        self.assertGreater(ax_side_edge['points'][1][1], sb['nodes'][0]['y'] + 300)
+
+        vert_aligned = layout_journey({
+            'id': 'vert-x-align',
+            'title': 'Vertical X Align',
+            'defaultProvenance': spec['defaultProvenance'],
+            'screens': {
+                'overview': spec['screens']['overview'],
+            },
+            'nodes': [
+                {'id': 'v1', 'kind': 'screen', 'screen': 'overview', 'title': 'V1', 'x': 84},
+            ],
+            'branches': [
+                {
+                    'id': 'vb1',
+                    'from': 'v1',
+                    'title': 'Aligned',
+                    'action': 'Vert',
+                    'nodes': [{'id': 'va', 'kind': 'screen', 'screen': 'overview', 'title': 'VA'}],
+                    'edges': [{'from': 'v1', 'to': 'va', 'label': 'Enter VA\nline 2'}],
+                },
+                {
+                    'id': 'vb2',
+                    'from': 'v1',
+                    'title': 'Sibling',
+                    'action': 'Right',
+                    'nodes': [{'id': 'vb', 'kind': 'screen', 'screen': 'overview', 'title': 'VB'}],
+                    'edges': [{'from': 'v1', 'to': 'vb', 'label': 'Enter VB'}],
+                },
+            ],
+        }, base_dir=EXAMPLE_DIR)
+        vb1, vb2 = vert_aligned['branches']
+        self.assertEqual(len(vb1['edges'][0]['points']), 2)
+        self.assertLess(vb1['edges'][0]['labelAt'][1] + 22, vb2['edges'][0]['points'][1][1])
+
 
 if __name__ == '__main__':
     unittest.main()
