@@ -71,7 +71,7 @@ button,input,select { font:inherit; letter-spacing:inherit; }
 button,a,select,summary { cursor:pointer; }
 button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible,[tabindex]:focus-visible { outline:2px solid var(--focus); outline-offset:4px; }
 .icon { display:block; flex-shrink:0; }
-.header-install-status,.branch-region-count,.palette-hint,.zoom-value,.loader-progress { font-variant-numeric:tabular-nums; }
+.header-install-status,.palette-hint,.zoom-value,.loader-progress { font-variant-numeric:tabular-nums; }
 
 /* Initial loading overlay: quiet canvas with top-left "Loading journey... NN%". */
 .journey-loader { position:fixed; inset:0; z-index:30; background:var(--bg); pointer-events:none; }
@@ -251,11 +251,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible,
 .branch-node .screen-state { min-height:40px; }
 
 .branch-region { position:absolute; pointer-events:none; --smooth-corner-radius:var(--radius-lg); background:var(--branch-bg); transition:background-color var(--t-base) var(--ease); }
-.branch-region-bar { position:absolute; left:16px; right:12px; top:12px; z-index:2; display:flex; align-items:center; justify-content:space-between; gap:12px; pointer-events:none; }
-.branch-region-title { display:inline-flex; align-items:baseline; gap:8px; min-width:0; padding:5px 4px; color:var(--ink-2); font-weight:500; font-size:var(--text-md); line-height:1.45; white-space:nowrap; }
-.branch-region-title strong { font-weight:500; color:var(--ink); min-width:0; overflow:hidden; text-overflow:ellipsis; }
-.branch-region-count { flex-shrink:0; font-weight:400; font-size:var(--text-xs); line-height:1.45; color:var(--ink-3); }
-.branch-collapse { pointer-events:auto; min-width:28px; width:28px; min-height:28px; height:28px; padding:0; border-radius:999px; color:var(--ink-3); transition:color var(--t-fast) ease, opacity var(--t-fast) ease, transform var(--t-fast) var(--ease); }
+.branch-collapse { position:absolute; top:8px; right:8px; z-index:2; pointer-events:auto; min-width:28px; width:28px; min-height:28px; height:28px; padding:0; border-radius:999px; color:var(--ink-3); transition:color var(--t-fast) ease, opacity var(--t-fast) ease, transform var(--t-fast) var(--ease); }
 .branch-collapse:active:not(:disabled) { transform:scale(.92); }
 
 /* Hover effects gated to fine pointers: ghost controls use pure opacity/color shifts (no background box). */

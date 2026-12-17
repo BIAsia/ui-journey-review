@@ -14,7 +14,7 @@ const BRANCH_LABELED_COL_GAP = 104;
 const BRANCH_ROW_GAP = 60;
 const BRANCH_LABELED_ROW_GAP = 76;
 const BRANCH_PAD_X = 28;
-const BRANCH_PAD_TOP = 64;
+const BRANCH_PAD_TOP = 36;
 const BRANCH_PAD_BOTTOM = 28;
 const BRANCH_SIBLING_GAP = 36;
 const BRANCH_TOP_GAP = 88;
@@ -584,13 +584,7 @@ export async function layoutJourney(spec, options = {}) {
 
     const innerW = colWidths.reduce((sum, w) => sum + w, 0) + colGaps.reduce((sum, g) => sum + g, 0);
     const innerH = rowHeights.reduce((sum, h) => sum + h, 0) + rowGaps.reduce((sum, g) => sum + g, 0);
-    const screenCount = branchNodesSpec.filter(n => n.kind === 'screen').length;
-    const countText = screenCount ? `${screenCount} ${screenCount === 1 ? 'screen' : 'screens'}` : `${branchNodesSpec.length} items`;
-    const headerMinW = ceilUnits(
-      estimateTextWidthUnits(branch.title || '', 13, 500) +
-      estimateTextWidthUnits(countText, 11, 400),
-    ) + 96;
-    const boxW = Math.max(innerW + BRANCH_PAD_X * 2, headerMinW, wrapLabelMinW);
+    const boxW = Math.max(innerW + BRANCH_PAD_X * 2, wrapLabelMinW);
     const boxH = innerH + BRANCH_PAD_TOP + BRANCH_PAD_BOTTOM;
     const sidePad = Math.max(BRANCH_PAD_X, Math.ceil((wrapLabelMinW - innerW) / 2));
 

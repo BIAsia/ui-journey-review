@@ -20,7 +20,7 @@ BRANCH_LABELED_COL_GAP = 104
 BRANCH_ROW_GAP = 60
 BRANCH_LABELED_ROW_GAP = 76
 BRANCH_PAD_X = 28
-BRANCH_PAD_TOP = 64
+BRANCH_PAD_TOP = 36
 BRANCH_PAD_BOTTOM = 28
 BRANCH_SIBLING_GAP = 36
 BRANCH_TOP_GAP = 88
@@ -657,17 +657,7 @@ def layout_journey(
 
         inner_w = sum(col_widths) + sum(col_gaps)
         inner_h = sum(row_heights) + sum(row_gaps)
-        screen_count = sum(1 for n in branch_nodes_spec if n.get('kind') == 'screen')
-        count_text = (
-            f"{screen_count} {'screen' if screen_count == 1 else 'screens'}"
-            if screen_count
-            else f'{len(branch_nodes_spec)} items'
-        )
-        header_min_w = _ceil_units(
-            _estimate_text_width_units(branch.get('title') or '', 13, 500)
-            + _estimate_text_width_units(count_text, 11, 400)
-        ) + 96
-        box_w = max(inner_w + BRANCH_PAD_X * 2, header_min_w, wrap_label_min_w)
+        box_w = max(inner_w + BRANCH_PAD_X * 2, wrap_label_min_w)
         box_h = inner_h + BRANCH_PAD_TOP + BRANCH_PAD_BOTTOM
         side_pad = max(BRANCH_PAD_X, math.ceil((wrap_label_min_w - inner_w) / 2))
 

@@ -1931,7 +1931,7 @@ export function mountJourney(root, data, options = {}) {
       branchBandsMap.set(branch.id, bandInfos);
     }
 
-    const padX = 28, padTop = 64, padBottom = 28;
+    const padX = 28, padTop = 36, padBottom = 28;
     const rawRegions = new Map();
     let belowSpineShift = 0;
     let corridorShift = 0;
@@ -2372,24 +2372,18 @@ export function mountJourney(root, data, options = {}) {
     canvas.append(...labels);
     // Spatial in-canvas frames for expanded branches with zoom-compensated Collapse controls.
     for (const branch of (data.branches || []).filter(b => expanded.has(b.id))) {
-      const screenCount = branch.nodes.filter(n => n.kind === 'screen').length;
-      const countText = screenCount ? `${screenCount} ${screenCount === 1 ? 'screen' : 'screens'}` : `${branch.nodes.length} items`;
       const region = make('section', {
         class:'branch-region smooth-corners',
         'data-branch':branch.id,
         'aria-label':branch.title,
       },
-        make('div', {class:'branch-region-bar'},
-          make('span', {class:'branch-region-title'},
-            make('strong', {}, branch.title),
-            make('span', {class:'branch-region-count'}, countText)),
-          make('button', {
-            class:'control branch-collapse',
-            type:'button',
-            'aria-label':`Collapse ${branch.title}`,
-            title:`Collapse ${branch.title}`,
-            onClick:() => toggleBranch(branch, false),
-          }, icon('close'))));
+        make('button', {
+          class:'control branch-collapse',
+          type:'button',
+          'aria-label':`Collapse ${branch.title}`,
+          title:`Collapse ${branch.title}`,
+          onClick:() => toggleBranch(branch, false),
+        }, icon('close')));
       canvas.prepend(region);
       renderedRegionEls.set(branch.id, region);
       if (freshlyExpandedBranch === branch && !reducedMotion.matches) {

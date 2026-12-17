@@ -828,11 +828,13 @@ describe('journey viewer interactions', {skip}, () => {
     const branchUI = await page.evaluate(`(() => ({
       headerCollapse: document.querySelectorAll('.journey-header .branch-collapse, .header-overflow').length,
       inCanvasFrame: !!document.querySelector('.journey-canvas .branch-region[data-branch="fit"]'),
+      frameHeaderText: document.querySelector('.branch-region')?.textContent?.trim() ?? '',
       collapseLabel: document.querySelector('.branch-region .branch-collapse')?.getAttribute('aria-label'),
       framePointerEvents: getComputedStyle(document.querySelector('.branch-region')).pointerEvents,
     }))()`);
     assert.equal(branchUI.headerCollapse, 0, 'header stays clean when branch expands');
     assert.equal(branchUI.inCanvasFrame, true, 'expanded branch renders inside the canvas');
+    assert.equal(branchUI.frameHeaderText, '', 'expanded branch frame omits redundant title and screen count');
     assert.equal(branchUI.collapseLabel, 'Collapse Fit to screen');
     assert.equal(branchUI.framePointerEvents, 'none', 'empty frame background allows canvas panning');
     await page.click(await page.center('.branch-region .branch-collapse'));
@@ -1138,12 +1140,15 @@ describe('journey viewer interactions', {skip}, () => {
       const regions = [...document.querySelectorAll('.branch-region')].map(el => ({
         id: el.dataset.branch,
         rect: el.getBoundingClientRect(),
-        titleRect: el.querySelector('.branch-region-title').getBoundingClientRect(),
-        barRect: el.querySelector('.branch-region-bar').getBoundingClientRect(),
+        headerText: el.textContent.trim(),
         collapseRect: el.querySelector('.branch-collapse').getBoundingClientRect(),
       }));
       const regionOverTrigger = regions.filter(r => triggers.some(t => overlaps(r.rect, t))).map(r => r.id);
-      const titleOverflows = regions.filter(r => overlaps(r.titleRect, r.collapseRect) || r.titleRect.right > r.barRect.right + 1).map(r => r.id);
+      const headerIssues = regions.filter(r =>
+        r.headerText !== '' ||
+        r.collapseRect.top < r.rect.top - 1 ||
+        r.collapseRect.right > r.rect.right + 1,
+      ).map(r => r.id);
 
       const canvasRect = document.querySelector('.journey-canvas').getBoundingClientRect();
       const s1Entries = [...document.querySelectorAll('.connection[data-from="s1"]:not([data-to="s2"])')].map(path => {
@@ -1154,7 +1159,7 @@ describe('journey viewer interactions', {skip}, () => {
 
       const labels = [...document.querySelectorAll('.edge-label')];
       const blockers = [
-        ...document.querySelectorAll('.journey-node .screen-button, .journey-node .screen-title, .journey-node .screen-state, .journey-node.text-node, .branch-trigger, .branch-region-title, .branch-collapse'),
+        ...document.querySelectorAll('.journey-node .screen-button, .journey-node .screen-title, .journey-node .screen-state, .journey-node.text-node, .branch-trigger, .branch-collapse'),
       ].map(el => ({ cls: el.className, rect: el.getBoundingClientRect() }));
       const labelOverlaps = [];
       for (let i = 0; i < labels.length; i++) {
@@ -1199,13 +1204,13 @@ describe('journey viewer interactions', {skip}, () => {
         }
       }
       const b6Rect = document.querySelector('.branch-region[data-branch="b6"]').getBoundingClientRect();
-      return { triggerCount: triggers.length, triggerPairsOverlap, regionOverTrigger, titleOverflows, s1Entries, labelOverlaps, pathOverlaps, b6Width: b6Rect.width };
+      return { triggerCount: triggers.length, triggerPairsOverlap, regionOverTrigger, headerIssues, s1Entries, labelOverlaps, pathOverlaps, b6Width: b6Rect.width };
     })()`);
 
     assert.equal(audit.triggerCount, 4);
     assert.deepEqual(audit.triggerPairsOverlap, []);
     assert.deepEqual(audit.regionOverTrigger, []);
-    assert.deepEqual(audit.titleOverflows, []);
+    assert.deepEqual(audit.headerIssues, []);
     for (const entry of audit.s1Entries) {
       assert.ok(entry.clearance >= 6, `entry arrow to ${entry.to} clears triggers (got ${entry.clearance}px)`);
     }
